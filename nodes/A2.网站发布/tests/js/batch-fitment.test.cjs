@@ -4,6 +4,29 @@ const {createHash} = require("node:crypto");
 const D = require("../../src/site_overrides/assets/app/batch-fitment-data.js");
 const config = require("../../data/batch-fitment.json");
 
+test("shipment model columns infer makes, normalize aliases and preserve conflicts", () => {
+  const names = require("../../data/vehicle-name-aliases.json");
+  const cfg = {...config, vehicleNames:{...names, vehicles:[
+    {make:"Toyota",model:"Camry"}, {make:"Honda",model:"CR-V"},
+    {make:"Ford",model:"Shared"}, {make:"Toyota",model:"Shared"}
+  ]}};
+  for (const model of ["Toyota Camry", "ToyotaCamry", "TOYOTA-CAMRY", "丰田凯美瑞", "佳美", "Camry"]) {
+    const raw = {车型:model,结构:"Sedan",年份:"2021",尺码:"3XL"};
+    const normalized = D.normalizeVehicle(raw,cfg);
+    assert.equal(normalized.issue, "");
+    assert.equal(normalized.input.车厂, "Toyota");
+    assert.equal(normalized.input.车型, "Camry");
+    assert.equal(raw.车型, model);
+    const rec = record("camry",{make:"Toyota",model:"Camry",kind:"nonpick",cab:"",bed:""},{结构:"Sedan"});
+    assert.equal(D.resolve(raw,[rec],cfg).members[0].id,"camry");
+  }
+  assert.equal(D.normalizeVehicle({车厂:"本田",车型:"CRV"},cfg).input.车型,"CR-V");
+  assert.match(D.normalizeVehicle({车型:"Shared"},cfg).issue,/AMBIGUOUS_NAME/);
+  assert.match(D.normalizeVehicle({车厂:"Ford",车型:"ToyotaCamry"},cfg).issue,/CONFLICT/);
+  assert.equal(D.normalizeVehicle({车型:"Camry_typo"},cfg).input.车厂,"");
+  assert.equal(D.normalizeVehicle({车型:"Raptor"},cfg).input.车厂,"");
+});
+
 test("CSV and quoted Excel TSV preserve cells, BOM, and source line numbers", () => {
   assert.deepEqual(D.parse('\uFEFF车厂,车型\r\nFord,"A,B\r\nC"\r\n\r\nBMW,7', 2), {
     headers:["车厂","车型"],records:[{line:2,fields:["Ford","A,B\r\nC"]},{line:5,fields:["BMW","7"]}]

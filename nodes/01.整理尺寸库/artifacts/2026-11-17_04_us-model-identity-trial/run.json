@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "batch": "nodes/01.整理尺寸库/artifacts/2026-11-17_04_us-model-identity-trial",
+  "version": "20261117_04",
+  "description": "us-model-identity-trial",
+  "created_at": "2026-11-17T13:39:01+08:00",
+  "inputs": [
+    {
+      "node": "size-calculation",
+      "path": "nodes/A0.尺码计算",
+      "version": "20261112_07",
+      "file": "US/全量/全量表.json",
+      "versioned_file": "US/全量/全量表-20261112_06.json",
+      "artifact_file": "nodes/A0.尺码计算/artifacts/2026-11-12_06_json-node/output/US/全量/全量表-20261112_06.json",
+      "sha256": "c029aa2b809e637b5246543b33f1c89517a29216ad31a16cd9c1cd97227c4147"
+    },
+    {
+      "file": "nodes/02.代码映射/data/mapping/us/make_mapping.csv",
+      "artifact_file": "nodes/01.整理尺寸库/artifacts/2026-11-17_04_us-model-identity-trial/input/make_mapping.csv",
+      "sha256": "c81c040b2c4cacd42a4ca5678c9521a9ed25c4b221f3a16153b0b8025bb179c5",
+      "copied_because": "不在任何已发布节点的 output/ 中"
+    },
+    {
+      "file": "nodes/02.代码映射/data/mapping/us/model_mapping.csv",
+      "artifact_file": "nodes/01.整理尺寸库/artifacts/2026-11-17_04_us-model-identity-trial/input/model_mapping.csv",
+      "sha256": "bd25e1d0c9a38b22d6599a1e7dd983e78a3975bb5ad7b5d3c411d34ed8e88425",
+      "copied_because": "不在任何已发布节点的 output/ 中"
+    },
+    {
+      "node": "size-calculation",
+      "path": "nodes/A0.尺码计算",
+      "version": "20261112_07",
+      "file": "EU/全量/全量表.json",
+      "versioned_file": "EU/全量/全量表-20261112_01.json",
+      "artifact_file": "nodes/A0.尺码计算/artifacts/2026-11-12_01_json-interface-migration/output/EU/全量/全量表-20261112_01.json",
+      "sha256": "695739373b0d00242b70a394a35378136e949b7542476517108f944737532b1f"
+    },
+    {
+      "node": "size-calculation",
+      "path": "nodes/A0.尺码计算",
+      "version": "20261112_07",
+      "file": "RU/全量/全量表.json",
+      "versioned_file": "RU/全量/全量表-20261112_01.json",
+      "artifact_file": "nodes/A0.尺码计算/artifacts/2026-11-12_01_json-interface-migration/output/RU/全量/全量表-20261112_01.json",
+      "sha256": "2cbbcd746722a539f95c191c540dd9da5c50d3b6cd4153652ec46c9d8c593a7b"
+    },
+    {
+      "node": "size-calculation",
+      "path": "nodes/A0.尺码计算",
+      "version": "20261112_07",
+      "file": "US/全量/全量表.json",
+      "versioned_file": "US/全量/全量表-20261112_06.json",
+      "artifact_file": "nodes/A0.尺码计算/artifacts/2026-11-12_06_json-node/output/US/全量/全量表-20261112_06.json",
+      "sha256": "c029aa2b809e637b5246543b33f1c89517a29216ad31a16cd9c1cd97227c4147"
+    },
+    {
+      "node": "size-calculation",
+      "path": "nodes/A0.尺码计算",
+      "version": "20261112_07",
+      "file": "US/店铺/店铺全量_HNT.json",
+      "versioned_file": "US/店铺/店铺全量_HNT-20261112_06.json",
+      "artifact_file": "nodes/A0.尺码计算/artifacts/2026-11-12_06_json-node/output/US/店铺/店铺全量_HNT-20261112_06.json",
+      "sha256": "cb1a0dd5fae2439e90d3e292e09b0324aff9daaea0619ac0d6a4ea8dfd785182"
+    },
+    {
+      "node": "size-calculation",
+      "path": "nodes/A0.尺码计算",
+      "version": "20261112_07",
+      "file": "US/店铺/店铺全量_TM.json",
+      "versioned_file": "US/店铺/店铺全量_TM-20261112_06.json",
+      "artifact_file": "nodes/A0.尺码计算/artifacts/2026-11-12_06_json-node/output/US/店铺/店铺全量_TM-20261112_06.json",
+      "sha256": "00d423cb3ab03abb32cf69f52cf27ec73af1d6b03869cbbebc1a1153215bd807"
+    },
+    {
+      "node": "size-calculation",
+      "path": "nodes/A0.尺码计算",
+      "version": "20261112_07",
+      "file": "US/店铺/店铺全量_TM_拆分.json",
+      "versioned_file": "US/店铺/店铺全量_TM_拆分-20261112_01.json",
+      "artifact_file": "nodes/A0.尺码计算/artifacts/2026-11-12_01_json-interface-migration/output/US/店铺/店铺全量_TM_拆分-20261112_01.json",
+      "sha256": "ee7d80b9aa342a635d2435fc0ad1bb5863fc87e26b123fe8c8720a7efe64d3bb"
+    },
+    {
+      "node": "code-mapping",
+      "path": "nodes/02.代码映射",
+      "version": "20261112_01",
+      "file": "车型编码映射.json",
+      "versioned_file": "车型编码映射-20261112_01.json",
+      "artifact_file": "nodes/02.代码映射/artifacts/2026-11-12_01_json-interface-migration/output/车型编码映射-20261112_01.json",
+      "sha256": "e941c228f9348f36866697ac339dbfad4d32549e198ab6155dbe8e3fd95ef287"
+    },
+    {
+      "file": "nodes/A1.压缩尺寸信息/data/ssh发布.yaml",
+      "artifact_file": "nodes/01.整理尺寸库/artifacts/2026-11-17_04_us-model-identity-trial/input/compression-rules/ssh发布.yaml",
+      "sha256": "19cc2cfa1c3ebec79b142121ece46e245443cb01d5d6575bd4c2d6c9dde9bb82",
+      "copied_because": "不在任何已发布节点的 output/ 中"
+    },
+    {
+      "file": "nodes/A1.压缩尺寸信息/data/产线.yaml",
+      "artifact_file": "nodes/01.整理尺寸库/artifacts/2026-11-17_04_us-model-identity-trial/input/compression-rules/产线.yaml",
+      "sha256": "bfe5617fcae2d0710eff312d25085fc4ad3f87e4d6b9862ff502115ad84a1188",
+      "copied_because": "不在任何已发布节点的 output/ 中"
+    },
+    {
+      "file": "nodes/A1.压缩尺寸信息/data/合并规则.yaml",
+      "artifact_file": "nodes/01.整理尺寸库/artifacts/2026-11-17_04_us-model-identity-trial/input/compression-rules/合并规则.yaml",
+      "sha256": "bcedbd27c92bf3f60cebb887438286d08ce2cd7cb8fe6b3f9e00eb00f7d64c88",
+      "copied_because": "不在任何已发布节点的 output/ 中"
+    },
+    {
+      "file": "nodes/A1.压缩尺寸信息/data/字段映射.yaml",
+      "artifact_file": "nodes/01.整理尺寸库/artifacts/2026-11-17_04_us-model-identity-trial/input/compression-rules/字段映射.yaml",
+      "sha256": "faa266434882d96a072181f3b5ca1d77388e56e556d5bdf0df8b7fd5ac2a686c",
+      "copied_because": "不在任何已发布节点的 output/ 中"
+    },
+    {
+      "file": "nodes/A1.压缩尺寸信息/data/车型组合.tsv",
+      "artifact_file": "nodes/01.整理尺寸库/artifacts/2026-11-17_04_us-model-identity-trial/input/compression-rules/车型组合.tsv",
+      "sha256": "2839a38db7f019cee534198d889ecf6f29ae2a16e156d2f719d80eb349ef88db",
+      "copied_because": "不在任何已发布节点的 output/ 中"
+    }
+  ],
+  "status": {
+    "status": "failed",
+    "error": "BatchError: finish 只接受 passed；失败必须使用 fail"
+  }
+}

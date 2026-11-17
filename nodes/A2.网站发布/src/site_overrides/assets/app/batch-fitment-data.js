@@ -59,7 +59,46 @@
   }
 
   function makeFor(value, config) {
+    if (config.vehicleNames) {
+      const matches = Object.entries(config.vehicleNames.makes).filter(([make, aliases]) =>
+        [make, ...aliases].some(alias => nameKey(alias) === nameKey(value)));
+      if (matches.length === 1) return matches[0][0];
+    }
     return Object.hasOwn(config.makes, clean(value)) ? config.makes[clean(value)] : clean(value);
+  }
+
+  const nameKey = value => key(value).replace(/[\s._-]+/g, "");
+  const nameIndexes = new WeakMap();
+  function nameIndex(names) {
+    if (nameIndexes.has(names)) return nameIndexes.get(names);
+    const index = new Map();
+    const add = (name, vehicle) => {
+      const k = nameKey(name);
+      if (!index.has(k)) index.set(k, new Map());
+      index.get(k).set(`${vehicle.make}\0${vehicle.model}`, vehicle);
+    };
+    for (const vehicle of names.vehicles || []) {
+      const rule = names.models.find(rule => nameKey(rule.make) === nameKey(vehicle.make) &&
+        nameKey(rule.model) === nameKey(vehicle.model));
+      const makes = [vehicle.make, ...(names.makes[vehicle.make] || [])];
+      for (const model of [vehicle.model, ...(rule?.aliases || [])]) {
+        add(model, vehicle);
+        for (const make of makes) add(`${make} ${model}`, vehicle);
+      }
+    }
+    nameIndexes.set(names, index);
+    return index;
+  }
+
+  function normalizeVehicle(input, config) {
+    const make = makeFor(input["车厂"], config);
+    if (!config.vehicleNames) return {input: {...input, "车厂": make}, issue: ""};
+    const all = [...(nameIndex(config.vehicleNames).get(nameKey(input["车型"]))?.values() || [])];
+    const matches = all.filter(vehicle => !make || nameKey(vehicle.make) === nameKey(make));
+    if (matches.length === 1) return {input: {...input, "车厂": matches[0].make, "车型": matches[0].model}, issue: ""};
+    if (matches.length > 1) return {input, issue: "AMBIGUOUS_NAME · 车型对应多个车厂，请填写车厂"};
+    if (all.length && make) return {input, issue: "MAKE_MODEL_CONFLICT · 车厂与车型名称不一致"};
+    return {input: {...input, "车厂": make}, issue: ""};
   }
 
   const tokens = value => clean(value).split(/\s*\/\s*/).filter(Boolean).map(key);
@@ -94,6 +133,10 @@
   }
 
   function resolve(input, records, config) {
+    const normalized = normalizeVehicle(input, config);
+    if (normalized.issue) return {issue:normalized.issue, candidates:[], missing:[], members:[]};
+    input = normalized.input;
+    records = records.filter(rec => nameKey(rec.make) === nameKey(makeFor(input["车厂"], config)));
     const years = parseYears(input["年份"]);
     const result = (issue, candidates = [], missing = []) => ({issue, candidates, missing, members: []});
     if (!clean(input["车厂"]) || !clean(input["车型"])) return result("MISSING_FIELDS · 请填写车厂与车型");
@@ -301,5 +344,5 @@
     return state.map(value => (value >>> 0).toString(16).padStart(8, "0")).join("");
   }
 
-  return {parse, parseYears, makeFor, resolve, zone, evaluate, knowsSize, summarize, hash, sha256, key, clean};
+  return {parse, parseYears, makeFor, normalizeVehicle, resolve, zone, evaluate, knowsSize, summarize, hash, sha256, key, clean};
 });

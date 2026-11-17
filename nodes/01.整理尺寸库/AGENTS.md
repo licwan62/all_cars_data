@@ -8,3 +8,5 @@ US组合名称成员规则在data/us/model_members.json。Audi拆分规则及证
 
 
 原始vehicles/trimslate全集由M0车型年覆盖维护，不再位于本节点data/data_source，也不反向读取M0。Audi拆分仅使用data/us/audi_a7_reference_years.csv中冻结的38条现有专项线索，来源哈希登记在audi_a7_evidence.json；该冻结不表示市场年份已核实。车型名称规则.json向下游提供本节点维护的显式组合成员/别名，避免直接访问data。正式入口以根pipeline.json的run为准，旧引擎只在隔离适配器中运行。
+
+2026-11-17按用户批准，data/us/model_identity.json将显式2dr和Raptor版本提升到MODEL；其他版本不提升，Raptor R保留版本R。保留源DIMENSION-ID，维持尺寸、形状及销量证据承接；身份字符串不再要求以当前字段重新生成。不据此声称新核实尺寸。

@@ -2,14 +2,15 @@
   "schema_version": 2,
   "node": "sales-estimation",
   "path": "nodes/02.销量评估",
-  "version": "20261112_01",
-  "artifact": "nodes/02.销量评估/artifacts/2026-11-12_01_json-interface-migration",
-  "published_at": "2026-11-08T17:02:29+08:00",
+  "version": "20261117_02",
+  "artifact": "nodes/02.销量评估/artifacts/2026-11-17_02_sales-estimation-release",
+  "published_at": "2026-11-17T14:07:40+08:00",
   "deliverables": [
     {
       "file": "原子销量.json",
       "versioned_file": "原子销量-20261112_01.json",
       "artifact_file": "nodes/02.销量评估/artifacts/2026-11-12_01_json-interface-migration/output/原子销量-20261112_01.json",
+      "content_reference": false,
       "sha256": "1c833df2cbe0f75b29132f7d85dd06cdff747de62954e9cccbb9f582861588f1",
       "bytes": 1073011,
       "rows": 17175,
@@ -20,6 +21,7 @@
       "file": "原子销量待核.json",
       "versioned_file": "原子销量待核-20261112_01.json",
       "artifact_file": "nodes/02.销量评估/artifacts/2026-11-12_01_json-interface-migration/output/原子销量待核-20261112_01.json",
+      "content_reference": false,
       "sha256": "b061ab449c28c0767f249c0ea9b3e9a9dcc6e6cb0fe9bd3851043dce9e24a804",
       "bytes": 258133,
       "rows": 1967,
@@ -30,6 +32,7 @@
       "file": "RU代理销量.json",
       "versioned_file": "RU代理销量-20261112_01.json",
       "artifact_file": "nodes/02.销量评估/artifacts/2026-11-12_01_json-interface-migration/output/RU代理销量-20261112_01.json",
+      "content_reference": false,
       "sha256": "634350dfa55b0e6ba6284486c27f88b77d2f694d787f00044b1253b060f42be7",
       "bytes": 602158,
       "rows": 13617,
@@ -40,6 +43,7 @@
       "file": "市场潜力.json",
       "versioned_file": "市场潜力-20261112_01.json",
       "artifact_file": "nodes/02.销量评估/artifacts/2026-11-12_01_json-interface-migration/output/市场潜力-20261112_01.json",
+      "content_reference": false,
       "sha256": "2660222dd5ac08780fb3a83c8527aa67cac0c66f633e2b330981336ae9ff1ddc",
       "bytes": 385457,
       "rows": 6352,
@@ -48,57 +52,100 @@
     },
     {
       "file": "积加销量.json",
-      "versioned_file": "积加销量-20261112_01.json",
-      "artifact_file": "nodes/02.销量评估/artifacts/2026-11-12_01_json-interface-migration/output/积加销量-20261112_01.json",
-      "sha256": "97bb8f8ea26813246cff27f11fddbf632175c6b1dcb1cf9d9a17811385109ebe",
+      "versioned_file": "积加销量-20261117_01.json",
+      "artifact_file": "nodes/02.销量评估/artifacts/2026-11-17_01_json-node/output/积加销量-20261117_01.json",
+      "content_reference": true,
+      "sha256": "e466533b7523920a5c17ffa5083de8ec10eadf8595a4008c493beaaabfd3dccc",
       "bytes": 44317,
       "rows": 562,
       "legacy_file": "积加销量.csv",
-      "legacy_sha256": "713ba3cab9a407edf79a683a6b8a4c3b6c577a0e8ff65eb371bb3383e93f7996"
+      "legacy_sha256": "f8d632c06f1819de4ee0269aa2515e68a1da144142151be8a874f8a8dca6b4c6"
     }
   ],
   "upstream": [
     {
       "node": "dimension-library",
-      "version": "20261108_02",
+      "version": "20261117_09",
       "basis": "run",
       "files": [
         {
-          "file": "尺寸库.csv",
-          "versioned_file": "尺寸库-20261108_01.csv",
-          "artifact_file": "nodes/01.整理尺寸库/artifacts/2026-11-08_01_regional-library/output/尺寸库-20261108_01.csv",
-          "sha256": "3a16a1e4f2def4773d94ce02de5a149b41c3bc62247358b84021c7918dd0ca01"
+          "file": "尺寸库.json",
+          "versioned_file": "尺寸库-20261117_08.json",
+          "artifact_file": "nodes/01.整理尺寸库/artifacts/2026-11-17_08_json-node/output/尺寸库-20261117_08.json",
+          "sha256": "c3c5bf323410bdee3930703e5a42bd5daac4d0327936905e6f1d12ccc9002cc5"
         },
         {
-          "file": "尺寸库_RU.csv",
-          "versioned_file": "尺寸库_RU-20261009_06.csv",
-          "artifact_file": "nodes/01.整理尺寸库/artifacts/2026-10-09_06_dimension-library-release/output/尺寸库_RU-20261009_06.csv",
-          "sha256": "e5f7ac2696118486e68a40a7b427618e7598496d25a1095e451c038a00c1f77a"
+          "file": "尺寸库_RU.json",
+          "versioned_file": "尺寸库_RU-20261112_01.json",
+          "artifact_file": "nodes/01.整理尺寸库/artifacts/2026-11-12_01_json-interface-migration/output/尺寸库_RU-20261112_01.json",
+          "sha256": "45c9d420f9e6c403ad67bcd8340e84f293536832bb4ee87926060e7f903f25c8"
         },
         {
-          "file": "尺寸库_US.csv",
-          "versioned_file": "尺寸库_US-20261108_01.csv",
-          "artifact_file": "nodes/01.整理尺寸库/artifacts/2026-11-08_01_regional-library/output/尺寸库_US-20261108_01.csv",
-          "sha256": "90ce3d4d5b74fd6bb03ae6702b3de621e52497f95f35238ba09304424c61e3e9"
+          "file": "尺寸库_US.json",
+          "versioned_file": "尺寸库_US-20261117_08.json",
+          "artifact_file": "nodes/01.整理尺寸库/artifacts/2026-11-17_08_json-node/output/尺寸库_US-20261117_08.json",
+          "sha256": "68d7c9c7ddcce373479a0a08c1403258ae97f2fc25d7fa65ea4529d3507883c7"
         },
         {
-          "file": "来源映射_RU.csv",
-          "versioned_file": "来源映射_RU-20261009_06.csv",
-          "artifact_file": "nodes/01.整理尺寸库/artifacts/2026-10-09_06_dimension-library-release/output/来源映射_RU-20261009_06.csv",
-          "sha256": "02ab62ce92835e0d3207a82b487cc136cd883cc5b86cf0f95c370fda66b7c4fe"
+          "file": "来源映射_RU.json",
+          "versioned_file": "来源映射_RU-20261112_01.json",
+          "artifact_file": "nodes/01.整理尺寸库/artifacts/2026-11-12_01_json-interface-migration/output/来源映射_RU-20261112_01.json",
+          "sha256": "807db6274e3022e43ac5a7e4b39bc6775bcc71d0d76e56f65abbd8d2db18937e"
         }
       ]
     },
     {
       "node": "dimension-crawler",
-      "version": "20261102_01",
+      "version": "20261112_04",
       "basis": "run",
       "files": [
         {
-          "file": "RU/auto_ru_model_sales_with_match_key.csv",
-          "versioned_file": "RU/auto_ru_model_sales_with_match_key-20261101_02.csv",
-          "artifact_file": "nodes/00.自动化尺寸抓取器/artifacts/2026-11-01_02_offline-candidates/rules/data/历史导入/ru/auto_ru_model_sales_with_match_key.csv",
-          "sha256": "804bb3c40f7979fbd469c6786a67b2d192bb0d80aa105f9a38725304f589dcea"
+          "file": "EU/DimensionGroup尺寸.json",
+          "versioned_file": "EU/DimensionGroup尺寸-20261112_01.json",
+          "artifact_file": "nodes/00.自动化尺寸抓取器/artifacts/2026-11-12_01_json-interface-migration/output/EU/DimensionGroup尺寸-20261112_01.json",
+          "sha256": "6306bebd9d261b2352b332cc26b23cd0679911dbf07320c97b331b5ab406e3ce"
+        },
+        {
+          "file": "EU/Ktype.json",
+          "versioned_file": "EU/Ktype-20261112_01.json",
+          "artifact_file": "nodes/00.自动化尺寸抓取器/artifacts/2026-11-12_01_json-interface-migration/output/EU/Ktype-20261112_01.json",
+          "sha256": "4a434cece56fb2dac48f9baf4e831360f87a49bb865294dcb87f6cfcb2b96ce3"
+        },
+        {
+          "file": "EU/KtypeMatched.json",
+          "versioned_file": "EU/KtypeMatched-20261112_01.json",
+          "artifact_file": "nodes/00.自动化尺寸抓取器/artifacts/2026-11-12_01_json-interface-migration/output/EU/KtypeMatched-20261112_01.json",
+          "sha256": "e9626913832cb77ae9c36f6790f3a96dc99763240b0d6ff55f58b34976ed8c08"
+        },
+        {
+          "file": "RU/auto_ru_catalog_rank.json",
+          "versioned_file": "RU/auto_ru_catalog_rank-20261112_01.json",
+          "artifact_file": "nodes/00.自动化尺寸抓取器/artifacts/2026-11-12_01_json-interface-migration/output/RU/auto_ru_catalog_rank-20261112_01.json",
+          "sha256": "5ee9bd40b5f1a4e8a0c692d00dd397fa6f9eeda9ee837a09d06259ec280615ba"
+        },
+        {
+          "file": "RU/auto_ru_dimensions_with_match_key.json",
+          "versioned_file": "RU/auto_ru_dimensions_with_match_key-20261112_01.json",
+          "artifact_file": "nodes/00.自动化尺寸抓取器/artifacts/2026-11-12_01_json-interface-migration/output/RU/auto_ru_dimensions_with_match_key-20261112_01.json",
+          "sha256": "d90625a55f3d4b35fabc7105df93a78cd2ec4204dfd97a55521f1b65fd0d511f"
+        },
+        {
+          "file": "RU/auto_ru_model_sales_with_match_key.json",
+          "versioned_file": "RU/auto_ru_model_sales_with_match_key-20261112_01.json",
+          "artifact_file": "nodes/00.自动化尺寸抓取器/artifacts/2026-11-12_01_json-interface-migration/output/RU/auto_ru_model_sales_with_match_key-20261112_01.json",
+          "sha256": "963aa1fc8da02d5d5677e6ebb130eb6a25d70e0bf5717d752b7fc420c8e137eb"
+        },
+        {
+          "file": "US/00_US尺寸库.json",
+          "versioned_file": "US/00_US尺寸库-20261112_01.json",
+          "artifact_file": "nodes/00.自动化尺寸抓取器/artifacts/2026-11-12_01_json-interface-migration/output/US/00_US尺寸库-20261112_01.json",
+          "sha256": "ba3425fae5211408011566bf192b9e508fefad5962928ae793c034dc625c2f43"
+        },
+        {
+          "file": "候选来源.json",
+          "versioned_file": "候选来源-20261112_01.json",
+          "artifact_file": "nodes/00.自动化尺寸抓取器/artifacts/2026-11-01_02_offline-candidates/output/候选来源-20261101_02.json",
+          "sha256": "ef2969d0a14bc5b8775ccf66d04a1d889c1f748742d85b6c85ed8c94deb9e5c4"
         }
       ]
     }
@@ -106,7 +153,7 @@
   "rules": [
     {
       "file": "data/config.json",
-      "sha256": "23210c279569f4026e93fa1b2a83a45d447497f42c6d1929c90dd6f94ac2f50b"
+      "sha256": "d39a26b51f2c60368bdb2acd52e217110892bc10177d35eaf5eea0e74296564a"
     },
     {
       "file": "data/modeled_config_share_policy.json",
@@ -170,9 +217,9 @@
   "checks": {
     "identity_coverage": [
       {
-        "output": "原子销量.csv",
+        "output": "原子销量.json",
         "upstream": "dimension-library",
-        "file": "尺寸库_US.csv",
+        "file": "尺寸库_US.json",
         "mode": "equal",
         "missing": 0,
         "residual": 0,
@@ -180,9 +227,9 @@
         "residual_examples": []
       },
       {
-        "output": "RU代理销量.csv",
+        "output": "RU代理销量.json",
         "upstream": "dimension-library",
-        "file": "尺寸库_RU.csv",
+        "file": "尺寸库_RU.json",
         "mode": "equal",
         "missing": 0,
         "residual": 0,
@@ -190,9 +237,9 @@
         "residual_examples": []
       },
       {
-        "output": "市场潜力.csv",
+        "output": "市场潜力.json",
         "upstream": "dimension-library",
-        "file": "尺寸库_US.csv",
+        "file": "尺寸库_US.json",
         "mode": "equal",
         "missing": 0,
         "residual": 0,
@@ -200,9 +247,5 @@
         "residual_examples": []
       }
     ]
-  },
-  "format_migration": {
-    "previous_version": "20261108_04",
-    "policy": "仅格式转换；数据未重算、未新核实，保留原upstream/rules依据。"
   }
 }

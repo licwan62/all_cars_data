@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "batch": "nodes/02.代码映射/artifacts/2026-11-17_01_approved-model-registry",
+  "version": "20261117_01",
+  "description": "approved-model-registry",
+  "created_at": "2026-11-17T13:54:43+08:00",
+  "inputs": [
+    {
+      "node": "dimension-library",
+      "path": "nodes/01.整理尺寸库",
+      "version": "20261112_06",
+      "file": "尺寸库_US.json",
+      "versioned_file": "尺寸库_US-20261112_01.json",
+      "artifact_file": "nodes/01.整理尺寸库/artifacts/2026-11-12_01_json-interface-migration/output/尺寸库_US-20261112_01.json",
+      "sha256": "10277b44f1fceb7ea6ae93e7668f3f8f661efccf46ee0a2102fa611a799d89ad"
+    },
+    {
+      "file": "nodes/01.整理尺寸库/data/us/model_identity.json",
+      "artifact_file": "nodes/02.代码映射/artifacts/2026-11-17_01_approved-model-registry/input/model_identity.json",
+      "sha256": "519b17aaaa9f28ab393329a0174fb867a75615d60c81ecf9b7dfb19a185c6477",
+      "copied_because": "不在任何已发布节点的 output/ 中"
+    },
+    {
+      "file": "nodes/02.代码映射/data/mapping/us/model_mapping.csv",
+      "artifact_file": "nodes/02.代码映射/artifacts/2026-11-02_13_code-mapping/rules/data/mapping/us/model_mapping.csv",
+      "sha256": "bd25e1d0c9a38b22d6599a1e7dd983e78a3975bb5ad7b5d3c411d34ed8e88425",
+      "copied_because": "不在任何已发布节点的 output/ 中"
+    }
+  ],
+  "status": {
+    "status": "failed",
+    "error": "BatchError: 运行期间 data/ 已变化，拒绝发布"
+  }
+}

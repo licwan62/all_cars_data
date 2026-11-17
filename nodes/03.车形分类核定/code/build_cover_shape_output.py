@@ -29,6 +29,15 @@ def load_inputs(batch):
     batch.input(source_path)
     batch.input(legacy_path)
     _, source = read_table(source_path)
+    aliases_path = PROJECT / 'data/model_identity_evidence_aliases.json'
+    if aliases_path.exists():
+        aliases = json.loads(aliases_path.read_text(encoding='utf-8'))['records']
+        for row in source:
+            alias = aliases.get(row['DIMENSION-ID'])
+            if alias:
+                if (row['MODEL'], row['版本']) != (alias['new_MODEL'], alias['new_版本']):
+                    raise ValueError('既有车形证据名称承接与当前源身份不符')
+                row['MODEL'], row['版本'] = alias['MODEL'], alias['版本']
     _, legacy = read_table(legacy_path)
     _, reference = read_table(PROJECT / "data/参考尺寸计算.csv")
     def rule(name): return yaml.safe_load((data / name).read_text(encoding="utf-8"))

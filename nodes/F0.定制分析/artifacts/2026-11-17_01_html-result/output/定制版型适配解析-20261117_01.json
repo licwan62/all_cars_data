@@ -1,0 +1,1024 @@
+{
+  "schema": "vehicle-custom-pattern-fitment/v1",
+  "archive_version": "20261116_09",
+  "basis": "解析现有版型标题；年份编码按末四位YY起YY止展开，仅为标签候选，未经实车核验；缺失字段不补猜。",
+  "dimension_note": "尺寸按原标注保留字符串；原资料未明确单位，单位为null。",
+  "pattern_count": 31,
+  "patterns": [
+    {
+      "id": "PAT-001",
+      "vehicle": "Ford Bronco",
+      "make": "Ford",
+      "model": "Bronco",
+      "year_ranges": [],
+      "year_status": "待确认",
+      "version": "2DR",
+      "doors": "2",
+      "pattern_code": null,
+      "side_panel_length": "440",
+      "side_panel_height": "160",
+      "dimension_unit": null,
+      "dimension_basis": "标题长-高标注；未将附加量并入侧片尺寸",
+      "title_dimensions": {
+        "length": "440",
+        "height": "160"
+      },
+      "dimension_status": "按版型标题解析",
+      "additional_allowance": "(+12x2)",
+      "source_label": "BRONCO-2DR 440-160 (+12x2)",
+      "pdf_file": "Ford Bronco_2DR_440-160(+12x2).pdf",
+      "pdf_sha256": "15c9824956bab0afc5cec6bfeae00be8a92c6461459c9b39e3b0f0189f8b4563",
+      "source_pdf": "BRONCO-2DR&4DR.pdf",
+      "source_page": "1",
+      "fitment_status": "资料解析，未作实车适配核验",
+      "pending": [
+        "未标注可解析年份区间"
+      ]
+    },
+    {
+      "id": "PAT-002",
+      "vehicle": "Ford Bronco",
+      "make": "Ford",
+      "model": "Bronco",
+      "year_ranges": [],
+      "year_status": "待确认",
+      "version": "4DR",
+      "doors": "4",
+      "pattern_code": null,
+      "side_panel_length": "490",
+      "side_panel_height": "160",
+      "dimension_unit": null,
+      "dimension_basis": "标题长-高标注；未将附加量并入侧片尺寸",
+      "title_dimensions": {
+        "length": "490",
+        "height": "160"
+      },
+      "dimension_status": "按版型标题解析",
+      "additional_allowance": "(+12x2)",
+      "source_label": "BRONCO-4DR 490-160 (+12x2)",
+      "pdf_file": "Ford Bronco_4DR_490-160(+12x2).pdf",
+      "pdf_sha256": "3584823a98a7e47785c9ec87e5051ac157262b51294cbce5edc43fb89df584e1",
+      "source_pdf": "BRONCO-2DR&4DR.pdf",
+      "source_page": "2",
+      "fitment_status": "资料解析，未作实车适配核验",
+      "pending": [
+        "未标注可解析年份区间"
+      ]
+    },
+    {
+      "id": "PAT-003",
+      "vehicle": "Dodge Challenger",
+      "make": "Dodge",
+      "model": "Challenger",
+      "year_ranges": [],
+      "year_status": "待确认",
+      "version": "",
+      "doors": null,
+      "pattern_code": null,
+      "side_panel_length": "505",
+      "side_panel_height": "125",
+      "dimension_unit": null,
+      "dimension_basis": "标题长-高标注；未将附加量并入侧片尺寸",
+      "title_dimensions": {
+        "length": "505",
+        "height": "125"
+      },
+      "dimension_status": "按版型标题解析",
+      "additional_allowance": "(+12*2)",
+      "source_label": "Dodge Challenger 505-125 (+12*2)",
+      "pdf_file": "Dodge Challenger_505-125(+12×2).pdf",
+      "pdf_sha256": "d1cff2d2d5831d2d7de1634213e7294b5cf610f28d9540cce38b40a0e5192078",
+      "source_pdf": "DODGE-CHALLENGER.pdf",
+      "source_page": "1",
+      "fitment_status": "资料解析，未作实车适配核验",
+      "pending": [
+        "未标注可解析年份区间",
+        "门数未标注"
+      ]
+    },
+    {
+      "id": "PAT-004",
+      "vehicle": "Tesla Model 3",
+      "make": "Tesla",
+      "model": "Model 3",
+      "year_ranges": [],
+      "year_status": "待确认",
+      "version": "",
+      "doors": null,
+      "pattern_code": null,
+      "side_panel_length": "475",
+      "side_panel_height": "130",
+      "dimension_unit": null,
+      "dimension_basis": "标题长-高标注；未将附加量并入侧片尺寸",
+      "title_dimensions": {
+        "length": "475",
+        "height": "130"
+      },
+      "dimension_status": "按版型标题解析",
+      "additional_allowance": null,
+      "source_label": "MODEL-3 | 475-130",
+      "pdf_file": "Tesla Model 3_475-130.pdf",
+      "pdf_sha256": "9cc5f60f61fc2e52f06d0db4d7cf7af5296bdd86ab97c143b8a16e7fe6c05742",
+      "source_pdf": "TESLA-XY3S.pdf",
+      "source_page": "1",
+      "fitment_status": "资料解析，未作实车适配核验",
+      "pending": [
+        "未标注可解析年份区间",
+        "门数未标注"
+      ]
+    },
+    {
+      "id": "PAT-005",
+      "vehicle": "Tesla Model S",
+      "make": "Tesla",
+      "model": "Model S",
+      "year_ranges": [],
+      "year_status": "待确认",
+      "version": "",
+      "doors": null,
+      "pattern_code": null,
+      "side_panel_length": "510",
+      "side_panel_height": "135",
+      "dimension_unit": null,
+      "dimension_basis": "PDF侧片底边总长510、中央最大高度135；标题475-130。",
+      "title_dimensions": {
+        "length": "475",
+        "height": "130"
+      },
+      "dimension_status": "标题与图内标注冲突，待确认",
+      "additional_allowance": null,
+      "source_label": "MODEL-S | 475-130",
+      "pdf_file": "Tesla Model S_475-130.pdf",
+      "pdf_sha256": "74311d61811682fc1bf8f0ae33124c2ae353278f305c6fbac697c2ba4d13fb24",
+      "source_pdf": "TESLA-XY3S.pdf",
+      "source_page": "2",
+      "fitment_status": "资料解析，未作实车适配核验",
+      "pending": [
+        "未标注可解析年份区间",
+        "门数未标注",
+        "PDF侧片底边总长510、中央最大高度135；标题475-130。 尺寸冲突待确认。"
+      ]
+    },
+    {
+      "id": "PAT-006",
+      "vehicle": "Tesla Model Y",
+      "make": "Tesla",
+      "model": "Model Y",
+      "year_ranges": [],
+      "year_status": "待确认",
+      "version": "",
+      "doors": null,
+      "pattern_code": null,
+      "side_panel_length": "480",
+      "side_panel_height": "145",
+      "dimension_unit": null,
+      "dimension_basis": "标题长-高标注；未将附加量并入侧片尺寸",
+      "title_dimensions": {
+        "length": "480",
+        "height": "145"
+      },
+      "dimension_status": "按版型标题解析",
+      "additional_allowance": null,
+      "source_label": "MODEL-Y | 480-145",
+      "pdf_file": "Tesla Model Y_480-145.pdf",
+      "pdf_sha256": "68efaf3bb530a1fc4a988b6360d0626fdc288601664b3115f96e366c9d674fdf",
+      "source_pdf": "TESLA-XY3S.pdf",
+      "source_page": "3",
+      "fitment_status": "资料解析，未作实车适配核验",
+      "pending": [
+        "未标注可解析年份区间",
+        "门数未标注"
+      ]
+    },
+    {
+      "id": "PAT-007",
+      "vehicle": "Tesla Model X",
+      "make": "Tesla",
+      "model": "Model X",
+      "year_ranges": [],
+      "year_status": "待确认",
+      "version": "",
+      "doors": null,
+      "pattern_code": null,
+      "side_panel_length": "505",
+      "side_panel_height": "145",
+      "dimension_unit": null,
+      "dimension_basis": "标题长-高标注；未将附加量并入侧片尺寸",
+      "title_dimensions": {
+        "length": "505",
+        "height": "145"
+      },
+      "dimension_status": "按版型标题解析",
+      "additional_allowance": null,
+      "source_label": "Tesla Model X 505-145",
+      "pdf_file": "Tesla Model X_505-145.pdf",
+      "pdf_sha256": "79bf30badfa8907950258726a6a5b5b3ffb9e1a1c950b3033ec2c96151b08612",
+      "source_pdf": "TESLA-XY3S.pdf",
+      "source_page": "4",
+      "fitment_status": "资料解析，未作实车适配核验",
+      "pending": [
+        "未标注可解析年份区间",
+        "门数未标注"
+      ]
+    },
+    {
+      "id": "PAT-008",
+      "vehicle": "Jeep Wrangler",
+      "make": "Jeep",
+      "model": "Wrangler",
+      "year_ranges": [],
+      "year_status": "待确认",
+      "version": "2DR",
+      "doors": "2",
+      "pattern_code": null,
+      "side_panel_length": "430",
+      "side_panel_height": "160",
+      "dimension_unit": null,
+      "dimension_basis": "标题长-高标注；未将附加量并入侧片尺寸",
+      "title_dimensions": {
+        "length": "430",
+        "height": "160"
+      },
+      "dimension_status": "按版型标题解析",
+      "additional_allowance": "(+12x2)",
+      "source_label": "WRANGLER-2DR 430-160 (+12x2)",
+      "pdf_file": "Jeep Wrangler_2DR_430-160(+12x2).pdf",
+      "pdf_sha256": "4d3686b64e4dfbf3420c4fc78635faaac5c48ba8e2a45a45411d73a0a249369e",
+      "source_pdf": "WRANGLER-2&4DR_标识增强.pdf",
+      "source_page": "1",
+      "fitment_status": "资料解析，未作实车适配核验",
+      "pending": [
+        "未标注可解析年份区间"
+      ]
+    },
+    {
+      "id": "PAT-009",
+      "vehicle": "Jeep Wrangler",
+      "make": "Jeep",
+      "model": "Wrangler",
+      "year_ranges": [],
+      "year_status": "待确认",
+      "version": "4DR",
+      "doors": "4",
+      "pattern_code": null,
+      "side_panel_length": "485",
+      "side_panel_height": "165",
+      "dimension_unit": null,
+      "dimension_basis": "标题长-高标注；未将附加量并入侧片尺寸",
+      "title_dimensions": {
+        "length": "485",
+        "height": "165"
+      },
+      "dimension_status": "按版型标题解析",
+      "additional_allowance": "(+12x2)",
+      "source_label": "WRANGLER-4DR 485-165 (+12x2)",
+      "pdf_file": "Jeep Wrangler_4DR_485-165(+12x2).pdf",
+      "pdf_sha256": "d4355cdf4fddbc5444c59129c23487dedb27b20a31b29f99a4a04e8e7f51d720",
+      "source_pdf": "WRANGLER-2&4DR_标识增强.pdf",
+      "source_page": "2",
+      "fitment_status": "资料解析，未作实车适配核验",
+      "pending": [
+        "未标注可解析年份区间"
+      ]
+    },
+    {
+      "id": "PAT-010",
+      "vehicle": "Dodge Charger",
+      "make": "Dodge",
+      "model": "Charger",
+      "year_ranges": [
+        {
+          "start": "2024",
+          "end": "2026"
+        }
+      ],
+      "year_status": "年份编码解析，待确认",
+      "version": "",
+      "doors": null,
+      "pattern_code": null,
+      "side_panel_length": "540",
+      "side_panel_height": "135",
+      "dimension_unit": null,
+      "dimension_basis": "标题长-高标注；未将附加量并入侧片尺寸",
+      "title_dimensions": {
+        "length": "540",
+        "height": "135"
+      },
+      "dimension_status": "按版型标题解析",
+      "additional_allowance": null,
+      "source_label": "DODGE-CHARGER-2426 540*135",
+      "pdf_file": "Dodge Charger_2426_540×135.pdf",
+      "pdf_sha256": "d9a015f6474b40ee73fa4a6bc67f4e5aaa61345d02fa2a81da1612e1ca23ae2f",
+      "source_pdf": "CHARGER.pdf",
+      "source_page": "1",
+      "fitment_status": "资料解析，未作实车适配核验",
+      "pending": [
+        "门数未标注"
+      ]
+    },
+    {
+      "id": "PAT-011",
+      "vehicle": "Dodge Charger",
+      "make": "Dodge",
+      "model": "Charger",
+      "year_ranges": [
+        {
+          "start": "2006",
+          "end": "2023"
+        }
+      ],
+      "year_status": "年份编码解析，待确认",
+      "version": "",
+      "doors": null,
+      "pattern_code": null,
+      "side_panel_length": "515",
+      "side_panel_height": "135",
+      "dimension_unit": null,
+      "dimension_basis": "标题长-高标注；未将附加量并入侧片尺寸",
+      "title_dimensions": {
+        "length": "515",
+        "height": "135"
+      },
+      "dimension_status": "按版型标题解析",
+      "additional_allowance": null,
+      "source_label": "DODGE-CHARGER-0623 515*135",
+      "pdf_file": "Dodge Charger_0623_515×135.pdf",
+      "pdf_sha256": "a077569e2ddac06f11cab52e8454a7c0ef9f1f86217d9fd861f194368772dfa9",
+      "source_pdf": "CHARGER.pdf",
+      "source_page": "2",
+      "fitment_status": "资料解析，未作实车适配核验",
+      "pending": [
+        "门数未标注"
+      ]
+    },
+    {
+      "id": "PAT-012",
+      "vehicle": "Subaru Crosstrek",
+      "make": "Subaru",
+      "model": "Crosstrek",
+      "year_ranges": [],
+      "year_status": "待确认",
+      "version": "",
+      "doors": null,
+      "pattern_code": null,
+      "side_panel_length": "450",
+      "side_panel_height": "130",
+      "dimension_unit": null,
+      "dimension_basis": "标题长-高标注；未将附加量并入侧片尺寸",
+      "title_dimensions": {
+        "length": "450",
+        "height": "130"
+      },
+      "dimension_status": "按版型标题解析",
+      "additional_allowance": null,
+      "source_label": "CROSSTREK | 450-130",
+      "pdf_file": "Subaru Crosstrek_450-130.pdf",
+      "pdf_sha256": "b945b949867813945b20f3dba1f64f24e42f75b21e8513c9f8eead14aa5dcbce",
+      "source_pdf": "CROSSTREK&OUTBACK-SP.pdf",
+      "source_page": "3",
+      "fitment_status": "资料解析，未作实车适配核验",
+      "pending": [
+        "未标注可解析年份区间",
+        "门数未标注"
+      ]
+    },
+    {
+      "id": "PAT-013",
+      "vehicle": "Subaru Outback Sport",
+      "make": "Subaru",
+      "model": "Outback Sport",
+      "year_ranges": [],
+      "year_status": "待确认",
+      "version": "SP",
+      "doors": null,
+      "pattern_code": null,
+      "side_panel_length": "445",
+      "side_panel_height": "125",
+      "dimension_unit": null,
+      "dimension_basis": "标题长-高标注；未将附加量并入侧片尺寸",
+      "title_dimensions": {
+        "length": "445",
+        "height": "125"
+      },
+      "dimension_status": "按版型标题解析",
+      "additional_allowance": null,
+      "source_label": "OUTBACK-SP | 445-125",
+      "pdf_file": "Subaru Outback_SP_445-125.pdf",
+      "pdf_sha256": "f4a1f71f2bc892171ae9e644ba0ff73bc735b25d13c09c624c21b736d0faa451",
+      "source_pdf": "CROSSTREK&OUTBACK-SP.pdf",
+      "source_page": "1",
+      "fitment_status": "资料解析，未作实车适配核验",
+      "pending": [
+        "未标注可解析年份区间",
+        "门数未标注"
+      ]
+    },
+    {
+      "id": "PAT-014",
+      "vehicle": "Subaru Outback",
+      "make": "Subaru",
+      "model": "Outback",
+      "year_ranges": [],
+      "year_status": "待确认",
+      "version": "",
+      "doors": null,
+      "pattern_code": null,
+      "side_panel_length": "485",
+      "side_panel_height": "145",
+      "dimension_unit": null,
+      "dimension_basis": "标题长-高标注；未将附加量并入侧片尺寸",
+      "title_dimensions": {
+        "length": "485",
+        "height": "145"
+      },
+      "dimension_status": "按版型标题解析",
+      "additional_allowance": null,
+      "source_label": "OUTBACK | 485-145",
+      "pdf_file": "Subaru Outback_485-145.pdf",
+      "pdf_sha256": "9d0d843eeec360635281eb447a98b72a1d33c69a625c8ca713e1a444e0e6f442",
+      "source_pdf": "CROSSTREK&OUTBACK-SP.pdf",
+      "source_page": "2",
+      "fitment_status": "资料解析，未作实车适配核验",
+      "pending": [
+        "未标注可解析年份区间",
+        "门数未标注"
+      ]
+    },
+    {
+      "id": "PAT-015",
+      "vehicle": "Land Rover Range Rover Sport",
+      "make": "Land Rover",
+      "model": "Range Rover Sport",
+      "year_ranges": [
+        {
+          "start": "2014",
+          "end": "2026"
+        }
+      ],
+      "year_status": "年份编码解析，待确认",
+      "version": "",
+      "doors": null,
+      "pattern_code": "33011426",
+      "side_panel_length": "505",
+      "side_panel_height": "160",
+      "dimension_unit": null,
+      "dimension_basis": "标题长-高标注；未将附加量并入侧片尺寸",
+      "title_dimensions": {
+        "length": "505",
+        "height": "160"
+      },
+      "dimension_status": "按版型标题解析",
+      "additional_allowance": "(+12x2)",
+      "source_label": "33011426 505-160(+12x2)",
+      "pdf_file": "Land Rover Range Rover Sport_33011426_505-160(+12x2).pdf",
+      "pdf_sha256": "ec7ce47bf2f2491a5d8f05ffd703c66e48fec87edb77ef1054b48424fe04b8dc",
+      "source_pdf": "Land Rover Range Rover Sport.pdf",
+      "source_page": "1",
+      "fitment_status": "资料解析，未作实车适配核验",
+      "pending": [
+        "门数未标注"
+      ]
+    },
+    {
+      "id": "PAT-016",
+      "vehicle": "Land Rover Range Rover Sport",
+      "make": "Land Rover",
+      "model": "Range Rover Sport",
+      "year_ranges": [
+        {
+          "start": "2006",
+          "end": "2013"
+        }
+      ],
+      "year_status": "年份编码解析，待确认",
+      "version": "",
+      "doors": null,
+      "pattern_code": "33010613",
+      "side_panel_length": "480",
+      "side_panel_height": "145",
+      "dimension_unit": null,
+      "dimension_basis": "标题长-高标注；未将附加量并入侧片尺寸",
+      "title_dimensions": {
+        "length": "480",
+        "height": "145"
+      },
+      "dimension_status": "按版型标题解析",
+      "additional_allowance": "(+12x2)",
+      "source_label": "33010613 480-145(+12x2)",
+      "pdf_file": "Land Rover Range Rover Sport_33010613_480-145(+12x2).pdf",
+      "pdf_sha256": "f6d17b74df36256807d09bd9c4a1f311301076c9b4ea745b0208553cf89e69ae",
+      "source_pdf": "Land Rover Range Rover Sport.pdf",
+      "source_page": "2",
+      "fitment_status": "资料解析，未作实车适配核验",
+      "pending": [
+        "门数未标注"
+      ]
+    },
+    {
+      "id": "PAT-017",
+      "vehicle": "Chevrolet Corvette",
+      "make": "Chevrolet",
+      "model": "Corvette",
+      "year_ranges": [],
+      "year_status": "待确认",
+      "version": "C3&C8",
+      "doors": null,
+      "pattern_code": null,
+      "side_panel_length": "475",
+      "side_panel_height": "115",
+      "dimension_unit": null,
+      "dimension_basis": "标题长-高标注；未将附加量并入侧片尺寸",
+      "title_dimensions": {
+        "length": "475",
+        "height": "115"
+      },
+      "dimension_status": "按版型标题解析",
+      "additional_allowance": null,
+      "source_label": "CORVETTE-C3&C8 475-115",
+      "pdf_file": "Chevrolet Corvette_C3&C8_475-115.pdf",
+      "pdf_sha256": "a4a4efb1ad0eace22caa0ac92e44161bc636bb4e19cecef530f6ee87de9cd9a2",
+      "source_pdf": "CORVETTE.pdf",
+      "source_page": "2",
+      "fitment_status": "资料解析，未作实车适配核验",
+      "pending": [
+        "未标注可解析年份区间",
+        "门数未标注"
+      ]
+    },
+    {
+      "id": "PAT-018",
+      "vehicle": "Chevrolet Corvette",
+      "make": "Chevrolet",
+      "model": "Corvette",
+      "year_ranges": [],
+      "year_status": "待确认",
+      "version": "C4-7",
+      "doors": null,
+      "pattern_code": null,
+      "side_panel_length": "455",
+      "side_panel_height": "115",
+      "dimension_unit": null,
+      "dimension_basis": "PDF侧片底边总长455、最大高度115；标题450-115。",
+      "title_dimensions": {
+        "length": "450",
+        "height": "115"
+      },
+      "dimension_status": "标题与图内标注冲突，待确认",
+      "additional_allowance": null,
+      "source_label": "CORVETTE-C4-7 450-115",
+      "pdf_file": "Chevrolet Corvette_C4-7_450-115.pdf",
+      "pdf_sha256": "662fc543796ba8f1d73f8c21ea33ce53f83717f698758518ba07c6823192adf0",
+      "source_pdf": "CORVETTE.pdf",
+      "source_page": "1",
+      "fitment_status": "资料解析，未作实车适配核验",
+      "pending": [
+        "未标注可解析年份区间",
+        "门数未标注",
+        "PDF侧片底边总长455、最大高度115；标题450-115。 尺寸冲突待确认。"
+      ]
+    },
+    {
+      "id": "PAT-019",
+      "vehicle": "Porsche 911",
+      "make": "Porsche",
+      "model": "911",
+      "year_ranges": [],
+      "year_status": "待确认",
+      "version": "B",
+      "doors": null,
+      "pattern_code": null,
+      "side_panel_length": "430",
+      "side_panel_height": "115",
+      "dimension_unit": null,
+      "dimension_basis": "标题长-高标注；未将附加量并入侧片尺寸",
+      "title_dimensions": {
+        "length": "430",
+        "height": "115"
+      },
+      "dimension_status": "按版型标题解析",
+      "additional_allowance": null,
+      "source_label": "PORSCHE911-B | 430-115",
+      "pdf_file": "Porsche 911_B_430-115.pdf",
+      "pdf_sha256": "ba3830338008d668b7dd19c388097b57fdb3dab32a50d1b4475c1e395f665889",
+      "source_pdf": "POSCHE-911.pdf",
+      "source_page": "1",
+      "fitment_status": "资料解析，未作实车适配核验",
+      "pending": [
+        "未标注可解析年份区间",
+        "门数未标注"
+      ]
+    },
+    {
+      "id": "PAT-020",
+      "vehicle": "Porsche 911",
+      "make": "Porsche",
+      "model": "911",
+      "year_ranges": [],
+      "year_status": "待确认",
+      "version": "NEW",
+      "doors": null,
+      "pattern_code": null,
+      "side_panel_length": "445",
+      "side_panel_height": "120",
+      "dimension_unit": null,
+      "dimension_basis": "标题长-高标注；未将附加量并入侧片尺寸",
+      "title_dimensions": {
+        "length": "445",
+        "height": "120"
+      },
+      "dimension_status": "按版型标题解析",
+      "additional_allowance": null,
+      "source_label": "PORSCHE911-NEW | 445-120",
+      "pdf_file": "Porsche 911_NEW_445-120.pdf",
+      "pdf_sha256": "b196cdbfe6407a50700889cfd5fbe659bcf5fcd293c47204cd756a3a788cafb0",
+      "source_pdf": "POSCHE-911.pdf",
+      "source_page": "2",
+      "fitment_status": "资料解析，未作实车适配核验",
+      "pending": [
+        "未标注可解析年份区间",
+        "门数未标注"
+      ]
+    },
+    {
+      "id": "PAT-021",
+      "vehicle": "Toyota Prius",
+      "make": "Toyota",
+      "model": "Prius",
+      "year_ranges": [
+        {
+          "start": "2012",
+          "end": "2017"
+        }
+      ],
+      "year_status": "年份编码解析，待确认",
+      "version": "",
+      "doors": null,
+      "pattern_code": "02261217",
+      "side_panel_length": "460",
+      "side_panel_height": "130",
+      "dimension_unit": null,
+      "dimension_basis": "标题长-高标注；未将附加量并入侧片尺寸",
+      "title_dimensions": {
+        "length": "460",
+        "height": "130"
+      },
+      "dimension_status": "按版型标题解析",
+      "additional_allowance": null,
+      "source_label": "02261217 | 460-130",
+      "pdf_file": "Toyota Prius_02261217_460-130.pdf",
+      "pdf_sha256": "84fb38c051568b65fdd1f8aef401c394deee78688dff36ee7af5d3f4b2d36cef",
+      "source_pdf": "PRIUS(C&V).pdf",
+      "source_page": "1",
+      "fitment_status": "资料解析，未作实车适配核验",
+      "pending": [
+        "门数未标注"
+      ]
+    },
+    {
+      "id": "PAT-022",
+      "vehicle": "Toyota Prius",
+      "make": "Toyota",
+      "model": "Prius",
+      "year_ranges": [
+        {
+          "start": "2004",
+          "end": "2026"
+        }
+      ],
+      "year_status": "年份编码解析，待确认",
+      "version": "",
+      "doors": null,
+      "pattern_code": "02080426",
+      "side_panel_length": "460",
+      "side_panel_height": "125",
+      "dimension_unit": null,
+      "dimension_basis": "标题长-高标注；未将附加量并入侧片尺寸",
+      "title_dimensions": {
+        "length": "460",
+        "height": "125"
+      },
+      "dimension_status": "按版型标题解析",
+      "additional_allowance": null,
+      "source_label": "02080426 | 460-125",
+      "pdf_file": "Toyota Prius_02080426_460-125.pdf",
+      "pdf_sha256": "3ab5f9ff667fad97db071ab1c7be0d3c107494d79288a0563fa897b2539aea5d",
+      "source_pdf": "PRIUS(C&V).pdf",
+      "source_page": "2",
+      "fitment_status": "资料解析，未作实车适配核验",
+      "pending": [
+        "门数未标注"
+      ]
+    },
+    {
+      "id": "PAT-023",
+      "vehicle": "Toyota Prius",
+      "make": "Toyota",
+      "model": "Prius",
+      "year_ranges": [
+        {
+          "start": "2012",
+          "end": "2019"
+        }
+      ],
+      "year_status": "年份编码解析，待确认",
+      "version": "",
+      "doors": null,
+      "pattern_code": "02211219",
+      "side_panel_length": "400",
+      "side_panel_height": "125",
+      "dimension_unit": null,
+      "dimension_basis": "标题长-高标注；未将附加量并入侧片尺寸",
+      "title_dimensions": {
+        "length": "400",
+        "height": "125"
+      },
+      "dimension_status": "按版型标题解析",
+      "additional_allowance": null,
+      "source_label": "02211219 | 400-125",
+      "pdf_file": "Toyota Prius_02211219_400-125.pdf",
+      "pdf_sha256": "8bc8644b3e97626dd32bf164bd6f458d7287c77586be0806065f10f2e2622773",
+      "source_pdf": "PRIUS(C&V).pdf",
+      "source_page": "3",
+      "fitment_status": "资料解析，未作实车适配核验",
+      "pending": [
+        "门数未标注"
+      ]
+    },
+    {
+      "id": "PAT-024",
+      "vehicle": "MINI Countryman",
+      "make": "MINI",
+      "model": "Countryman",
+      "year_ranges": [
+        {
+          "start": "2011",
+          "end": "2016"
+        }
+      ],
+      "year_status": "年份编码解析，待确认",
+      "version": "",
+      "doors": null,
+      "pattern_code": "32031116",
+      "side_panel_length": "415",
+      "side_panel_height": "130",
+      "dimension_unit": null,
+      "dimension_basis": "标题长-高标注；未将附加量并入侧片尺寸",
+      "title_dimensions": {
+        "length": "415",
+        "height": "130"
+      },
+      "dimension_status": "按版型标题解析",
+      "additional_allowance": null,
+      "source_label": "32031116 | 415-130",
+      "pdf_file": "MINI Countryman_32031116_415-130.pdf",
+      "pdf_sha256": "c2b90fb5040fd0e2f559a111a2a5604da24d3465a6de588051f07b38ddc5b2f5",
+      "source_pdf": "COUNTRYMAN.pdf",
+      "source_page": "1",
+      "fitment_status": "资料解析，未作实车适配核验",
+      "pending": [
+        "门数未标注"
+      ]
+    },
+    {
+      "id": "PAT-025",
+      "vehicle": "MINI Countryman",
+      "make": "MINI",
+      "model": "Countryman",
+      "year_ranges": [
+        {
+          "start": "2017",
+          "end": "2026"
+        }
+      ],
+      "year_status": "年份编码解析，待确认",
+      "version": "",
+      "doors": null,
+      "pattern_code": "32031726",
+      "side_panel_length": "440",
+      "side_panel_height": "140",
+      "dimension_unit": null,
+      "dimension_basis": "标题长-高标注；未将附加量并入侧片尺寸",
+      "title_dimensions": {
+        "length": "440",
+        "height": "140"
+      },
+      "dimension_status": "按版型标题解析",
+      "additional_allowance": null,
+      "source_label": "32031726 | 440-140",
+      "pdf_file": "MINI Countryman_32031726_440-140.pdf",
+      "pdf_sha256": "cbfad7aa0543332d8aa26fb556bba566890c306e60e4e84af5c8bac0522bac91",
+      "source_pdf": "COUNTRYMAN.pdf",
+      "source_page": "2",
+      "fitment_status": "资料解析，未作实车适配核验",
+      "pending": [
+        "门数未标注"
+      ]
+    },
+    {
+      "id": "PAT-026",
+      "vehicle": "Kia Soul",
+      "make": "Kia",
+      "model": "Soul",
+      "year_ranges": [
+        {
+          "start": "2010",
+          "end": "2025"
+        }
+      ],
+      "year_status": "年份编码解析，待确认",
+      "version": "",
+      "doors": null,
+      "pattern_code": "16031025",
+      "side_panel_length": "425",
+      "side_panel_height": "135",
+      "dimension_unit": null,
+      "dimension_basis": "标题长-高标注；未将附加量并入侧片尺寸",
+      "title_dimensions": {
+        "length": "425",
+        "height": "135"
+      },
+      "dimension_status": "按版型标题解析",
+      "additional_allowance": null,
+      "source_label": "16031025 | 425-135",
+      "pdf_file": "Kia Soul_16031025_425-135.pdf",
+      "pdf_sha256": "b43a39eac84a5619f629c864e1d8cfc836c5f960c49b855c0fbe58550bb87b37",
+      "source_pdf": "SOUL.pdf",
+      "source_page": "1",
+      "fitment_status": "资料解析，未作实车适配核验",
+      "pending": [
+        "门数未标注"
+      ]
+    },
+    {
+      "id": "PAT-027",
+      "vehicle": "Ford Mustang",
+      "make": "Ford",
+      "model": "Mustang",
+      "year_ranges": [
+        {
+          "start": "1965",
+          "end": "2004"
+        }
+      ],
+      "year_status": "年份编码解析，待确认",
+      "version": "",
+      "doors": null,
+      "pattern_code": "01036504",
+      "side_panel_length": "470",
+      "side_panel_height": "115",
+      "dimension_unit": null,
+      "dimension_basis": "标题长-高标注；未将附加量并入侧片尺寸",
+      "title_dimensions": {
+        "length": "470",
+        "height": "115"
+      },
+      "dimension_status": "按版型标题解析",
+      "additional_allowance": null,
+      "source_label": "01036504 | 470-115",
+      "pdf_file": "Ford Mustang_01036504_470-115.pdf",
+      "pdf_sha256": "6b9b54d8db54c7db07a7a798dd92ddddd297f0527f53504a593576f2c18c1ceb",
+      "source_pdf": "MUSTANG.pdf",
+      "source_page": "1",
+      "fitment_status": "资料解析，未作实车适配核验",
+      "pending": [
+        "门数未标注"
+      ]
+    },
+    {
+      "id": "PAT-028",
+      "vehicle": "Ford Mustang",
+      "make": "Ford",
+      "model": "Mustang",
+      "year_ranges": [
+        {
+          "start": "1994",
+          "end": "2026"
+        }
+      ],
+      "year_status": "年份编码解析，待确认",
+      "version": "",
+      "doors": null,
+      "pattern_code": "01039426",
+      "side_panel_length": "505",
+      "side_panel_height": "125",
+      "dimension_unit": null,
+      "dimension_basis": "标题长-高标注；未将附加量并入侧片尺寸",
+      "title_dimensions": {
+        "length": "505",
+        "height": "125"
+      },
+      "dimension_status": "按版型标题解析",
+      "additional_allowance": null,
+      "source_label": "01039426 | 505-125",
+      "pdf_file": "Ford Mustang_01039426_505-125.pdf",
+      "pdf_sha256": "a6f82ebb6bc65af3b8a4f41931deeb7eb92a28ee04fec01b1614f6e1b98c36ae",
+      "source_pdf": "MUSTANG.pdf",
+      "source_page": "2",
+      "fitment_status": "资料解析，未作实车适配核验",
+      "pending": [
+        "门数未标注"
+      ]
+    },
+    {
+      "id": "PAT-029",
+      "vehicle": "Ford Mustang",
+      "make": "Ford",
+      "model": "Mustang",
+      "year_ranges": [
+        {
+          "start": "1969",
+          "end": "1973"
+        }
+      ],
+      "year_status": "年份编码解析，待确认",
+      "version": "",
+      "doors": null,
+      "pattern_code": "01036973",
+      "side_panel_length": "490",
+      "side_panel_height": "115",
+      "dimension_unit": null,
+      "dimension_basis": "标题长-高标注；未将附加量并入侧片尺寸",
+      "title_dimensions": {
+        "length": "490",
+        "height": "115"
+      },
+      "dimension_status": "按版型标题解析",
+      "additional_allowance": null,
+      "source_label": "01036973 | 490-115",
+      "pdf_file": "Ford Mustang_01036973_490-115.pdf",
+      "pdf_sha256": "bfee5db74bf5878c2ae6959fb756454a1bb23f02d39e5c400b5fbf51c179c7eb",
+      "source_pdf": "MUSTANG.pdf",
+      "source_page": "3",
+      "fitment_status": "资料解析，未作实车适配核验",
+      "pending": [
+        "门数未标注"
+      ]
+    },
+    {
+      "id": "PAT-030",
+      "vehicle": "MINI Cooper",
+      "make": "MINI",
+      "model": "Cooper",
+      "year_ranges": [
+        {
+          "start": "2014",
+          "end": "2026"
+        }
+      ],
+      "year_status": "年份编码解析，待确认",
+      "version": "4DR",
+      "doors": "4",
+      "pattern_code": "32001426",
+      "side_panel_length": "405",
+      "side_panel_height": "125",
+      "dimension_unit": null,
+      "dimension_basis": "标题长-高标注；未将附加量并入侧片尺寸",
+      "title_dimensions": {
+        "length": "405",
+        "height": "125"
+      },
+      "dimension_status": "按版型标题解析",
+      "additional_allowance": null,
+      "source_label": "4DR | 32001426 | 405-125",
+      "pdf_file": "MINI Cooper_4DR_32001426_405-125.pdf",
+      "pdf_sha256": "67b6da8ada30c54bad119b846aeb1b5a8fab475a5207c6141e412df6182b455e",
+      "source_pdf": "COOPER.pdf",
+      "source_page": "1",
+      "fitment_status": "资料解析，未作实车适配核验",
+      "pending": []
+    },
+    {
+      "id": "PAT-031",
+      "vehicle": "MINI Cooper",
+      "make": "MINI",
+      "model": "Cooper",
+      "year_ranges": [
+        {
+          "start": "2014",
+          "end": "2026"
+        }
+      ],
+      "year_status": "年份编码解析，待确认",
+      "version": "2DR",
+      "doors": "2",
+      "pattern_code": "32001426",
+      "side_panel_length": "390",
+      "side_panel_height": "125",
+      "dimension_unit": null,
+      "dimension_basis": "标题长-高标注；未将附加量并入侧片尺寸",
+      "title_dimensions": {
+        "length": "390",
+        "height": "125"
+      },
+      "dimension_status": "按版型标题解析",
+      "additional_allowance": null,
+      "source_label": "2DR | 32001426 | 390-125",
+      "pdf_file": "MINI Cooper_2DR_32001426_390-125.pdf",
+      "pdf_sha256": "01586214ebcee37625e4bef9af20a683e140f1a2663cdb8fdd8644a2b4f05957",
+      "source_pdf": "COOPER.pdf",
+      "source_page": "2",
+      "fitment_status": "资料解析，未作实车适配核验",
+      "pending": []
+    }
+  ]
+}

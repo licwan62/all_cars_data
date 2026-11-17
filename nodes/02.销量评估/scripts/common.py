@@ -143,10 +143,12 @@ def expand_year(value: str) -> list[int]:
 
 
 def model_year_key(row: Mapping[str, str]) -> tuple[str, str, str]:
-    return row.get("MAKE", "").strip(), row.get("MODEL", "").strip(), row.get("YEAR", "").strip()
+    return row.get("MAKE", "").strip(), (row.get('SALES_BASIS_MODEL') or row.get("MODEL", "")).strip(), row.get("YEAR", "").strip()
 
 
 def sales_atom_key(row: Mapping[str, str]) -> str:
+    if row.get('SALES_BASIS_MODEL'):
+        row = {**row, 'MODEL': row['SALES_BASIS_MODEL'], '版本': row['SALES_BASIS_VERSION']}
     return "|".join(row.get(field, "").strip() for field in ("MAKE", "MODEL", "版本", "CAB", "BED", "结构", "YEAR"))
 
 

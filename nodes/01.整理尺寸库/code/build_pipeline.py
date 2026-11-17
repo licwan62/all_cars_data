@@ -14,6 +14,7 @@ PROJECT = Path(__file__).resolve().parents[1]
 ROOT = PROJECT.parents[1]
 sys.path.insert(0, str(ROOT / "lib"))
 from artifact_batch import RunBatch
+from model_identity import promote_model
 from regional_size_common import build_dimension_library_rows, write_dimension_library
 from us_model_splits import apply_splits, write_table, MIGRATION_FIELDS, CANDIDATE_FIELDS, PENDING_FIELDS
 from us_dimension_corrections import apply_corrections
@@ -60,6 +61,9 @@ def run():
             migrations.extend(pickup_migrations)
             gap_rules = json.loads((PROJECT / "data/us/year_gap_resolutions.json").read_text(encoding="utf-8"))
             us_rows, supplement_review = apply_supplements(us_rows, gap_rules, PROJECT)
+            model_rules = json.loads((PROJECT / 'data/us/model_identity.json').read_text(encoding='utf-8'))
+            for row in us_rows:
+                row['MODEL'], row['版本'] = promote_model(row['MODEL'], row['版本'], model_rules['promote_tokens'])
             traced["us"] = (us_rows, traced["us"][1])
             merged = [row for region in merge.REGIONS for row in sorted(traced[region][0], key=lambda r: r["DIMENSION-ID"])]
             write_table(batch.output("US_ID迁移.csv"), MIGRATION_FIELDS, migrations)

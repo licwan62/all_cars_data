@@ -19,6 +19,7 @@ from build_size_match_code_data import DEFAULT_SOURCE as SIZE_MATCH_CODE_SOURCE,
 from build_size_match_data import DEFAULT_SOURCE as SIZE_MATCH_SOURCE  # noqa: E402
 from build_size_rules_data import build as build_size_rules_data  # noqa: E402
 from build_sales_year_data import DEFAULT_SOURCE as SALES_SOURCE, build as build_sales_year_data
+from build_vehicle_names import build as build_vehicle_names
 from site_promote import promote_site  # noqa: E402
 from validate_publish_site import validate_publish_site  # noqa: E402
 
@@ -142,7 +143,7 @@ MATCH_PAGE_OVERRIDE = f"""      matchDataPath: "{MATCH_DATA_PATH}",
 
 
 # 前端资源版本：改动 viewer.js/css、site-common.js、size-evolution*、vendor 资源后递增，构建时统一写入所有页面，避免浏览器沿用旧缓存。
-ASSET_VERSION = "20261117-1"
+ASSET_VERSION = "20261117-2"
 # assets/app/*.js|css 与 assets/vendor/<库>/*.js|css（ECharts 由页面配置 evolution.echartsPath 懒加载，路径同样带 ?v=）
 ASSET_REFERENCE = re.compile(r"(assets/(?:app|vendor/[\w.-]+)/[\w.-]+\.(?:js|css))\?v=[\w-]+")
 
@@ -281,6 +282,7 @@ def apply_site_overrides(site_output: Path, a0_dir: Path | None = None, compress
     rules = build_size_rules_data(a0_dir, generated)
     print(f"[size-rules] {rules}")
     build_size_match_code_data(compressed_dir, generated, a0_dir)
+    build_vehicle_names(generated, Path(__file__).resolve().parents[2] / "data" / "vehicle-name-aliases.json")
     build_sales_year_data(sales_dir or SALES_SOURCE, generated, a0_dir)
     match_page = site_output / "size-match.html"
     text = match_page.read_text(encoding="utf-8")

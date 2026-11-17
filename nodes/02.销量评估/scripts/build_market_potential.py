@@ -205,6 +205,17 @@ def run(project: Path = PROJECT, dimensions_path: Path | None = None) -> dict:
         batch.input(dimensions_path)
         batch.input(atoms_path)
         dimensions, atoms = read(dimensions_path), read(atoms_path)
+        # Commercial source totals retain their researched family scope. Splitting
+        # shipping MODEL labels must not assign the whole family target to base-only.
+        identity_config_path = project / 'data/config.json'
+        identity_config = json.loads(identity_config_path.read_text(encoding='utf-8')) if identity_config_path.exists() else {}
+        basis = identity_config.get('model_identity_sales_basis', {})
+        for idx, row in dimensions.iterrows():
+            entry = basis.get(row['DIMENSION-ID'])
+            if entry:
+                if row['MODEL'] != entry['new_MODEL']:
+                    raise ValueError('市场潜力车型承接与上游不一致')
+                dimensions.loc[idx, 'MODEL'] = entry['MODEL']
         base = build_base(dimensions, atoms)
         detail, audit = calculate(base, load_sales(project, policy), policy)
         detail[ADJUSTMENT] = detail["补差值"]

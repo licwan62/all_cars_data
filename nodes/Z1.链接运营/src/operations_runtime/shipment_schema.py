@@ -1,13 +1,32 @@
 """One shipment contract for intake, business display and CSV exports."""
 import json
 import re
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'lib'))
+from model_identity import promote_model
 
 from operations import read_csv
 
 SHIPMENT_COLUMNS = ['批次', 'SKU', '车型', '版本', '结构', '年份', '尺码', '定制标记', '发货类型', '发货数量', '发货时间']
+SHIPMENT_EXPORT_COLUMNS = ['链接' if c == '批次' else '定制版型' if c == '定制标记' else c for c in SHIPMENT_COLUMNS]
+SHIPMENT_EXPORT_COLUMNS.remove('版本')
 LEGACY_SHIPMENT_COLUMNS = SHIPMENT_COLUMNS[1:]
 LEGACY_SHIPMENT_COLUMNS_WITHOUT_TYPE = [column for column in LEGACY_SHIPMENT_COLUMNS if column != '发货类型']
 PATTERN_MATCH_FIELDS = ['车型', '年份', '版本', '结构']
+
+
+def shipment_display(row):
+    """New documents show only structure; fitment evidence stays internal."""
+    result = dict(row)
+    result['车型'], _ = promote_model(row.get('车型', ''), row.get('版本', ''), ['2dr', 'Raptor'])
+    result['结构'] = row.get('结构', '').split('；适配限制：', 1)[0]
+    return result
+
+
+def shipment_export_row(row):
+    row = shipment_display(row)
+    return [row.get({'链接':'批次', '定制版型':'定制标记'}.get(c,c), '') for c in SHIPMENT_EXPORT_COLUMNS]
 
 
 def apply_pattern_references(data, shipments):

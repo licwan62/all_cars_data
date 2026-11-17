@@ -25,8 +25,12 @@
   }
 
   async function load() {
-    const names = ["batch-fitment", "size-match-data", "size-rules", "store-groups"];
-    const [config, manifest, rules, shelves] = await Promise.all(names.map(name => json(`data/generated/${name}.json`)));
+    const names = ["batch-fitment", "size-match-data", "size-rules", "store-groups", "vehicle-names"];
+    const [config, manifest, rules, shelves, vehicleNames] = await Promise.all(names.map(name => json(`data/generated/${name}.json`)));
+    config.value.vehicleNames = vehicleNames.value;
+    if (JSON.stringify(vehicleNames.value.origin) !== JSON.stringify(manifest.value.origin)) {
+      throw new Error("VERSION_MISMATCH · 名称映射与车型数据版本不一致，请刷新后重试。");
+    }
     if (manifest.value.origin.a0_version !== rules.value.source.version || rules.value.source.version !== shelves.value.source.version) {
       throw new Error("VERSION_MISMATCH · 车型和规则版本不一致，请刷新后重试。");
     }
@@ -40,7 +44,7 @@
     return {config: config.value, manifest: manifest.value, rules: rules.value, shelves: shelves.value,
       neighborRules,
       provenance:{data: {...manifest.value.origin, sha256:manifest.sha}, rules:{...rules.value.source, sha256:rules.sha},
-        shelvesSha256:shelves.sha, configSha256:config.sha}};
+        shelvesSha256:shelves.sha, configSha256:config.sha, vehicleNamesSha256:vehicleNames.sha}};
   }
 
   async function recordsFor(source, make) {
@@ -94,7 +98,7 @@
         <label>地区／店铺 <select data-source>${options(data.manifest.sources.map(item => [item.name,item.label]),sourceName)}</select></label>
         ${actions("template", "下载当前 CSV 模板")}
       </div>
-      <p>填入车厂、车型、结构与年份。皮卡可填写 <code>Pickup; CAB:SuperCrew; BED:5.5'</code>，断续年份用 <code>2019-2021;2024</code>。指定尺码时须填尺码，每批最多 ${data.config.maxRows.toLocaleString()} 行。</p>
+      <p>车型支持 <code>Toyota Camry</code>、<code>ToyotaCamry</code> 及已登记别称，可自动拆出车厂，无需单独提供车厂列。同名车型需补填车厂。皮卡可填写 <code>Pickup; CAB:SuperCrew; BED:5.5'</code>，断续年份用 <code>2019-2021;2024</code>。指定尺码时须填尺码，每批最多 ${data.config.maxRows.toLocaleString()} 行。</p>
       <div class="bf-actions">
         <label>编码 <select data-encoding><option value="utf-8">UTF-8</option><option value="gb18030">GB18030</option></select></label>
         <label>上传 CSV <input type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values" data-upload></label>
@@ -129,7 +133,7 @@
     const sizes = preview.mapping["尺码"] >= 0 && preview.records.some(row => D.clean(row.fields[preview.mapping["尺码"]]));
     node.innerHTML = `<h3>${e(preview.name)} · ${preview.records.length} 行</h3>
       <div class="bf-actions">${selected.map(field => `<label>${field}${field === "尺码" && mode === "auto" ? "（检测列）" : ""}
-        <select data-map="${field}">${options([["-1","未映射"], ...columns],String(preview.mapping[field]))}</select></label>`).join("")}</div>
+        <select data-map="${field}">${options([["-1",field === "车厂" ? "从车型自动识别" : "未映射"], ...columns],String(preview.mapping[field]))}</select></label>`).join("")}</div>
       <div class="bf-table"><table><thead><tr>${preview.headers.map(header => `<th>${e(header)}</th>`).join("")}</tr></thead>
       <tbody>${preview.records.slice(0, 5).map(row => `<tr>${preview.headers.map((_,i) => `<td>${e(row.fields[i])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
       ${mode === "auto" && sizes ? '<label><input type="checkbox" data-ignore-size> 忽略已有尺码列，保留“定制”记录为暂不分析</label>' : ""}
@@ -169,13 +173,16 @@
   async function parseRow(active, row, token) {
     const revision = ++row.revision;
     row.status = "PARSING";
-    const input = row.input;
+    const normalized = D.normalizeVehicle(row.input, data.config);
+    const input = normalized.input;
+    row.input = input;
     let result;
     let outcome = "NEEDS_REVIEW";
     const issue = value => ({issue:value, candidates:[], missing:[], members:[]});
     if (D.clean(input["尺码"]) === "定制") { result = issue(""); outcome = "CUSTOM_SKIPPED"; }
     else if (active.mode === "existing" && !D.clean(input["尺码"])) result = issue("MISSING_SIZE · 请补填尺码或切换流程");
-    else if (!D.clean(input["车厂"])) result = issue("MISSING_MAKE · 请填写车厂");
+    else if (normalized.issue) result = issue(normalized.issue);
+    else if (!D.clean(input["车厂"])) result = issue("MISSING_MAKE · 无法唯一识别车厂，请填写车厂");
     else {
       try {
         const records = await recordsFor(active.source, D.makeFor(input["车厂"], data.config));
@@ -214,7 +221,7 @@
   }
 
   function beginBatch() {
-    const mapped = fields(mode).map(field => preview.mapping[field]);
+    const mapped = fields(mode).filter(field => field !== "车厂" || preview.mapping[field] >= 0).map(field => preview.mapping[field]);
     if (mapped.includes(-1) || new Set(mapped).size !== mapped.length) {
       throw new Error("请为每个必填字段选择不同的原始列。");
     }

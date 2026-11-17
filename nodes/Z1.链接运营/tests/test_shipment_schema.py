@@ -8,7 +8,7 @@ import pytest
 PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT / 'src/operations_runtime'))
 from operations import load_shipments
-from shipment_schema import LEGACY_SHIPMENT_COLUMNS, LEGACY_SHIPMENT_COLUMNS_WITHOUT_TYPE, SHIPMENT_COLUMNS, apply_pattern_references, campaign_vehicle, enrich_plan_rows
+from shipment_schema import LEGACY_SHIPMENT_COLUMNS, LEGACY_SHIPMENT_COLUMNS_WITHOUT_TYPE, SHIPMENT_COLUMNS, SHIPMENT_EXPORT_COLUMNS, apply_pattern_references, campaign_vehicle, enrich_plan_rows
 
 
 def write(path, rows):
@@ -37,10 +37,10 @@ def test_unified_intake_preserves_attributes_and_date_meaning(tmp_path,state,dat
 
 def test_template_and_frontend_share_same_columns():
     with (PROJECT/'data/模板/发货.csv').open(encoding='utf-8-sig') as f:
-        assert next(csv.reader(f))==SHIPMENT_COLUMNS
+        assert next(csv.reader(f))==SHIPMENT_EXPORT_COLUMNS
     html=(PROJECT/'src/operations_runtime/operations.html').read_text(encoding='utf-8')
-    value=html.split('const shipmentColumns = ',1)[1].split(';',1)[0]
-    assert json.loads(value.replace("'",'"'))==SHIPMENT_COLUMNS
+    value=html.split('const shipmentExportColumns = ',1)[1].split(';',1)[0]
+    assert json.loads(value.replace("'",'"'))==SHIPMENT_EXPORT_COLUMNS
 
 
 def test_pending_intake_and_manual_sku_confirmation(tmp_path):
@@ -83,20 +83,24 @@ def test_pending_intake_and_manual_sku_confirmation(tmp_path):
 
 def test_shipment_pattern_references_keep_pdf_names_and_review_ambiguous_rows():
     data = PROJECT / 'data'
-    ordinary = [r for r in load_shipments(data) if r['链接'] == '普通车']
+    # Reference behavior must remain tested even when a newly selected batch
+    # no longer contains every historical pattern example.
+    refs = json.loads((data/'定制版型引用.json').read_text(encoding='utf-8'))
+    ordinary = [{**r, '尺码':'定制', '定制标记':refs['版型'][r['版型']]['pdf_file']}
+                for r in refs['发货匹配'] if '版型' in r]
     apply_pattern_references(data, ordinary)
     wranglers = [r for r in ordinary if r['车型'] == 'Jeep Wrangler']
     assert len(wranglers) == 2
     assert all(f"_{r['版本'][0]}DR_" in r['定制标记'] for r in wranglers)
-    outbacks = [r for r in ordinary if r['车型'] == 'Subaru Outback' and r['状态'] == '待确认']
+    outbacks = [r for r in ordinary if r['车型'] == 'Subaru Outback']
     assert len(outbacks) == 1
     assert outbacks[0]['年份'] == '1995-2026'
-    assert outbacks[0]['发货数量'] == '15'
     assert all(r['定制标记'] == 'Subaru Outback_485-145.pdf' and '跨代' in r['定制版型依据'] for r in outbacks)
     coopers = [r for r in ordinary if r['车型'] == 'MINI Cooper']
-    assert {(r['年份'], r['发货数量']) for r in coopers} == {('2002-2026', '4')}
+    assert {r['年份'] for r in coopers} == {'2002-2026', '2015-2024'}
     assert {r['版本']: r['定制标记'] for r in coopers} == {
         '2dr': 'MINI Cooper_2DR_32001426_390-125.pdf',
+        '4dr': 'MINI Cooper_4DR_32001426_405-125.pdf',
     }
     assert '2002–2013' in next(r['定制版型依据'] for r in coopers if r['版本'].startswith('2dr'))
     early_mustang = next(r for r in ordinary if r['车型'] == 'Ford Mustang' and r['年份'] == '1984-2004')

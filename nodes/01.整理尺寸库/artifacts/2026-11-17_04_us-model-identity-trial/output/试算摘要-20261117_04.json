@@ -1,0 +1,77 @@
+{
+  "status": "experiment-passed",
+  "input_rows": 6352,
+  "changed_rows": 156,
+  "candidate_id_collisions": 2,
+  "source_ids_preserved": true,
+  "new_models": 25,
+  "existing_registry_rows_preserved": 971,
+  "formal_files_unchanged": 210,
+  "compression": {
+    "US/压缩尺码表.json": 1721,
+    "US/压缩尺码表_皮卡.json": 147,
+    "US/压缩来源.json": 6397
+  },
+  "compression_audit": {
+    "status": "passed",
+    "lines": {
+      "US": {
+        "区域": "US",
+        "上游输入": "US/全量/全量表.csv",
+        "行数": {
+          "US/压缩尺码表.csv": 1721,
+          "US/压缩尺码表_皮卡.csv": 147,
+          "US/压缩来源.csv": 6397
+        },
+        "原子事实数": 17178,
+        "两两合并": {
+          "success": 779,
+          "fallback": 2073
+        },
+        "fallback原因": {
+          "无原子空档": 124,
+          "命中尺码": 1479,
+          "原子事实命中不同尺码候选记录": 470
+        },
+        "原子检查": {
+          "非皮卡": {
+            "OK": 14956,
+            "MULTI": 25
+          },
+          "皮卡": {
+            "OK": 2197
+          }
+        },
+        "尺码销量总和": {
+          "非皮卡": {
+            "原子销量": 588008394,
+            "已分配": 588008394,
+            "未命中同尺码记录": 0,
+            "市场潜力": {
+              "原子潜力": 321908.8602,
+              "已分配": 321908.8602,
+              "未命中同尺码记录": 0.0
+            }
+          },
+          "皮卡": {
+            "原子销量": 160584097,
+            "已分配": 160584097,
+            "未命中同尺码记录": 0,
+            "市场潜力": {
+              "原子潜力": 77548.354122,
+              "已分配": 77548.354122,
+              "未命中同尺码记录": 0.0
+            }
+          }
+        }
+      }
+    },
+    "outputs": [
+      "US/压缩尺码表.csv",
+      "US/压缩尺码表_皮卡.csv",
+      "US/压缩来源.csv"
+    ],
+    "artifact": "C:\\Users\\cc\\AppData\\Local\\Temp\\json-node-i70glm3c\\nodes\\A1.压缩尺寸信息\\artifacts\\2026-11-17_01_compress-by-line"
+  },
+  "limits": "只试算US全量及A1压缩；原始尺寸组销量按行保留，未重新核实市场/门数/销量；未发布或预留候选编码。"
+}

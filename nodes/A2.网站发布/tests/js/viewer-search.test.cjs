@@ -25,6 +25,17 @@ const BMW = [
   row("BMW", "1 Series", "2008-2013", { CODE: "19160813", SIZE: "3M-0" })
 ];
 
+test("explicit MODEL names separate base cars from 2dr and Raptor derivatives", () => {
+  const records = [row("Ford", "F-150", "2021-2026"), row("Ford", "F-150 Raptor", "2021-2026"),
+    row("Jeep", "Wrangler", "2021-2026"), row("Jeep", "Wrangler 2dr", "2021-2026")];
+  const select = (query) => D.filterBySearchTokens(records, D.searchQueryTokens(query),
+    (record, token) => D.recordMatchesSearchToken(record, token)).records.map(record => record.model);
+  assert.deepEqual(select("Ford F-150 2025"), ["F-150"]);
+  assert.deepEqual(select("Ford F-150 Raptor 2025"), ["F-150 Raptor"]);
+  assert.deepEqual(select("Jeep Wrangler"), ["Wrangler"]);
+  assert.deepEqual(select("Jeep Wrangler 2dr"), ["Wrangler 2dr"]);
+});
+
 test("bmw 7 only returns the 7 Series (no years, sizes, sales, codes or X7/i7 leaking in)", () => {
   assert.deepEqual(search(BMW, "bmw 7"), ["7 Series"]);
   assert.deepEqual(search(BMW, "BMW 7 series"), ["7 Series"]);

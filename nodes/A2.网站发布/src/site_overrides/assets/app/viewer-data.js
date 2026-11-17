@@ -492,6 +492,15 @@
       if (next.length) current = next;
       else ignored.push(token);
     });
+    // Prefer a fully named MODEL over a longer derivative whose extra name was
+    // not requested (F-150 must not silently include F-150 Raptor). Conversely,
+    // an explicit longer name takes priority over its base MODEL.
+    const named = current.map((record) => ({ record, words: compactWords(record.model || record.values?.MODEL || "") }));
+    const exact = named.filter(({ words }) => words.length && words.every((word) => tokens.includes(word)));
+    if (exact.length) {
+      const specificity = Math.max(...exact.map(({ words }) => words.length));
+      current = exact.filter(({ words }) => words.length === specificity).map(({ record }) => record);
+    }
     return { records: current, ignored };
   }
 

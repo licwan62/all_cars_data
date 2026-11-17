@@ -16,7 +16,7 @@ const failure = "</script><img src=x onerror=alert(1)>";
 
 async function run() {
   await fs.mkdir(root, {recursive:true});
-  const browser = await chromium.launch({headless:true});
+  const browser = await chromium.launch({headless:true,channel:process.env.SIZE_MATCH_BROWSER||undefined});
   const page = await browser.newPage({viewport:{width:1440,height:950}, acceptDownloads:true});
   page.setDefaultTimeout(20000);
   const errors = [];

@@ -1,0 +1,198 @@
+{
+  "schema_version": 2,
+  "batch": "nodes/A2.网站发布/artifacts/2026-11-17_06_vehicle-name-alias-validation",
+  "version": "20261117_06",
+  "description": "vehicle-name-alias-validation",
+  "created_at": "2026-11-17T14:15:41+08:00",
+  "finished_at": "2026-11-17T14:15:43+08:00",
+  "command": [
+    "-"
+  ],
+  "inputs": [],
+  "rules": {
+    "data_dir": "nodes/A2.网站发布/data",
+    "git_commit": "29c0defe3f36402696cd4b43d899b640bbceb3ce",
+    "copied": [
+      "data/vehicle-name-aliases.json"
+    ],
+    "files": [
+      {
+        "file": "data/ai-user-size.yaml",
+        "sha256": "775ef50fc92e2d831d2f6755d8b91b6945b27692ee84b92f68f07dc086017834",
+        "raw_sha256": "de45f300fc0c434efa2a70d84228b7f25e11e4712d4d4cc7ef76844bd333e7b0",
+        "bytes": 268
+      },
+      {
+        "file": "data/batch-fitment.json",
+        "sha256": "9e9dceb241f4c7c22341990a03cf9c9a0b41f4327f4bee8e2044c652b8e85c81",
+        "raw_sha256": "9e9dceb241f4c7c22341990a03cf9c9a0b41f4327f4bee8e2044c652b8e85c81",
+        "bytes": 817
+      },
+      {
+        "file": "data/html-style.yaml",
+        "sha256": "218f582c1ce674d40f48f4fed55ba5f1a4d031f957f53435e8b43998df57c1bf",
+        "raw_sha256": "1c2db4bc57ad4f19168a1ec0669926844206427e97dd28393b1ffcac7ee1e8ee",
+        "bytes": 4526
+      },
+      {
+        "file": "data/pipeline.yaml",
+        "sha256": "1064f15fadf492e6fbc84eba906430b629b9d6b9cc6646d95ee6074de1ac31e5",
+        "raw_sha256": "9918d5f5aceb844fea2ce61aa7e8aae0a1a66696311c8f330d94b45ab1959006",
+        "bytes": 1283
+      },
+      {
+        "file": "data/type-manual-confirm.csv",
+        "sha256": "576d976225a1202076f593363ab81ffd2018bc89350a64c523d49fb08821afa2",
+        "raw_sha256": "734dbf2d2894ef20898f9d68d50a6cd5f7ec244b3f8bebcc7d58dad6acc0de84",
+        "bytes": 9380
+      },
+      {
+        "file": "data/type-structure-abbreviations.json",
+        "sha256": "57a47b48cf215a523d9d21ed5ef641173ea38c435c868578896d63813956af75",
+        "raw_sha256": "9f8322d5d275c448ab7a4dec0d7d47ae81c5b7e6203377f59962d0eb0b4a9c22",
+        "bytes": 496
+      },
+      {
+        "file": "data/user-size-rules.json",
+        "sha256": "5945991240042fa9497162c88e31d12f377157e55861ae1072aa487849414164",
+        "raw_sha256": "5945991240042fa9497162c88e31d12f377157e55861ae1072aa487849414164",
+        "bytes": 226194
+      },
+      {
+        "file": "data/vehicle-name-aliases.json",
+        "sha256": "562040dbcbb68343cc1748d948e22e498de9842ea1c4f3807c9f2cf1cdaf76e5",
+        "raw_sha256": "562040dbcbb68343cc1748d948e22e498de9842ea1c4f3807c9f2cf1cdaf76e5",
+        "bytes": 2454,
+        "artifact_file": "nodes/A2.网站发布/artifacts/2026-11-17_06_vehicle-name-alias-validation/rules/data/vehicle-name-aliases.json"
+      }
+    ]
+  },
+  "code": {
+    "git_commit": "29c0defe3f36402696cd4b43d899b640bbceb3ce",
+    "files": [
+      {
+        "file": "nodes/A2.网站发布/src/chart_generator/tsv_to_size_chart_html.py",
+        "sha256": "01d409fcba5d1d17c4de24dd6f636ea1845f4ad58092bc417635d50d2f59b20d"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/run.py",
+        "sha256": "8647035ada436e085a559265ce083338daa56ffd41b7daaf06397bff3efd0965"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/skeleton/tools/build_site.py",
+        "sha256": "ed82d7324da101b7d304432ed5e1675b9947a2a155569062e5a851f990191c4c"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/skeleton/tools/export_xlsx_sources.py",
+        "sha256": "638695f9dcdc15b6d2ab4506e1b7342c943ef0c734354c49f3f703cf9b17712a"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/skeleton/tools/validate_generated_data.py",
+        "sha256": "d5fb805ce117921513c71d08280e42a5d9cfce7674260ba89d4f7ee07333c896"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/__init__.py",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/acceptance_size_match.py",
+        "sha256": "3b9011318f6c41b63a4e96ce5a1307246c31e3015b420195374ec77493c51f90"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/build_publish_site.py",
+        "sha256": "b2f58130af9a9b01c09d151c2d5c9e71f8459235dc8618d9a9e24a1d416ffb99",
+        "artifact_file": "nodes/A2.网站发布/artifacts/2026-11-17_03_html-result/code/nodes/A2.网站发布/src/tools/build_publish_site.py"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/build_sales_year_data.py",
+        "sha256": "ab592ff4b799d0c010ba11a3a947c8b38be6b2b4001c80bcf5c1090c37d92210"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/build_size_match_code_data.py",
+        "sha256": "ad0e04b378b7283c20c0770178644f11ae7b8406ab9738b7eb92adb2053a0534"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/build_size_match_data.py",
+        "sha256": "4d671c8976c8646a0d112fbbdf609b47b27a8ed7f2f15599a490cd6ecf1aff90"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/build_size_rules_data.py",
+        "sha256": "0213a2e2348e6aac87c2ce6bb9bd56de2144fc239679477cf57cc8356a74351f"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/build_user_size_json.py",
+        "sha256": "f7c7301e027602c646ae10b9a34f21f2f1bc387bbf1d26e8eccdbcdcb274cccc"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/build_vehicle_names.py",
+        "sha256": "b7d7ebee2a518f1dc58d846efd5df0d3612658dc014848a72bec0366b235d3f3",
+        "artifact_file": "nodes/A2.网站发布/artifacts/2026-11-17_03_html-result/code/nodes/A2.网站发布/src/tools/build_vehicle_names.py"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/ecs_site_install.py",
+        "sha256": "51a1c1be98c45aac92c7da6b7ad3108bd2e4003c8ca827c688650a084b7aead4"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/export_csv_sources.py",
+        "sha256": "0f2fd66ae287db930a9aa1f9791aa5878295fe452a2024b1c4b5dc70d41ee3c2"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/export_user_size_json_tables.py",
+        "sha256": "048ae2eb2cae2bdbd40700e95515ac86ae789f1e57069fa43ee77a89a2018713"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/generate_all_html.py",
+        "sha256": "7c09e85489e70d4bf200cc467d9c11011eb6cfb09a1261b21043f511f9598bf6"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/import_compressed_tables.py",
+        "sha256": "c53a380832b072befe63e866823264c1e4fdabf6deb2520b3b4ab8a3db7df222"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/materialize_input_sources.py",
+        "sha256": "8f862f844dc4b47c6a991cc6332d4de75f7212882e1bc60dc04424c9e7c3ebde"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/pipeline_paths.py",
+        "sha256": "63c9f4143fa1b67acbe0769b9fd6f7f40c085bf580f12c48692ed4674e5130ba"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/publish_ecs_site.py",
+        "sha256": "700c6a79f6fbf2417f119f7089f3036fb2c2454802eafb04a423a29a743ded92"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/publish_site_copy.py",
+        "sha256": "53d9dc9a0ac0ee75221c19372437884b782916fcde04b25a44dd2063c10815d3"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/site_promote.py",
+        "sha256": "ccbb04ab6e354ea03e96017480bb1e4bc9aa2e469a73e85e33b7a18dc1e3eecf"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/validate_publish_site.py",
+        "sha256": "9262ff89cc273857f76d1f1fdc65a8088734af678379e9dd41b0ff146fb6f217"
+      }
+    ]
+  },
+  "outputs": [],
+  "extras": [
+    "nodes/A2.网站发布/artifacts/2026-11-17_06_vehicle-name-alias-validation/extra/REPORT.md"
+  ],
+  "extra_records": [
+    {
+      "file": "extra/REPORT.md",
+      "artifact_file": "nodes/A2.网站发布/artifacts/2026-11-17_06_vehicle-name-alias-validation/extra/REPORT.md",
+      "sha256": "cdd130cdfafc137333dc9323a55346d30f5fc7f51571bca393d4eddb846f7ce9",
+      "bytes": 1118
+    }
+  ],
+  "status": {
+    "status": "passed",
+    "checks": {
+      "python": "105 passed, 1 skipped",
+      "javascript": "75 passed",
+      "browser": "passed",
+      "full_build": "blocked by F-150 / F-150 Raptor acceptance"
+    }
+  }
+}

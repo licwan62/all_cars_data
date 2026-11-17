@@ -31,7 +31,8 @@ let selected = '经营汇总.json', allRows = [], filtered = [], revision = 0;
 let descending = true;
 const planKey = 'z1-plan-balanced-'  + report.manifest.version;
 let plan = {}, target = null, planScope = '', shipmentDate = '';
-const shipmentColumns = ['批次','SKU','车型','版本','结构','年份','尺码','定制标记','发货类型','发货数量','发货时间'];
+const shipmentColumns = ['批次','SKU','车型','结构','年份','尺码','定制标记','发货类型','发货数量','发货时间'];
+const shipmentExportColumns = ['链接','SKU','车型','结构','年份','尺码','定制版型','发货类型','发货数量','发货时间'];
 try {const saved = JSON.parse(localStorage.getItem(planKey) || '{}');plan = saved.rows || {};target = saved.target ?? null;planScope = saved.scope || '';shipmentDate = saved.date || '';} catch {}
 function element(tag, text, cls) {const node = document.createElement(tag);node.textContent = text;if (cls) node.className = cls;return node;}
 function key(row) {
@@ -120,7 +121,7 @@ function setAmount(row, input) {
 }
 function displayedColumns() {
   if(selected === '经营汇总.json') return ['SKU','广告活动','订单量','点击量','可用库存','建议发货量','最终发货量','目标库存'];
-  if(selected === '批次台账.json') return [...shipmentColumns, '状态'];
+  if(selected === '批次台账.json') return ['链接', ...shipmentColumns.slice(1), '状态'];
   const columns = datasets.find(d=>d.file===selected).columns;
   return columns.filter(c=>!['来源','来源行','来源SHA256','库存依据'].includes(c)).slice(0,9);
 }
@@ -139,7 +140,7 @@ function sortRows() {
 function render() {
   sortRows();
   const table=element('table',''),head=element('thead',''),header=element('tr','');
-  const labels={'广告活动':'车型','可用库存':'当前库存','点击量':'点击','订单量':'订单'};
+  const labels={'广告活动':'车型','可用库存':'当前库存','点击量':'点击','订单量':'订单','定制标记':'定制版型'};
   for(const field of displayedColumns()){
     const th=element('th',''),button=element('button',(labels[field]||field)+($('sortField').value===field?(descending?' ↓':' ↑'):''));
     button.onclick=()=>{
@@ -264,7 +265,7 @@ function exportCsv(columns,rows,name) {
   const anchor=document.createElement('a');anchor.href=url;anchor.download=name;anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function shipmentCsvRow(row) {
-  return shipmentColumns.map(column => column === '批次' ? row['链接'] : row[column]);
+  const r={...row}; let v=r['版本']||''; for(const token of ['2dr','Raptor']){const re=new RegExp('\\b'+token+'\\b','gi');if(re.test(v)){v=v.replace(re,'').trim();if(!new RegExp('\\b'+token+'\\b','i').test(r['车型']||''))r['车型']+=' '+token;}} r['结构']=(r['结构']||'').split('；适配限制：')[0]; return shipmentColumns.map(column => column === '批次' ? r['链接'] : r[column]);
 }
 function shipmentSheets(rows, date) {
   const groupSheets = new Map();
@@ -303,7 +304,7 @@ $('reset').onclick=()=>{plan={};target=null;planScope='';$('budget').value='';sa
 async function writeShipment(handle, rows) {
   const writer = await handle.createWritable();
   try {
-    await writer.write(shipmentCsv(shipmentColumns, rows));
+    await writer.write(shipmentCsv(shipmentExportColumns, rows));
     await writer.close();
   } catch (error) {
     await writer.abort().catch(() => {});
@@ -319,7 +320,7 @@ function showShipmentSaveButtons(sheets, nativeSave = typeof window.showSaveFile
     const name = path.split('/').at(-1);
     const button = element('button', path);
     button.onclick = async () => {
-      if (!nativeSave) {exportCsv(shipmentColumns, rows, name);return;}
+      if (!nativeSave) {exportCsv(shipmentExportColumns, rows, name);return;}
       try {
         const handle = await window.showSaveFilePicker({suggestedName:name, types:[{description:'CSV 发货单', accept:{'text/csv':['.csv']}}]});
         await writeShipment(handle, rows);
@@ -375,7 +376,7 @@ $('exportPlan').onclick=async ()=>{
 };
 $('export').onclick=()=>{
   if (selected === '批次台账.json') {
-    exportCsv(shipmentColumns, filtered.map(shipmentCsvRow), $('title').textContent + '.csv');
+    exportCsv(shipmentExportColumns, filtered.map(shipmentCsvRow), $('title').textContent + '.csv');
     return;
   }
   const columns=selected==='经营汇总.json'?['链接','SKU','广告活动','订单量','点击量','可用库存','建议发货量','目标库存']:datasets.find(d=>d.file===selected).columns;

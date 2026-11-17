@@ -1,0 +1,575 @@
+{
+  "input_csv": "../01.整理尺寸库/output/尺寸库.csv",
+  "expanded_csv": "work/vehicles_expanded.csv",
+  "atoms_csv": "work/vehicle_atoms.csv",
+  "research_queue_csv": "research_queue/model_year_research_queue.csv",
+  "model_year_cache_csv": "work/sales_model_year_cache.csv",
+  "allocation_overrides_csv": "data/销量依据/allocation_weights.csv",
+  "atomic_output_csv": "work/vehicle_sales_atomic.csv",
+  "atom_sales_output_csv": "output/原子销量.csv",
+  "duplicate_report_csv": "work/duplicate_atoms.csv",
+  "validation_report_csv": "work/validation_report.csv",
+  "validation_summary_json": "work/validation_summary.json",
+  "research_log": "logs/research.log",
+  "conservation_tolerance": 1,
+  "allowed_us_scopes": [
+    "",
+    "US",
+    "USA",
+    "UNITED STATES",
+    "UNITED STATES OF AMERICA"
+  ],
+  "model_year_cache_source_csv": "data/销量依据/sales_model_year_cache.csv",
+  "model_year_sales_holdouts_csv": "data/销量依据/model_year_sales_holdouts.csv",
+  "approved_source_id_labels": {
+    "Ford Bronco 4dr Raptor SUV 2022-2026 US": "Ford Bronco Raptor 4dr SUV 2022-2026 US"
+  },
+  "model_identity_sales_basis": {
+    "Buick LeSabre 2dr Sedan 1961 US": {
+      "MODEL": "LeSabre",
+      "版本": "2dr",
+      "new_MODEL": "LeSabre 2dr",
+      "new_版本": ""
+    },
+    "Chevrolet Bel Air 2dr Sedan 1959 US": {
+      "MODEL": "Bel Air",
+      "版本": "2dr",
+      "new_MODEL": "Bel Air 2dr",
+      "new_版本": ""
+    },
+    "Chevrolet Bel Air 2dr Sedan 1960 US": {
+      "MODEL": "Bel Air",
+      "版本": "2dr",
+      "new_MODEL": "Bel Air 2dr",
+      "new_版本": ""
+    },
+    "Chevrolet Blazer 2dr Base 4WD SUV 1996 US": {
+      "MODEL": "Blazer",
+      "版本": "2dr Base 4WD",
+      "new_MODEL": "Blazer 2dr",
+      "new_版本": "Base 4WD"
+    },
+    "Chevrolet Blazer 2dr SUV 1995 US": {
+      "MODEL": "Blazer",
+      "版本": "2dr",
+      "new_MODEL": "Blazer 2dr",
+      "new_版本": ""
+    },
+    "Chevrolet Blazer 2dr SUV 1998 US": {
+      "MODEL": "Blazer",
+      "版本": "2dr",
+      "new_MODEL": "Blazer 2dr",
+      "new_版本": ""
+    },
+    "Chevrolet Blazer 2dr SUV 2003-2004 US": {
+      "MODEL": "Blazer",
+      "版本": "2dr",
+      "new_MODEL": "Blazer 2dr",
+      "new_版本": ""
+    },
+    "Chevrolet S-10 Blazer 2dr 2WD SUV 1992-1993 US": {
+      "MODEL": "S-10 Blazer",
+      "版本": "2dr 2WD",
+      "new_MODEL": "S-10 Blazer 2dr",
+      "new_版本": "2WD"
+    },
+    "Chevrolet S-10 Blazer 2dr 4WD SUV 1991-1994 US": {
+      "MODEL": "S-10 Blazer",
+      "版本": "2dr 4WD",
+      "new_MODEL": "S-10 Blazer 2dr",
+      "new_版本": "4WD"
+    },
+    "Chevrolet S-10 Blazer 2dr SUV 1995 US": {
+      "MODEL": "S-10 Blazer",
+      "版本": "2dr",
+      "new_MODEL": "S-10 Blazer 2dr",
+      "new_版本": ""
+    },
+    "Chevrolet S-10 Blazer 2dr SUV 1996 US": {
+      "MODEL": "S-10 Blazer",
+      "版本": "2dr",
+      "new_MODEL": "S-10 Blazer 2dr",
+      "new_版本": ""
+    },
+    "Chevrolet S-10 Blazer 2dr SUV 1997 US": {
+      "MODEL": "S-10 Blazer",
+      "版本": "2dr",
+      "new_MODEL": "S-10 Blazer 2dr",
+      "new_版本": ""
+    },
+    "Chevrolet S-10 Blazer 2dr SUV 1998-2005 US": {
+      "MODEL": "S-10 Blazer",
+      "版本": "2dr",
+      "new_MODEL": "S-10 Blazer 2dr",
+      "new_版本": ""
+    },
+    "Chevrolet Tahoe 2dr 4WD SUV 1995-1996 US": {
+      "MODEL": "Tahoe",
+      "版本": "2dr 4WD",
+      "new_MODEL": "Tahoe 2dr",
+      "new_版本": "4WD"
+    },
+    "Chevrolet Tahoe 2dr 4WD SUV 1997 US": {
+      "MODEL": "Tahoe",
+      "版本": "2dr 4WD",
+      "new_MODEL": "Tahoe 2dr",
+      "new_版本": "4WD"
+    },
+    "Chevrolet Tahoe 2dr 4WD SUV 1998 US": {
+      "MODEL": "Tahoe",
+      "版本": "2dr 4WD",
+      "new_MODEL": "Tahoe 2dr",
+      "new_版本": "4WD"
+    },
+    "Chevrolet Tahoe 2dr 4WD SUV 1999 US": {
+      "MODEL": "Tahoe",
+      "版本": "2dr 4WD",
+      "new_MODEL": "Tahoe 2dr",
+      "new_版本": "4WD"
+    },
+    "Chevrolet Tracker 2dr SUV 1998-2004 US": {
+      "MODEL": "Tracker",
+      "版本": "2dr",
+      "new_MODEL": "Tracker 2dr",
+      "new_版本": ""
+    },
+    "Ford Bronco 2dr SUV 1966-1977 US": {
+      "MODEL": "Bronco",
+      "版本": "2dr",
+      "new_MODEL": "Bronco 2dr",
+      "new_版本": ""
+    },
+    "Ford Bronco 2dr SUV 1978-1979 US": {
+      "MODEL": "Bronco",
+      "版本": "2dr",
+      "new_MODEL": "Bronco 2dr",
+      "new_版本": ""
+    },
+    "Ford Bronco 2dr SUV 1980-1986 US": {
+      "MODEL": "Bronco",
+      "版本": "2dr",
+      "new_MODEL": "Bronco 2dr",
+      "new_版本": ""
+    },
+    "Ford Bronco 2dr SUV 1987-1990 US": {
+      "MODEL": "Bronco",
+      "版本": "2dr",
+      "new_MODEL": "Bronco 2dr",
+      "new_版本": ""
+    },
+    "Ford Bronco 2dr SUV 1991 US": {
+      "MODEL": "Bronco",
+      "版本": "2dr",
+      "new_MODEL": "Bronco 2dr",
+      "new_版本": ""
+    },
+    "Ford Bronco 2dr SUV 1992-1996 US": {
+      "MODEL": "Bronco",
+      "版本": "2dr",
+      "new_MODEL": "Bronco 2dr",
+      "new_版本": ""
+    },
+    "Ford Bronco 2dr SUV 2022-2023 US": {
+      "MODEL": "Bronco",
+      "版本": "2dr",
+      "new_MODEL": "Bronco 2dr",
+      "new_版本": ""
+    },
+    "Ford Bronco 2dr SUV 2024-2025 US": {
+      "MODEL": "Bronco",
+      "版本": "2dr",
+      "new_MODEL": "Bronco 2dr",
+      "new_版本": ""
+    },
+    "Ford Bronco 2dr SUV 2026 US": {
+      "MODEL": "Bronco",
+      "版本": "2dr",
+      "new_MODEL": "Bronco 2dr",
+      "new_版本": ""
+    },
+    "Ford Bronco 4dr Raptor SUV 2022-2026 US": {
+      "MODEL": "Bronco",
+      "版本": "4dr Raptor",
+      "new_MODEL": "Bronco Raptor",
+      "new_版本": "4dr"
+    },
+    "Ford F-150 Raptor Pickup 2010-2014 SuperCab 5.5 US": {
+      "MODEL": "F-150",
+      "版本": "Raptor",
+      "new_MODEL": "F-150 Raptor",
+      "new_版本": ""
+    },
+    "Ford F-150 Raptor Pickup 2011-2014 SuperCrew 5.5 US": {
+      "MODEL": "F-150",
+      "版本": "Raptor",
+      "new_MODEL": "F-150 Raptor",
+      "new_版本": ""
+    },
+    "Ford F-150 Raptor Pickup 2017-2020 SuperCab 5.5 US": {
+      "MODEL": "F-150",
+      "版本": "Raptor",
+      "new_MODEL": "F-150 Raptor",
+      "new_版本": ""
+    },
+    "Ford F-150 Raptor Pickup 2017-2020 SuperCrew 5.5 US": {
+      "MODEL": "F-150",
+      "版本": "Raptor",
+      "new_MODEL": "F-150 Raptor",
+      "new_版本": ""
+    },
+    "Ford F-150 Raptor Pickup 2021-2026 SuperCrew 5.5 US": {
+      "MODEL": "F-150",
+      "版本": "Raptor",
+      "new_MODEL": "F-150 Raptor",
+      "new_版本": ""
+    },
+    "Ford F-150 Raptor R Pickup 2023-2026 SuperCrew 5.5 US": {
+      "MODEL": "F-150",
+      "版本": "Raptor R",
+      "new_MODEL": "F-150 Raptor",
+      "new_版本": "R"
+    },
+    "Ford Ranger Raptor Pickup 2024-2026 SuperCrew 5 US": {
+      "MODEL": "Ranger",
+      "版本": "Raptor",
+      "new_MODEL": "Ranger Raptor",
+      "new_版本": ""
+    },
+    "Ford Thunderbird 2dr Hardtop/Landau Coupe 1967-1969 US": {
+      "MODEL": "Thunderbird",
+      "版本": "2dr Hardtop/Landau",
+      "new_MODEL": "Thunderbird 2dr",
+      "new_版本": "Hardtop/Landau"
+    },
+    "Ford Thunderbird 2dr Hardtop/Landau Coupe 1970-1971 US": {
+      "MODEL": "Thunderbird",
+      "版本": "2dr Hardtop/Landau",
+      "new_MODEL": "Thunderbird 2dr",
+      "new_版本": "Hardtop/Landau"
+    },
+    "GMC Jimmy 2dr SUV 1983-1994 US": {
+      "MODEL": "Jimmy",
+      "版本": "2dr",
+      "new_MODEL": "Jimmy 2dr",
+      "new_版本": ""
+    },
+    "GMC Jimmy 2dr SUV 1995 US": {
+      "MODEL": "Jimmy",
+      "版本": "2dr",
+      "new_MODEL": "Jimmy 2dr",
+      "new_版本": ""
+    },
+    "GMC Jimmy 2dr SUV 1996 US": {
+      "MODEL": "Jimmy",
+      "版本": "2dr",
+      "new_MODEL": "Jimmy 2dr",
+      "new_版本": ""
+    },
+    "GMC Jimmy 2dr SUV 1997 US": {
+      "MODEL": "Jimmy",
+      "版本": "2dr",
+      "new_MODEL": "Jimmy 2dr",
+      "new_版本": ""
+    },
+    "GMC Jimmy 2dr SUV 1998-2000 US": {
+      "MODEL": "Jimmy",
+      "版本": "2dr",
+      "new_MODEL": "Jimmy 2dr",
+      "new_版本": ""
+    },
+    "GMC Jimmy 2dr SUV 2001 US": {
+      "MODEL": "Jimmy",
+      "版本": "2dr",
+      "new_MODEL": "Jimmy 2dr",
+      "new_版本": ""
+    },
+    "GMC Yukon 2dr SUV 1992-1994 US": {
+      "MODEL": "Yukon",
+      "版本": "2dr",
+      "new_MODEL": "Yukon 2dr",
+      "new_版本": ""
+    },
+    "GMC Yukon 2dr SUV 1995-1997 US": {
+      "MODEL": "Yukon",
+      "版本": "2dr",
+      "new_MODEL": "Yukon 2dr",
+      "new_版本": ""
+    },
+    "Jeep Wrangler 2dr JK SUV 2007-2018 US": {
+      "MODEL": "Wrangler",
+      "版本": "2dr JK",
+      "new_MODEL": "Wrangler 2dr",
+      "new_版本": "JK"
+    },
+    "Jeep Wrangler 2dr JL SUV 2018-2024 US": {
+      "MODEL": "Wrangler",
+      "版本": "2dr JL",
+      "new_MODEL": "Wrangler 2dr",
+      "new_版本": "JL"
+    },
+    "Jeep Wrangler 2dr JL SUV 2025-2026 US": {
+      "MODEL": "Wrangler",
+      "版本": "2dr JL",
+      "new_MODEL": "Wrangler 2dr",
+      "new_版本": "JL"
+    },
+    "Jeep Wrangler 2dr JL Xtreme SUV 2026 US": {
+      "MODEL": "Wrangler",
+      "版本": "2dr JL Xtreme",
+      "new_MODEL": "Wrangler 2dr",
+      "new_版本": "JL Xtreme"
+    },
+    "Jeep Wrangler 2dr LJ Unlimited Rubicon SUV 2005-2006 US": {
+      "MODEL": "Wrangler",
+      "版本": "2dr LJ Unlimited Rubicon",
+      "new_MODEL": "Wrangler 2dr",
+      "new_版本": "LJ Unlimited Rubicon"
+    },
+    "Jeep Wrangler 2dr LJ Unlimited SUV 2004-2006 US": {
+      "MODEL": "Wrangler",
+      "版本": "2dr LJ Unlimited",
+      "new_MODEL": "Wrangler 2dr",
+      "new_版本": "LJ Unlimited"
+    },
+    "Jeep Wrangler 2dr TJ Rubicon SUV 2004-2006 US": {
+      "MODEL": "Wrangler",
+      "版本": "2dr TJ Rubicon",
+      "new_MODEL": "Wrangler 2dr",
+      "new_版本": "TJ Rubicon"
+    },
+    "Jeep Wrangler 2dr TJ SUV 1997-2006 US": {
+      "MODEL": "Wrangler",
+      "版本": "2dr TJ",
+      "new_MODEL": "Wrangler 2dr",
+      "new_版本": "TJ"
+    },
+    "Jeep Wrangler 2dr YJ SUV 1987-1995 US": {
+      "MODEL": "Wrangler",
+      "版本": "2dr YJ",
+      "new_MODEL": "Wrangler 2dr",
+      "new_版本": "YJ"
+    },
+    "Kia Sportage 2dr SUV 1995-2002 US": {
+      "MODEL": "Sportage",
+      "版本": "2dr",
+      "new_MODEL": "Sportage 2dr",
+      "new_版本": ""
+    },
+    "MINI Cooper 2dr Hatchback 2014 US": {
+      "MODEL": "Cooper",
+      "版本": "2dr",
+      "new_MODEL": "Cooper 2dr",
+      "new_版本": ""
+    },
+    "MINI Cooper 2dr Hatchback 2015-2023 US": {
+      "MODEL": "Cooper",
+      "版本": "2dr",
+      "new_MODEL": "Cooper 2dr",
+      "new_版本": ""
+    },
+    "MINI Cooper 2dr Hatchback 2025-2026 US": {
+      "MODEL": "Cooper",
+      "版本": "2dr",
+      "new_MODEL": "Cooper 2dr",
+      "new_版本": ""
+    },
+    "MINI Cooper 2dr S Hatchback 2024 US": {
+      "MODEL": "Cooper",
+      "版本": "2dr S",
+      "new_MODEL": "Cooper 2dr",
+      "new_版本": "S"
+    },
+    "MINI Cooper 2dr SE Hatchback 2024 US": {
+      "MODEL": "Cooper",
+      "版本": "2dr SE",
+      "new_MODEL": "Cooper 2dr",
+      "new_版本": "SE"
+    },
+    "MINI Hardtop 2dr Hatchback 2002-2006 US": {
+      "MODEL": "Hardtop",
+      "版本": "2dr",
+      "new_MODEL": "Hardtop 2dr",
+      "new_版本": ""
+    },
+    "MINI Hardtop 2dr Hatchback 2007-2008 US": {
+      "MODEL": "Hardtop",
+      "版本": "2dr",
+      "new_MODEL": "Hardtop 2dr",
+      "new_版本": ""
+    },
+    "MINI Hardtop 2dr Hatchback 2009 US": {
+      "MODEL": "Hardtop",
+      "版本": "2dr",
+      "new_MODEL": "Hardtop 2dr",
+      "new_版本": ""
+    },
+    "MINI Hardtop 2dr Hatchback 2010 US": {
+      "MODEL": "Hardtop",
+      "版本": "2dr",
+      "new_MODEL": "Hardtop 2dr",
+      "new_版本": ""
+    },
+    "MINI Hardtop 2dr Hatchback 2011 US": {
+      "MODEL": "Hardtop",
+      "版本": "2dr",
+      "new_MODEL": "Hardtop 2dr",
+      "new_版本": ""
+    },
+    "MINI Hardtop 2dr Hatchback 2012 US": {
+      "MODEL": "Hardtop",
+      "版本": "2dr",
+      "new_MODEL": "Hardtop 2dr",
+      "new_版本": ""
+    },
+    "MINI Hardtop 2dr Hatchback 2013 US": {
+      "MODEL": "Hardtop",
+      "版本": "2dr",
+      "new_MODEL": "Hardtop 2dr",
+      "new_版本": ""
+    },
+    "MINI Hardtop 2dr Hatchback 2014-2015 US": {
+      "MODEL": "Hardtop",
+      "版本": "2dr",
+      "new_MODEL": "Hardtop 2dr",
+      "new_版本": ""
+    },
+    "MINI Hardtop 2dr Hatchback 2016-2019 US": {
+      "MODEL": "Hardtop",
+      "版本": "2dr",
+      "new_MODEL": "Hardtop 2dr",
+      "new_版本": ""
+    },
+    "MINI Hardtop 2dr Hatchback 2020 US": {
+      "MODEL": "Hardtop",
+      "版本": "2dr",
+      "new_MODEL": "Hardtop 2dr",
+      "new_版本": ""
+    },
+    "MINI Hardtop 2dr Hatchback 2021-2024 US": {
+      "MODEL": "Hardtop",
+      "版本": "2dr",
+      "new_MODEL": "Hardtop 2dr",
+      "new_版本": ""
+    },
+    "MINI Hatchback 2dr Cooper SE Hatchback 2020-2024 US": {
+      "MODEL": "Hatchback",
+      "版本": "2dr Cooper SE",
+      "new_MODEL": "Hatchback 2dr",
+      "new_版本": "Cooper SE"
+    },
+    "MINI Hatchback 2dr Hatchback 2002-2006 US": {
+      "MODEL": "Hatchback",
+      "版本": "2dr",
+      "new_MODEL": "Hatchback 2dr",
+      "new_版本": ""
+    },
+    "MINI Hatchback 2dr Hatchback 2007-2013 US": {
+      "MODEL": "Hatchback",
+      "版本": "2dr",
+      "new_MODEL": "Hatchback 2dr",
+      "new_版本": ""
+    },
+    "MINI Hatchback 2dr Hatchback 2014-2024 US": {
+      "MODEL": "Hatchback",
+      "版本": "2dr",
+      "new_MODEL": "Hatchback 2dr",
+      "new_版本": ""
+    },
+    "Mitsubishi Montero 2dr SWB SUV 1983 US": {
+      "MODEL": "Montero",
+      "版本": "2dr SWB",
+      "new_MODEL": "Montero 2dr",
+      "new_版本": "SWB"
+    },
+    "Mitsubishi Montero 2dr SWB SUV 1984-1986 US": {
+      "MODEL": "Montero",
+      "版本": "2dr SWB",
+      "new_MODEL": "Montero 2dr",
+      "new_版本": "SWB"
+    },
+    "Mitsubishi Montero 2dr SWB SUV 1987-1989 US": {
+      "MODEL": "Montero",
+      "版本": "2dr SWB",
+      "new_MODEL": "Montero 2dr",
+      "new_版本": "SWB"
+    },
+    "Mitsubishi Montero 2dr SWB SUV 1990 US": {
+      "MODEL": "Montero",
+      "版本": "2dr SWB",
+      "new_MODEL": "Montero 2dr",
+      "new_版本": "SWB"
+    },
+    "Nissan Sentra 2dr Sedan 1982-1984 US": {
+      "MODEL": "Sentra",
+      "版本": "2dr",
+      "new_MODEL": "Sentra 2dr",
+      "new_版本": ""
+    },
+    "Nissan Sentra 2dr Sedan 1985 US": {
+      "MODEL": "Sentra",
+      "版本": "2dr",
+      "new_MODEL": "Sentra 2dr",
+      "new_版本": ""
+    },
+    "Nissan Sentra 2dr Sedan 1986 US": {
+      "MODEL": "Sentra",
+      "版本": "2dr",
+      "new_MODEL": "Sentra 2dr",
+      "new_版本": ""
+    },
+    "Plymouth Fury 2dr Hardtop V-800 Coupe 1960 US": {
+      "MODEL": "Fury",
+      "版本": "2dr Hardtop V-800",
+      "new_MODEL": "Fury 2dr",
+      "new_版本": "Hardtop V-800"
+    },
+    "Suzuki Sidekick 2dr SUV 1989-1994 US": {
+      "MODEL": "Sidekick",
+      "版本": "2dr",
+      "new_MODEL": "Sidekick 2dr",
+      "new_版本": ""
+    },
+    "Suzuki Sidekick 2dr SUV 1995 US": {
+      "MODEL": "Sidekick",
+      "版本": "2dr",
+      "new_MODEL": "Sidekick 2dr",
+      "new_版本": ""
+    },
+    "Toyota RAV4 2dr SUV 1996 US": {
+      "MODEL": "RAV4",
+      "版本": "2dr",
+      "new_MODEL": "RAV4 2dr",
+      "new_版本": ""
+    },
+    "Toyota RAV4 2dr SUV 1997 US": {
+      "MODEL": "RAV4",
+      "版本": "2dr",
+      "new_MODEL": "RAV4 2dr",
+      "new_版本": ""
+    },
+    "Toyota RAV4 2dr SUV 1998 US": {
+      "MODEL": "RAV4",
+      "版本": "2dr",
+      "new_MODEL": "RAV4 2dr",
+      "new_版本": ""
+    },
+    "Toyota Tercel 2dr Deluxe Sedan 1980 US": {
+      "MODEL": "Tercel",
+      "版本": "2dr Deluxe",
+      "new_MODEL": "Tercel 2dr",
+      "new_版本": "Deluxe"
+    },
+    "Toyota Tercel 2dr Deluxe Sedan 1981-1982 US": {
+      "MODEL": "Tercel",
+      "版本": "2dr Deluxe",
+      "new_MODEL": "Tercel 2dr",
+      "new_版本": "Deluxe"
+    },
+    "Volkswagen Dasher 2dr Hatchback 1978 US": {
+      "MODEL": "Dasher",
+      "版本": "2dr",
+      "new_MODEL": "Dasher 2dr",
+      "new_版本": ""
+    }
+  }
+}

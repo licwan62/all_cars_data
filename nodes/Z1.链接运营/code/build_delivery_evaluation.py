@@ -353,8 +353,8 @@ def build_evaluations(frame: pd.DataFrame, policy: dict | None = None) -> tuple[
         ordinary = frame[frame["评估类别"].eq("普通车")]
         early_2dr = {(rule["MAKE"], rule["MODEL"]): rule["last_year"] for rule in door_policy["early_2dr"]}
         for model, group in ordinary.groupby(["MAKE", "MODEL"], sort=False):
-            groups = [door_groups(version, structure) for version, structure in zip(group["版本"], group["结构"])]
-            if set().union(*groups) != {"2dr", "4dr"}:
+            groups = [door_groups(model[1], version, structure) for version, structure in zip(group["版本"], group["结构"])]
+            if not set().union(*groups):
                 continue
             if any(len(doors) > 1 for doors in groups):
                 raise ValueError(f"单条上游记录混合两门和四门: {model}")

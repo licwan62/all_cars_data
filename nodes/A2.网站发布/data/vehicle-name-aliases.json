@@ -1,0 +1,36 @@
+{
+  "schema": "vehicle-pipeline/name-aliases-v1",
+  "description": "批量导入名称规则；仅统一名称，不推断年份、版本或尺寸。标准车型全集由构建时当前上游生成；同名车型仅在唯一对应车厂时补全。",
+  "makes": {
+    "Toyota": ["丰田"], "Honda": ["本田"], "Nissan": ["日产", "尼桑"],
+    "Mazda": ["马自达"], "Subaru": ["斯巴鲁"], "Mitsubishi": ["三菱"],
+    "Lexus": ["雷克萨斯", "凌志"], "Acura": ["讴歌"], "Infiniti": ["英菲尼迪"],
+    "Ford": ["福特"], "Chevrolet": ["雪佛兰", "Chevy"], "GMC": [], "Ram": ["公羊"],
+    "Dodge": ["道奇"], "Jeep": ["吉普"], "Chrysler": ["克莱斯勒"],
+    "Buick": ["别克"], "Cadillac": ["凯迪拉克"], "Lincoln": ["林肯"],
+    "Tesla": ["特斯拉"], "BMW": ["宝马"], "Mercedes-Benz": ["奔驰", "Mercedes", "Benz", "Mercedes Benz"],
+    "Volkswagen": ["大众", "VW"], "Audi": ["奥迪"], "Porsche": ["保时捷"],
+    "Hyundai": ["现代"], "Kia": ["起亚"], "Genesis": ["捷尼赛思"],
+    "Volvo": ["沃尔沃"], "Land Rover": ["路虎", "LandRover"], "Jaguar": ["捷豹"],
+    "MINI": ["迷你"], "Suzuki": ["铃木"], "Isuzu": ["五十铃"],
+    "Peugeot": ["标致"], "Renault": ["雷诺"], "Citroen": ["雪铁龙", "Citroën"],
+    "Skoda": ["斯柯达", "Škoda"], "Fiat": ["菲亚特"], "Alfa Romeo": ["阿尔法罗密欧"],
+    "Bentley": ["宾利"], "Ferrari": ["法拉利"], "Lamborghini": ["兰博基尼"],
+    "Maserati": ["玛莎拉蒂"], "Rolls-Royce": ["劳斯莱斯"]
+  },
+  "models": [
+    {"make": "Toyota", "model": "Camry", "aliases": ["凯美瑞", "佳美"]},
+    {"make": "Toyota", "model": "Corolla", "aliases": ["卡罗拉", "花冠"]},
+    {"make": "Toyota", "model": "RAV4", "aliases": ["荣放"]},
+    {"make": "Toyota", "model": "Highlander", "aliases": ["汉兰达"]},
+    {"make": "Honda", "model": "Accord", "aliases": ["雅阁"]},
+    {"make": "Honda", "model": "Civic", "aliases": ["思域"]},
+    {"make": "Honda", "model": "CR-V", "aliases": ["CRV"]},
+    {"make": "Nissan", "model": "Altima", "aliases": ["天籁"]},
+    {"make": "Ford", "model": "Mustang", "aliases": ["野马"]},
+    {"make": "Chevrolet", "model": "Silverado 1500", "aliases": ["索罗德1500"]},
+    {"make": "Volkswagen", "model": "Golf", "aliases": ["高尔夫"]},
+    {"make": "Tesla", "model": "Model 3", "aliases": ["毛豆3"]},
+    {"make": "Tesla", "model": "Model Y", "aliases": ["毛豆Y"]}
+  ]
+}

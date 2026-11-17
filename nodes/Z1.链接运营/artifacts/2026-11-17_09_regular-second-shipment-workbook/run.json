@@ -1,0 +1,498 @@
+{
+  "schema_version": 2,
+  "batch": "nodes/Z1.链接运营/artifacts/2026-11-17_09_regular-second-shipment-workbook",
+  "version": "20261117_09",
+  "description": "regular-second-shipment-workbook",
+  "created_at": "2026-11-17T13:19:53+08:00",
+  "finished_at": "2026-11-17T13:19:58+08:00",
+  "command": [
+    "export_regular_shipment_workbook.py"
+  ],
+  "inputs": [],
+  "rules": {
+    "data_dir": "nodes/Z1.链接运营/data",
+    "git_commit": "29c0defe3f36402696cd4b43d899b640bbceb3ce",
+    "copied": [],
+    "files": [
+      {
+        "file": "data/README.md",
+        "sha256": "c860a837ea88f6eb2f0d6a71495fa684d4b398648bbcd67f845c8f4c945362a4",
+        "raw_sha256": "801b386583c9a2df8289fcd5e77919b956602e1b2ba5be39ac9d59f3536c8812",
+        "bytes": 10975,
+        "artifact_file": ".bak/data-sha256/80/801b386583c9a2df8289fcd5e77919b956602e1b2ba5be39ac9d59f3536c8812"
+      },
+      {
+        "file": "data/W型车目标尺码.json",
+        "sha256": "b045c86d2b880ca0fa29378486a0c28324515b45634ea786a4ead30b69312766",
+        "raw_sha256": "fde552b5a71f6afd0be3531a3160d07af448f55e3c8758213436120a1874f839",
+        "bytes": 498,
+        "artifact_file": ".bak/data-sha256/fd/fde552b5a71f6afd0be3531a3160d07af448f55e3c8758213436120a1874f839"
+      },
+      {
+        "file": "data/停发SKU.csv",
+        "sha256": "c7bdfd5f83f31f1db9c596e8a87f0b6cefd1491cb75577adca4039835d91f50e",
+        "raw_sha256": "ace2c5607477935c6776f5177052fb72c1a40c4bfe2a5173a01bbcdc3af0e93f",
+        "bytes": 2015,
+        "artifact_file": ".bak/data-sha256/ac/ace2c5607477935c6776f5177052fb72c1a40c4bfe2a5173a01bbcdc3af0e93f"
+      },
+      {
+        "file": "data/参考/26.10.31-普通车新发货-原始.csv",
+        "sha256": "8b2d90211b4ea1545d43d4520cdcabefdd106d898e418c8a9c630b9d685a85c3",
+        "raw_sha256": "bc4759cd12dbd29ba2b7e79dbad2514ec2f31d3f826f2fdf65c68f3ab838f619",
+        "bytes": 7097,
+        "artifact_file": ".bak/data-sha256/bc/bc4759cd12dbd29ba2b7e79dbad2514ec2f31d3f826f2fdf65c68f3ab838f619"
+      },
+      {
+        "file": "data/参考/普通车第一批发货单-20261023_36.csv",
+        "sha256": "2964ea2e0d6df5a41b577730d0511dda99e06cc45e52441c08fcb6cd8ce51f3e",
+        "raw_sha256": "30890626ac6d6e2d06898b389b6cd99e752b3d82092b76537b68a634b198a69c",
+        "bytes": 5161,
+        "artifact_file": ".bak/data-sha256/30/30890626ac6d6e2d06898b389b6cd99e752b3d82092b76537b68a634b198a69c"
+      },
+      {
+        "file": "data/参考/普通车第二批原方案/26.11.18-普通车新发货发货单.csv",
+        "sha256": "68bd2a7ad9e235ec256e5bb4dfccd69346d167bd13d3f30c804e283a4c2a7af7",
+        "raw_sha256": "c6069b2a1a27d0406d327f94040bec4c3daaad964ce9ea2945a0fe3ad79b2a8d",
+        "bytes": 4212,
+        "artifact_file": ".bak/data-sha256/c6/c6069b2a1a27d0406d327f94040bec4c3daaad964ce9ea2945a0fe3ad79b2a8d"
+      },
+      {
+        "file": "data/参考/普通车第二批原方案/26.11.18-普通车补货发货单.csv",
+        "sha256": "2cbfe575b4405926fdbfea8c7b606b149495343d04211ab53212c718d885d84b",
+        "raw_sha256": "1c26a3d55f00e7dd0b32563768e2b0c6595fe624e918625afc52778a502be3d3",
+        "bytes": 4871,
+        "artifact_file": ".bak/data-sha256/1c/1c26a3d55f00e7dd0b32563768e2b0c6595fe624e918625afc52778a502be3d3"
+      },
+      {
+        "file": "data/参考/皮卡model.csv",
+        "sha256": "18022522198a68e0f776ad07d60e7ad9b6cc1f67daede6c30773f9bd9888b748",
+        "raw_sha256": "4ffc6c6c0960e3e107094fe8b66020022a007fa28c109bac8b7b7216ddfba1e8",
+        "bytes": 23070,
+        "artifact_file": ".bak/data-sha256/4f/4ffc6c6c0960e3e107094fe8b66020022a007fa28c109bac8b7b7216ddfba1e8"
+      },
+      {
+        "file": "data/参考/皮卡model来源.json",
+        "sha256": "a7823a64c2ac0c7f4cd4efe5ac4aea4586c5267655b1f720aac3a5d29e9a0ae1",
+        "raw_sha256": "0a5edf8192c16eef693c29f100f6165383caf7f5042465087e1002e7761c2a18",
+        "bytes": 323,
+        "artifact_file": ".bak/data-sha256/0a/0a5edf8192c16eef693c29f100f6165383caf7f5042465087e1002e7761c2a18"
+      },
+      {
+        "file": "data/参考/皮卡sku-to-size.csv",
+        "sha256": "994e888ed1c9d9e8028ef47c08e843cfe21afd994eaa786a4a30ce28488f559c",
+        "raw_sha256": "01fa1a15c6ba1e130dc532a0ee87fbd01b0e4dc036c77f8a6789bb809b174897",
+        "bytes": 9741,
+        "artifact_file": ".bak/data-sha256/01/01fa1a15c6ba1e130dc532a0ee87fbd01b0e4dc036c77f8a6789bb809b174897"
+      },
+      {
+        "file": "data/参考/皮卡sku-to-size来源.json",
+        "sha256": "098c2599fb044ae68506cf7773e9cd0e03f109566c1b4138453f2f5226fd00ef",
+        "raw_sha256": "186ce3f78775547d7afd65203d6122ecadd13074c20865edefa2a19cbf7414d1",
+        "bytes": 313,
+        "artifact_file": ".bak/data-sha256/18/186ce3f78775547d7afd65203d6122ecadd13074c20865edefa2a19cbf7414d1"
+      },
+      {
+        "file": "data/发货单规则.json",
+        "sha256": "029aa005ae67ae7130da024fe4d472627541a572922a547148aa6e711df7c5c9",
+        "raw_sha256": "ed207659cd65cf57c489ec343d7bfa6cc79b53f7ac320130edc08a390e40021b",
+        "bytes": 1569,
+        "artifact_file": ".bak/data-sha256/ed/ed207659cd65cf57c489ec343d7bfa6cc79b53f7ac320130edc08a390e40021b"
+      },
+      {
+        "file": "data/发货评估.json",
+        "sha256": "7ef3150d9ee0e631d24e1b4d4aa937a8d298d9c5fabbe944e069ec8175213053",
+        "raw_sha256": "8dc43490174e14b0647f3de4b557c593bd694e65d6a88ce0d3a39cf06c749c95",
+        "bytes": 4384,
+        "artifact_file": ".bak/data-sha256/8d/8dc43490174e14b0647f3de4b557c593bd694e65d6a88ce0d3a39cf06c749c95"
+      },
+      {
+        "file": "data/定制版型引用.json",
+        "sha256": "71cdcc51dd2ccf92ba28d3890651ad955d617c458d9f5c74e2f0d99e331b7de1",
+        "raw_sha256": "b20ba7910ad6430e2118f0d5e001fed6e2982856f5b801157db2f7188a253d7f",
+        "bytes": 7195,
+        "artifact_file": ".bak/data-sha256/b2/b20ba7910ad6430e2118f0d5e001fed6e2982856f5b801157db2f7188a253d7f"
+      },
+      {
+        "file": "data/广告活动映射.csv",
+        "sha256": "e441c88cd1da047e341cf283736f96dff68f88322c862bf48991236d9be523cf",
+        "raw_sha256": "e7925fb1563881ec6c89fe28af2d576c5b180e647a175929e80385108f89a570",
+        "bytes": 102539,
+        "artifact_file": ".bak/data-sha256/e7/e7925fb1563881ec6c89fe28af2d576c5b180e647a175929e80385108f89a570"
+      },
+      {
+        "file": "data/批次/README.md",
+        "sha256": "1043c9c6df121ad23be25327a7b97c75140a0ed2b338fdd27f591ccec3a6d9cd",
+        "raw_sha256": "05b716cecea3262f3bf310454fcc4d5fe1a7adcc826f1970926a031ae3d737f0",
+        "bytes": 2360,
+        "artifact_file": ".bak/data-sha256/05/05b716cecea3262f3bf310454fcc4d5fe1a7adcc826f1970926a031ae3d737f0"
+      },
+      {
+        "file": "data/批次登记.csv",
+        "sha256": "7e191526c9d98e6e524f4a20aa6f4f7a52023ee851e98809899866a1b921aaf0",
+        "raw_sha256": "035534a7120e010a7343588ea2eaaf5621017741c3d1ab89c0effb646137533f",
+        "bytes": 603,
+        "artifact_file": ".bak/data-sha256/03/035534a7120e010a7343588ea2eaaf5621017741c3d1ab89c0effb646137533f"
+      },
+      {
+        "file": "data/指定车型追加900.json",
+        "sha256": "ecbb9aeec59470057d302d90a4362f99d391a151284ac8c522b8729cf3274056",
+        "raw_sha256": "5e1bb462784afec5e6c348e6cc06b9de76fa9b47618e58aab557331746991332",
+        "bytes": 5424,
+        "artifact_file": ".bak/data-sha256/5e/5e1bb462784afec5e6c348e6cc06b9de76fa9b47618e58aab557331746991332"
+      },
+      {
+        "file": "data/普通车2000件150SKU灰度聚类.json",
+        "sha256": "ffab15ec3c34df5d8c75d09d87acf14c10a2685710c3897df887b7aa87136486",
+        "raw_sha256": "d4d9088e6ed4120236284c5030c427ad671060b87338b0a6b2d3730b2280e609",
+        "bytes": 1309,
+        "artifact_file": ".bak/data-sha256/d4/d4d9088e6ed4120236284c5030c427ad671060b87338b0a6b2d3730b2280e609"
+      },
+      {
+        "file": "data/普通车两批发货.json",
+        "sha256": "375c3f1e5236fb7197ae06c1510c5312dbd643ae5a8ef379851c25fe90cc5cfc",
+        "raw_sha256": "dd0de40f72edc455cfb5f015121c92b5c905391ec183d121452abbb37b188929",
+        "bytes": 2375,
+        "artifact_file": ".bak/data-sha256/dd/dd0de40f72edc455cfb5f015121c92b5c905391ec183d121452abbb37b188929"
+      },
+      {
+        "file": "data/普通车第二批发货.json",
+        "sha256": "f792c025620da88ee4b66fc1aa335220f4e0ce26863d7ab18d080af8f1d51970",
+        "raw_sha256": "f792c025620da88ee4b66fc1aa335220f4e0ce26863d7ab18d080af8f1d51970",
+        "bytes": 1025,
+        "artifact_file": ".bak/data-sha256/f7/f792c025620da88ee4b66fc1aa335220f4e0ce26863d7ab18d080af8f1d51970"
+      },
+      {
+        "file": "data/模板/关键词.csv",
+        "sha256": "9d7ef0aee16f3d7cbbd84a7d86d6a22452b9a0823f335dd0610ae80f14bb23f3",
+        "raw_sha256": "0949d0baf1df5dc1efe06def395fde69c89e3ab18ffaab69d9a02167f0e472d5",
+        "bytes": 130,
+        "artifact_file": ".bak/data-sha256/09/0949d0baf1df5dc1efe06def395fde69c89e3ab18ffaab69d9a02167f0e472d5"
+      },
+      {
+        "file": "data/模板/发货.csv",
+        "sha256": "fb1965171990b797ec9ed25deb4c46dcfbce9220146a501302d58d6b0f29e30a",
+        "raw_sha256": "3a64baf5c57f4a5599b85508784d830355238a4c74a290cfba9be998048496c1",
+        "bytes": 102,
+        "artifact_file": ".bak/data-sha256/3a/3a64baf5c57f4a5599b85508784d830355238a4c74a290cfba9be998048496c1"
+      },
+      {
+        "file": "data/模板/差评.csv",
+        "sha256": "86cf2fb548941ec9003754cfbf1679ee8c0004257829c71a80dfaeedca571f47",
+        "raw_sha256": "4332fd558f02f2603911ce5065234cfca9b90af8260649da6a727cc3cf055b57",
+        "bytes": 72,
+        "artifact_file": ".bak/data-sha256/43/4332fd558f02f2603911ce5065234cfca9b90af8260649da6a727cc3cf055b57"
+      },
+      {
+        "file": "data/模板/库存.csv",
+        "sha256": "d7416e504fac45e155ee4537ce0a564d5793fa9c2243324925563da5efb09f9c",
+        "raw_sha256": "ff64fdfb32d25e0364ad027f95f2bb6f4bbced2847fe5e46acfd34f37614382d",
+        "bytes": 68,
+        "artifact_file": ".bak/data-sha256/ff/ff64fdfb32d25e0364ad027f95f2bb6f4bbced2847fe5e46acfd34f37614382d"
+      },
+      {
+        "file": "data/模板/每日SKU销量.csv",
+        "sha256": "993826f3ed3f01be41b6b3112a43815bf5358213d8212b9c6f0aa78275d629fa",
+        "raw_sha256": "02940369399687625db4a32a707797a767fc2816a04add0a2b051d94d1e9c0b7",
+        "bytes": 46,
+        "artifact_file": ".bak/data-sha256/02/02940369399687625db4a32a707797a767fc2816a04add0a2b051d94d1e9c0b7"
+      },
+      {
+        "file": "data/模板/销量.csv",
+        "sha256": "9765712783b3ca071238d325e5bff2afdaddfbd499754655ea6380d7bd6550ed",
+        "raw_sha256": "367dfaa7f27439b6bcb977d0a25ad2b99e9037a14548d0ba18b9be70e35a698f",
+        "bytes": 322,
+        "artifact_file": ".bak/data-sha256/36/367dfaa7f27439b6bcb977d0a25ad2b99e9037a14548d0ba18b9be70e35a698f"
+      },
+      {
+        "file": "data/经营规则.json",
+        "sha256": "7bb578b6adc42c4b88a62baf45929fec8b6c816fe3b76d1c9fdb0414e68cdca6",
+        "raw_sha256": "07a6d4d477c3e4030b28bbf7f6d5c420eb52d881fad5de51828760194605de50",
+        "bytes": 738,
+        "artifact_file": ".bak/data-sha256/07/07a6d4d477c3e4030b28bbf7f6d5c420eb52d881fad5de51828760194605de50"
+      },
+      {
+        "file": "data/补货规则.json",
+        "sha256": "f7c3e76f80d77ca66397ebf0a30102d4f590ee73e048d2da31a72320ba4c959d",
+        "raw_sha256": "2fcff8ffba6d0b08208173dd43e2cc8358dc45edc255a734031ce5c540c1bc9a",
+        "bytes": 1875,
+        "artifact_file": ".bak/data-sha256/2f/2fcff8ffba6d0b08208173dd43e2cc8358dc45edc255a734031ce5c540c1bc9a"
+      },
+      {
+        "file": "data/链接/普通/发货/已发出/2610w5-发货单.xlsx",
+        "sha256": "53940ec16919a38b4ab9f16477fb4168962de614d1ae02ffc00b89d0ed41c8b4",
+        "raw_sha256": "53940ec16919a38b4ab9f16477fb4168962de614d1ae02ffc00b89d0ed41c8b4",
+        "bytes": 22139,
+        "artifact_file": ".bak/data-sha256/53/53940ec16919a38b4ab9f16477fb4168962de614d1ae02ffc00b89d0ed41c8b4"
+      },
+      {
+        "file": "data/链接/普通/发货/已废弃/26.10.31-普通车新发货.csv",
+        "sha256": "e63658bcd572b4fd409ae9e4f72eb689262d8b68392d8b692283771433bdf313",
+        "raw_sha256": "fe54e1dcdcad51dc9b93d687880637175dfc8043c6413236545982e296a5590a",
+        "bytes": 10230,
+        "artifact_file": ".bak/data-sha256/fe/fe54e1dcdcad51dc9b93d687880637175dfc8043c6413236545982e296a5590a"
+      },
+      {
+        "file": "data/链接/普通/发货/已废弃/26.11.18-普通车新发货发货单.csv",
+        "sha256": "69e4294771684853537e5de558f0805da0906d6bd9a7ac0f0e5a09ce5e475ba4",
+        "raw_sha256": "b94984540b31cece84627d7a1d85ef450a57d58b3302964b688e31f4c0c61122",
+        "bytes": 5004,
+        "artifact_file": ".bak/data-sha256/b9/b94984540b31cece84627d7a1d85ef450a57d58b3302964b688e31f4c0c61122"
+      },
+      {
+        "file": "data/链接/普通/发货/待确认/2611w3-发货单.csv",
+        "sha256": "9fd964ebfc6a74976078cc5c0be2b9599715c5d34b086d8113607517d5c12c76",
+        "raw_sha256": "f205023d78ca68bd6a9e2c6e2732dc2cb2e74081e3bb22b824dd411366ca7439",
+        "bytes": 6801,
+        "artifact_file": ".bak/data-sha256/f2/f205023d78ca68bd6a9e2c6e2732dc2cb2e74081e3bb22b824dd411366ca7439"
+      },
+      {
+        "file": "data/链接/皮卡/上架/PHYSICAL_SKU映射.json",
+        "sha256": "c695bd433b478f04064c04c6f764c67a97e444b111dd8e4460f415bbd8e5553e",
+        "raw_sha256": "af272266013a21affe1a11236398d7dba168478b99042ba1157e1388316cb132",
+        "bytes": 139,
+        "artifact_file": ".bak/data-sha256/af/af272266013a21affe1a11236398d7dba168478b99042ba1157e1388316cb132"
+      },
+      {
+        "file": "data/链接/皮卡/上架/README.md",
+        "sha256": "8fa96c0e45dd2c9d6b00281c41b9560b2a9823e952b3a7e31102f4d3022292c7",
+        "raw_sha256": "2c436f1521e23771e891ba478ddf3111add09ac6fba5d12d892b8a60abce1d3f",
+        "bytes": 3061,
+        "artifact_file": ".bak/data-sha256/2c/2c436f1521e23771e891ba478ddf3111add09ac6fba5d12d892b8a60abce1d3f"
+      },
+      {
+        "file": "data/链接/皮卡/上架/SKU上架映射.csv",
+        "sha256": "172f0e828c2e428d3fc372b98d53f8946863dcf52c0f06aa8c050bec934e4bd4",
+        "raw_sha256": "3d4fec316f24293977beafc4f060aad3bfa1f2341f2e1eeaedad71f7d85c0835",
+        "bytes": 8367,
+        "artifact_file": ".bak/data-sha256/3d/3d4fec316f24293977beafc4f060aad3bfa1f2341f2e1eeaedad71f7d85c0835"
+      },
+      {
+        "file": "data/链接/皮卡/上架/链接字段规则.json",
+        "sha256": "e5223b7d64cfbee5f4a5cd2cc98c8ae62ac2a6d181f36de52ed1839e3ec5aed8",
+        "raw_sha256": "3c34dc2a7780b97c1406f274ef01088ca82d25643fe60ede626f444b51afae0b",
+        "bytes": 2571,
+        "artifact_file": ".bak/data-sha256/3c/3c34dc2a7780b97c1406f274ef01088ca82d25643fe60ede626f444b51afae0b"
+      },
+      {
+        "file": "data/链接/皮卡/发货/已发出/发货事实.csv",
+        "sha256": "5260cf1fb2838f8f85e240e1e5fda4db433697baa9d5c55beaff414055c7d8b7",
+        "raw_sha256": "4e5664de6dcc5bc0cd754ab0bf5aea3d89a8adb8302610aaaad4f64302217b85",
+        "bytes": 5502,
+        "artifact_file": ".bak/data-sha256/4e/4e5664de6dcc5bc0cd754ab0bf5aea3d89a8adb8302610aaaad4f64302217b85"
+      },
+      {
+        "file": "data/链接/皮卡/发货/已发出/发货单明细.xlsx",
+        "sha256": "14f0f6c0309a51ccb46d3a4038f8650d663605c9705ff995f8015cb0fca43988",
+        "raw_sha256": "14f0f6c0309a51ccb46d3a4038f8650d663605c9705ff995f8015cb0fca43988",
+        "bytes": 218446,
+        "artifact_file": ".bak/data-sha256/14/14f0f6c0309a51ccb46d3a4038f8650d663605c9705ff995f8015cb0fca43988"
+      },
+      {
+        "file": "data/链接/皮卡/发货/已确认/26.11.18-皮卡补货发货单.csv",
+        "sha256": "76ea9b785984e2c66f338fbff07f804dd75af9aa10f55807440f18c048273316",
+        "raw_sha256": "dea8eed4bde39df48b13db21c88a7898d99365e1c89c7327c0bc3183580ef48d",
+        "bytes": 5504,
+        "artifact_file": ".bak/data-sha256/de/dea8eed4bde39df48b13db21c88a7898d99365e1c89c7327c0bc3183580ef48d"
+      },
+      {
+        "file": "data/链接/皮卡/销量/26.11.14-sales.csv",
+        "sha256": "a442a17a7dd9a53038e7a455c95ed4e9dda0c4036ef4fa0acfba56f446219c13",
+        "raw_sha256": "2f2e3e9f68eff4af64f7a0bbd2a35a77cb36d5e9bf8ead4f71b5e4b8d3f418d3",
+        "bytes": 22945,
+        "artifact_file": ".bak/data-sha256/2f/2f2e3e9f68eff4af64f7a0bbd2a35a77cb36d5e9bf8ead4f71b5e4b8d3f418d3"
+      },
+      {
+        "file": "data/链接/皮卡/销量/26.11.15-salse.csv",
+        "sha256": "a51d140350f42c9c2f39274a334d960c2579aafc8793d07da2655f03bf09bbf3",
+        "raw_sha256": "150c13ac0accde8decf88fefa337f9435dce1136850af8d8ab52b336033c8014",
+        "bytes": 23105,
+        "artifact_file": ".bak/data-sha256/15/150c13ac0accde8decf88fefa337f9435dce1136850af8d8ab52b336033c8014"
+      },
+      {
+        "file": "data/链接/老车/上架/SKU修改.csv",
+        "sha256": "80b882545593d5cc69fa3d007b32e7ddb44357bfb359d8edb12a77c7887a0000",
+        "raw_sha256": "b72f89ad0dec75d5d57392ca8be3379066776141611acb493412a7c8ae5d60e8",
+        "bytes": 4147,
+        "artifact_file": ".bak/data-sha256/b7/b72f89ad0dec75d5d57392ca8be3379066776141611acb493412a7c8ae5d60e8"
+      },
+      {
+        "file": "data/链接/老车/上架/年份命名规则.json",
+        "sha256": "822952c45129d65e8adb855bd7e059a3b8d8631e65b0563edacfd092554a14bb",
+        "raw_sha256": "167bf6c8f5e38c5fb3b8f18c42231d0c24ddff65b0c17cd74aeb688a606bd141",
+        "bytes": 367,
+        "artifact_file": ".bak/data-sha256/16/167bf6c8f5e38c5fb3b8f18c42231d0c24ddff65b0c17cd74aeb688a606bd141"
+      },
+      {
+        "file": "data/链接/老车/发货/已发出/发货事实.csv",
+        "sha256": "270b7ee06bd0888d136f914d0c4a442b9960965ad732bef405c4ed7cdabcc8eb",
+        "raw_sha256": "6ebf5c74e5d9a7bb7369eb2895389630c55516a2dcb9ff974bb881b756d21859",
+        "bytes": 4520,
+        "artifact_file": ".bak/data-sha256/6e/6ebf5c74e5d9a7bb7369eb2895389630c55516a2dcb9ff974bb881b756d21859"
+      },
+      {
+        "file": "data/非皮卡非W上架分析.json",
+        "sha256": "c43091d549ea11fe5cace98dea33257576ce14c587c4faa8f40623ebce88c4bb",
+        "raw_sha256": "6af44137118263872092b2d3bb3eb2636e382512bd75ce9bcca9fa2e2e154867",
+        "bytes": 3761,
+        "artifact_file": ".bak/data-sha256/6a/6af44137118263872092b2d3bb3eb2636e382512bd75ce9bcca9fa2e2e154867"
+      },
+      {
+        "file": "data/非皮卡非老车801上架分析.json",
+        "sha256": "bc4c0d656ee9663205fb26e990a1aacb15465349c6d0b3bcb64ef56b85bc2bb1",
+        "raw_sha256": "8db393e1c2fc25bdb4abe7a13cd42f0b172a0dd10e5cbb5873b1ecc6f94c21b5",
+        "bytes": 2492,
+        "artifact_file": ".bak/data-sha256/8d/8db393e1c2fc25bdb4abe7a13cd42f0b172a0dd10e5cbb5873b1ecc6f94c21b5"
+      }
+    ]
+  },
+  "code": {
+    "git_commit": "29c0defe3f36402696cd4b43d899b640bbceb3ce",
+    "files": [
+      {
+        "file": "lib/artifact_batch.py",
+        "sha256": "fa1a63cdd17366ec9f2f9ed2c136ce0eaea81befd77d3b2e4d6ef8abe482a5d7"
+      },
+      {
+        "file": "lib/content_store.py",
+        "sha256": "1b2bf16b5046219f0017e5db2728408bc1ce4d92a034edf4c2635697120453eb"
+      },
+      {
+        "file": "lib/cover_shape_contract.py",
+        "sha256": "9efe5219ea4d6499b3a31c3530739d39d43cc22deb19f348a72a1f01375d42bf"
+      },
+      {
+        "file": "lib/full_table_schema.py",
+        "sha256": "72ca5b6f20db4cbaa7f0d528d9f7a37eabbf294fc706dabffd59a713c58b74b4"
+      },
+      {
+        "file": "lib/id_scheme.py",
+        "sha256": "15fe6b656434986a57bf037cc885632b1efdea66571f92c4139e5a47bc4e4a44"
+      },
+      {
+        "file": "lib/json_interface.py",
+        "sha256": "8b9ece155194b38d6fa60f8473ff151bc0b0d60f34c9f46317e0d711d984219a"
+      },
+      {
+        "file": "lib/materials.py",
+        "sha256": "6bc0d0f60c9ee6a3e53f237a68572ab596116cdb8ba5059057e09e743ff5b139"
+      },
+      {
+        "file": "lib/model_members.py",
+        "sha256": "f2fd9633cc9191a74111f60379efaa9a87898e6b9cef176cadb87190843c343f"
+      },
+      {
+        "file": "lib/node_html.py",
+        "sha256": "9422871932df36118a420c975f1a9b406261179e86d4052cb69fcbf62918cd11"
+      },
+      {
+        "file": "lib/node_paths.py",
+        "sha256": "278bd0fc0d8468be7a6130a3f92a423b075e329a011c1ee2bf1f7ac6b1a61783"
+      },
+      {
+        "file": "lib/pipeline_contract.py",
+        "sha256": "0e43c0763737043207e57a2dfbb811aed0798182d9964891b01adc6de1d23d84"
+      },
+      {
+        "file": "lib/regional_size_common.py",
+        "sha256": "18da1f56f69fa04d53de595e691fecb81f604bb1b6db667a787e443097c26725"
+      },
+      {
+        "file": "lib/rules_snapshot.py",
+        "sha256": "7eb9f174b1ca80b93522c22af54b7dfbf32b099f04b4361530f29ad3514b18b6"
+      },
+      {
+        "file": "lib/vehicle_doors.py",
+        "sha256": "5a454c2b2f5ce77da15f0f2b5f94919ab8813780831a6c0f533e200c0cce5e58"
+      },
+      {
+        "file": "nodes/Z1.链接运营/code/build_delivery_evaluation.py",
+        "sha256": "e24095f552204966d4bf99e130457e7a73e8425df5fe7289b124110f0669286c"
+      },
+      {
+        "file": "nodes/Z1.链接运营/code/build_regular_second_shipment.py",
+        "sha256": "9beae42fe7817a7a38ec5963dd5cecd8ce39312b301e9904d9801cb04fdcaa93",
+        "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-17_06_regular-second-shipment-correction/code/nodes/Z1.链接运营/code/build_regular_second_shipment.py"
+      },
+      {
+        "file": "nodes/Z1.链接运营/code/build_two_batch_shipment.py",
+        "sha256": "91b860d0e4c2a9abdce2d688ab0e42d5bad3f97b1f7145e68c73cbe1f8860330"
+      },
+      {
+        "file": "nodes/Z1.链接运营/code/export_regular_shipment_workbook.py",
+        "sha256": "8604ae362eb0fb8000db1e09c9b6c4134186befe8d50b612a5da479e559a5ae4",
+        "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-17_04_regular-second-shipment-workbook/code/nodes/Z1.链接运营/code/export_regular_shipment_workbook.py"
+      },
+      {
+        "file": "nodes/Z1.链接运营/code/shipment_evidence.py",
+        "sha256": "9c3016f98638daa513edd5590b8907a3e9d54fc2b396855e069590d7d32b8865"
+      },
+      {
+        "file": "nodes/Z1.链接运营/src/expanded_listing_analysis.py",
+        "sha256": "d64b13a797a6678be1632cb310cbb8686deb65fab26db43b48f58c06aa8fd9e5"
+      },
+      {
+        "file": "nodes/Z1.链接运营/src/link_engines/pickup.py",
+        "sha256": "4b195cb4b4bd40265745c4adf0fe7532af583febc07b25fe647581e65b62f365"
+      },
+      {
+        "file": "nodes/Z1.链接运营/src/link_engines/regular.py",
+        "sha256": "0a8ea00060559d3c2e44142fc98ca05d0b7e722eb069c154196a0836b1bb097d",
+        "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-17_01_regular-second-shipment-correction/code/nodes/Z1.链接运营/src/link_engines/regular.py"
+      },
+      {
+        "file": "nodes/Z1.链接运营/src/mainstream_2000_150_gray_analysis.py",
+        "sha256": "c56c3acb08db4cbecb3564d962b0be5ad45a72c66b728543c0f5dcf39f3336ff"
+      },
+      {
+        "file": "nodes/Z1.链接运营/src/mainstream_listing_analysis.py",
+        "sha256": "3d87f1dbb3cf056dcb15165c529868af81377ad850c6e5c6913a90a21fbb0fda"
+      },
+      {
+        "file": "nodes/Z1.链接运营/src/nonpickup_modern_801_analysis.py",
+        "sha256": "1972bc9fddb5bf1d03e402f35a3c181bde6eeee196666ef18643e86ac3b70301"
+      },
+      {
+        "file": "nodes/Z1.链接运营/src/operations_runtime/operations.py",
+        "sha256": "32a8303f35b0a81e75f87b5c42cfc3380ad42591286860cd38542b5474011729",
+        "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-17_01_regular-second-shipment-correction/code/nodes/Z1.链接运营/src/operations_runtime/operations.py"
+      },
+      {
+        "file": "nodes/Z1.链接运营/src/operations_runtime/replenishment.py",
+        "sha256": "455382fc40713398a45e118cd89585b0c4f0a5bbe74f10fec7cf6442f2c64a1e"
+      },
+      {
+        "file": "nodes/Z1.链接运营/src/operations_runtime/run_operations.py",
+        "sha256": "f989cc67e122af77c0e7126a8f20be3604e05c26c26eecdd2d93fc80e664b81d",
+        "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-17_01_regular-second-shipment-correction/code/nodes/Z1.链接运营/src/operations_runtime/run_operations.py"
+      },
+      {
+        "file": "nodes/Z1.链接运营/src/operations_runtime/shipment_schema.py",
+        "sha256": "f0ab978d0b7184272a3a98e88517b6fa60f6af63aa1d216ab3b8b85987e895e5",
+        "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-17_01_regular-second-shipment-correction/code/nodes/Z1.链接运营/src/operations_runtime/shipment_schema.py"
+      },
+      {
+        "file": "nodes/Z1.链接运营/src/w_cluster.py",
+        "sha256": "f2123db365c0d8b8f53ff4b88dbc5239dab5c292ab08a81b88a70247e7380123"
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "file": "2611w3-发货单.xlsx",
+      "versioned_file": "2611w3-发货单-20261117_09.xlsx",
+      "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-17_09_regular-second-shipment-workbook/output/2611w3-发货单-20261117_09.xlsx",
+      "content_reference": true,
+      "sha256": "9b81a8bc666b6359099b01c110141ab53b5839622b42753dee831caeb635ceca",
+      "bytes": 10616,
+      "rows": null
+    }
+  ],
+  "extras": [],
+  "extra_records": [],
+  "status": {
+    "status": "passed",
+    "units": 916,
+    "items": 100,
+    "format": "xlsx"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "batch": "nodes/Z1.链接运营/artifacts/2026-11-17_27_shipment-operations",
+  "version": "20261117_27",
+  "description": "shipment-operations",
+  "created_at": "2026-11-17T14:10:25+08:00",
+  "inputs": [
+    {
+      "node": "size-calculation",
+      "path": "nodes/A0.尺码计算",
+      "version": "20261117_02",
+      "file": "US/全量/全量表.json",
+      "versioned_file": "US/全量/全量表-20261117_01.json",
+      "artifact_file": "nodes/A0.尺码计算/artifacts/2026-11-17_01_json-node/output/US/全量/全量表-20261117_01.json",
+      "sha256": "60a5ec34c5d8a69e33cdb873cf5bf7fb04cbd52df152edda781a781bd2c61c09"
+    },
+    {
+      "node": "size-calculation",
+      "path": "nodes/A0.尺码计算",
+      "version": "20261117_02",
+      "file": "US/尺码规则.json",
+      "versioned_file": "US/尺码规则-20261112_01.json",
+      "artifact_file": "nodes/A0.尺码计算/artifacts/2026-10-15_01_match-report-shape/output/US/尺码规则-20261015_01.json",
+      "sha256": "7f7d6dd05a750c1a9369738034b91eb75d179229e211ac871f54e5a4449c38eb"
+    },
+    {
+      "node": "negative-review-analysis",
+      "path": "nodes/B0.差评分析",
+      "version": "20261112_01",
+      "file": "差评分析表.json",
+      "versioned_file": "差评分析表-20261112_01.json",
+      "artifact_file": "nodes/B0.差评分析/artifacts/2026-11-12_01_json-interface-migration/output/差评分析表-20261112_01.json",
+      "sha256": "2ae470c594f4ec3d6d74e3474bc4c8a86c1d01c4a14b80b39509579a01b339b1"
+    },
+    {
+      "node": "sales-estimation",
+      "path": "nodes/02.销量评估",
+      "version": "20261117_02",
+      "file": "积加销量.json",
+      "versioned_file": "积加销量-20261117_01.json",
+      "artifact_file": "nodes/02.销量评估/artifacts/2026-11-17_01_json-node/output/积加销量-20261117_01.json",
+      "sha256": "e466533b7523920a5c17ffa5083de8ec10eadf8595a4008c493beaaabfd3dccc"
+    }
+  ],
+  "status": {
+    "status": "failed",
+    "error": "BatchError: 运行期间 data/ 已变化，拒绝发布"
+  }
+}

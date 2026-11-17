@@ -117,18 +117,19 @@ def test_actual_imports_preserve_all_batches():
     assert len({r['批次'] for r in regular}) == 2
     shipped = [r for r in regular if r['状态'] == '已发货']
     planned = [r for r in regular if r['状态'] != '已发货']
-    assert len(shipped) == 100 and len(planned) == 64
-    assert {r['发货日期'] for r in shipped} == {'2026-10-31'}
-    assert sum(int(r['发货数量']) for r in shipped) == 1000
+    assert len(shipped) == 59 and len(planned) == 100
+    assert {r['发货日期'] for r in shipped} == {'2026-10-27'}
+    assert sum(int(r['发货数量']) for r in shipped) == 916
     assert all(not r['发货日期'] for r in planned)
-    assert {r['发货时间'] for r in shipped} == {'2026-10-31'}
-    assert {r['发货时间'] for r in planned} == {'2026-11-18'}
+    assert {r['发货时间'] for r in shipped} == {'2026-10-27'}
+    assert {r['发货时间'] for r in planned} == {''}
     with (PROJECT / 'data/模板/发货.csv').open(encoding='utf-8-sig', newline='') as stream:
         columns = next(csv.reader(stream))
     for source in {r['来源'] for r in regular}:
-        first_row = op.read_csv(PROJECT / 'data' / source)[0]
-        assert list(first_row) == columns and first_row['批次'] == '普通车'
-    assert sum(int(r['发货数量']) for r in planned) == 300
+        first_row = op.read_shipment(PROJECT / 'data' / source)[0]
+        assert [c for c in first_row if c != '版本'] == ['批次' if c == '链接' else '定制标记' if c == '定制版型' else c for c in columns]
+        assert first_row['批次'] == '普通车'
+    assert sum(int(r['发货数量']) for r in planned) == 916
     assert all(max(map(int, re.findall(r'\d{4}', r['年份']))) >= 1990 for r in planned)
     pickup_plan = [r for r in rows if r['批次'] == '皮卡-20261118-补货']
     assert len(pickup_plan) == 44
@@ -139,8 +140,8 @@ def test_actual_imports_preserve_all_batches():
     assert all(not r['SKU'] and 3 <= int(r['发货数量']) <= 25 for r in planned)
     e = {k: [] for k in events()}
     op.apply_shipment_inventory(regular, e, config())
-    assert sum(int(r['现货库存']) for r in e['库存']) == 1000
-    assert min(int(r['现货库存']) - int(r['预留库存']) for r in e['库存']) == 5
+    assert sum(int(r['现货库存']) for r in e['库存']) == 916
+    assert min(int(r['现货库存']) - int(r['预留库存']) for r in e['库存']) == 8
     assert all(r['建议发货量'] == '' and '发货事实待确认' in r['状态']
                for r in op.summarize(planned, e, config()))
 

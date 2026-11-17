@@ -149,12 +149,15 @@ def build_node(root, node, nodes):
     html_name = page.name
     if old.get("fingerprint") == signature and page.is_file():
         expected = old.get("deliverables", [{}])[0]
-        if sha256(page) == expected.get("sha256"):
+        if sha256(page) == expected.get("sha256") and all(
+                (root / item['current_file']).is_file() and sha256(root / item['current_file']) == item['sha256']
+                for item in old.get('deliverables', [])[1:]):
             from content_store import resolve_source
             source = resolve_source(root, expected["artifact_file"])
             if source.is_file() and sha256(source) == expected["sha256"]:
                 return None
     data = datasets(root, node, info["sources"])
+    presentation_outputs = {}
     with RunBatch.create(root / node["path"] / "artifacts", "html-result") as batch:
         for item in info["sources"]:
             if item["exists"]:
@@ -175,6 +178,10 @@ def build_node(root, node, nodes):
             for item in info['pattern_board']['sources']:
                 batch.input(root / item['file'], 'pattern-board/' + Path(item['file']).name)
             board = pattern_board_module(root)['render_board'](root, info['pattern_board'])
+            json_name = pattern_board_module(root)['FITMENT_JSON']
+            json_path = batch.output(json_name)
+            json_path.write_text(json.dumps(info['pattern_board']['fitments'], ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+            presentation_outputs[json_name] = output / json_name
             html = html.replace('<section class="charts">', board + '\n<section class="charts">', 1)
         html_path.write_text(html, encoding="utf-8", newline="\n")
         artifact = batch.directory.relative_to(root).as_posix()
@@ -188,12 +195,29 @@ def build_node(root, node, nodes):
                               "versioned_file": versioned_name(html_name, batch.version),
                               "artifact_file": html_path.relative_to(root).as_posix()}],
         }
+        for name, target in presentation_outputs.items():
+            source = batch.outputs[name]
+            # RunBatch reuses identical historical bytes. Resolve the same
+            # content reference before serializing the immutable HTML manifest.
+            from content_store import ContentIndex
+            index = ContentIndex(root)
+            try:
+                index.rebuild()
+                reference = index.find(sha256(source), source.stat().st_size)
+            finally:
+                index.close()
+            metadata['deliverables'].append({'file': name, 'sha256': sha256(source),
+                                            'current_file': target.relative_to(root).as_posix(),
+                                            'versioned_file': versioned_name(name, batch.version),
+                                            'artifact_file': reference or source.relative_to(root).as_posix(),
+                                            'content_reference': True,
+                                            'purpose': 'pattern-reference-parsing'})
         batch.output(HTML_MANIFEST).write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         # A concurrent change must not install a page bearing an obsolete fingerprint.
         if fingerprint(context(root, node, nodes)) != signature:
             raise RuntimeError("生成 HTML 期间节点来源或配置发生变化，拒绝更新展示页")
         batch.finish({"status": "passed", "purpose": "html-presentation", "data_verified": False},
-                     publish_paths={html_name: page, HTML_MANIFEST: metadata_path})
+                     publish_paths={html_name: page, HTML_MANIFEST: metadata_path, **presentation_outputs})
         return metadata
 
 
@@ -226,6 +250,9 @@ def check_reports(root, nodes):
                 errors.append(f"{node['id']}: HTML 当前页哈希不一致")
             if sha256(resolve_source(root, entry["artifact_file"])) != entry["sha256"]:
                 errors.append(f"{node['id']}: HTML 版本存档哈希不一致")
+            for extra in metadata.get('deliverables', [])[1:]:
+                if sha256(root / extra['current_file']) != extra['sha256'] or sha256(resolve_source(root, extra['artifact_file'])) != extra['sha256']:
+                    errors.append(f"{node['id']}: 展示附件哈希不一致：{extra['file']}")
             if metadata.get("fingerprint") != fingerprint(context(root, node, all_nodes)):
                 errors.append(f"{node['id']}: HTML 展示待刷新（运行 build_node_html.py）")
         except (OSError, ValueError, KeyError, IndexError) as error:

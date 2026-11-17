@@ -30,6 +30,50 @@ def read_csv(path):
         return rows
 
 
+def read_shipment(path):
+    """Read original Excel cached facts without evaluating or rewriting external links."""
+    path = Path(path)
+    if path.suffix.lower() != '.xlsx':
+        rows = read_csv(path)
+    else:
+        from datetime import datetime
+        from openpyxl import load_workbook
+        workbook = load_workbook(path, read_only=True, data_only=True)
+        try:
+            if len(workbook.worksheets) != 1:
+                raise ValueError('发货工作簿须只有一个工作表')
+            values = iter(workbook.active.values)
+            columns = next(values)
+            if not all(isinstance(c, str) and c for c in columns) or len(set(columns)) != len(columns):
+                raise ValueError('发货工作簿表头为空或重复')
+            rows = []
+            for row in values:
+                if all(v is None for v in row):
+                    continue
+                rows.append({key: value.date().isoformat() if isinstance(value, datetime)
+                             else str(value) if value is not None else ''
+                             for key, value in zip(columns, row)})
+        finally:
+            workbook.close()
+    aliases = {'链接': '批次', '定制版型': '定制标记'}
+    normalized = []
+    for row in rows:
+        if any(old in row and new in row for old, new in aliases.items()):
+            raise ValueError('发货单新旧表头不能同时出现')
+        # Optional full pickup description is a display column, not an intake field.
+        result = {aliases.get(key, key): value for key, value in row.items() if key != '皮卡车型'}
+        # New ten-column documents carry remaining fitment restrictions in structure.
+        if list(result) == ['批次','SKU','车型','结构','年份','尺码','定制标记','发货类型','发货数量','发货时间']:
+            structure, marker, restriction = result.get('结构', '').partition('；适配限制：')
+            result['结构'] = structure
+            result = {k: result.get(k, '') for k in ['批次','SKU','车型','版本','结构','年份','尺码','定制标记','发货类型','发货数量','发货时间']}
+            result['版本'] = restriction if marker else ''
+        if path.suffix.lower() == '.xlsx' and result.get('发货类型') == '新发':
+            result['发货类型'] = '新发货'
+        normalized.append(result)
+    return normalized
+
+
 def number(value, field):
     try:
         n = Decimal(str(value))
@@ -53,7 +97,7 @@ def inside(data, name):
     return path
 
 
-def load_shipments(data):
+def load_shipments(data, *, link=None, state=None):
     rows, registrations = [], read_csv(data / '批次登记.csv')
     rule_file = data / '发货单规则.json'
     contract = json.loads(rule_file.read_text(encoding='utf-8')) if rule_file.exists() else {}
@@ -62,12 +106,16 @@ def load_shipments(data):
         raise ValueError('新发货最低件数必须为正整数')
     seen_batches, seen_files = set(), set()
     for batch in registrations:
+        if (link is not None and batch['链接'] != link) or (state is not None and batch['状态'] != state):
+            continue
         if not batch['批次'] or batch['批次'] in seen_batches or batch['链接'] not in LINKS:
             raise ValueError('批次重复、为空或链接无效')
         seen_batches.add(batch['批次'])
         if batch['状态'] not in {'已发货', '已确认', '待确认', '计划', '未发出'}:
             raise ValueError('批次状态无效')
         path = inside(data, batch['文件'])
+        if '已废弃' in path.parts:
+            raise ValueError('已废弃发货单不得登记为当前批次')
         if '未发出' in path.parts and batch['状态'] != '未发出':
             raise ValueError('未发出目录只能登记未发出状态')
         if batch['状态'] == '未发出' and '未发出' not in path.parts:
@@ -79,7 +127,9 @@ def load_shipments(data):
         if path in seen_files:
             raise ValueError('同一发货文件不能登记为多个批次')
         seen_files.add(path)
-        for i, source in enumerate(read_csv(path), 2):
+        if batch['格式'] == 'unified-xlsx-v1' and path.suffix.lower() != '.xlsx':
+            raise ValueError('unified-xlsx-v1须引用Excel原单')
+        for i, source in enumerate(read_shipment(path), 2):
             shipment_type = source.get('发货类型', '')
             if batch['格式'] == 'legacy-facts':
                 sku, qty, shipped = source['SKU_NAME'], source['发货数量'], source['发货日期']
@@ -90,7 +140,7 @@ def load_shipments(data):
                 if any(source[k] != batch[k] for k in ['链接', '批次']):
                     raise ValueError('发货文件与批次登记不一致')
                 sku, qty, shipped = source['SKU'], source['发货数量'], source['发货日期']
-            elif batch['格式'] == 'unified-v1':
+            elif batch['格式'] in {'unified-v1', 'unified-xlsx-v1'}:
                 from shipment_schema import LEGACY_SHIPMENT_COLUMNS, LEGACY_SHIPMENT_COLUMNS_WITHOUT_TYPE, SHIPMENT_COLUMNS
                 supported_columns = (SHIPMENT_COLUMNS, LEGACY_SHIPMENT_COLUMNS, LEGACY_SHIPMENT_COLUMNS_WITHOUT_TYPE)
                 if contract.get('字段') != SHIPMENT_COLUMNS or list(source) not in supported_columns:

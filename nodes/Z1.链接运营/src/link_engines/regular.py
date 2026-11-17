@@ -22,6 +22,13 @@ def years(value):
 
 
 def regular_fields(shipment, identity):
+    from model_identity import promote_model
+    if '版本' not in shipment:
+        shipment = shipment.assign(版本='')
+    shipment = shipment.copy()
+    for idx, row in shipment.iterrows():
+        col = '车型' if '车型' in shipment else 'MODEL'
+        shipment.loc[idx, col], shipment.loc[idx, '版本'] = promote_model(row[col], row['版本'], ['2dr','Raptor'])
     if '车型' not in shipment:
         return shipment
     catalog = {f'{make} {model}': (make, model)
@@ -49,7 +56,7 @@ def analyze(shipment, identity, full):
             mask &= identity[col].eq(row[col])
         if supply_size:
             mask &= identity['供货尺码'].eq(supply_size)
-        doors = door_groups(row['版本'], row['结构'])
+        doors = door_groups(row['MODEL'], row['版本'], row['结构'])
         shipment_years = years(row['YEAR'])
         custom_pattern = row['尺码'] == '定制' and str(row.get('定制标记', '')).lower().endswith('.pdf')
         if len(doors) == 1 and identity.loc[mask, '门数分组'].ne('').any():
@@ -100,10 +107,11 @@ def main():
         full = pd.read_csv(batch.input(ROOT / 'nodes/A0.尺码计算/output/US/全量/全量表.csv'), keep_default_na=False)
         listings, evidences = [], []
         registry = pd.read_csv(PROJECT / 'data/批次登记.csv', keep_default_na=False)
-        regular = registry[(registry['链接'] == '普通车') & registry['格式'].isin(['legacy-regular', 'unified-v1'])]
+        regular = registry[(registry['链接'] == '普通车') & registry['格式'].isin(['legacy-regular', 'unified-v1', 'unified-xlsx-v1'])]
+        from operations import read_shipment
         for row in regular.to_dict('records'):
             label = row['批次']
-            shipment = pd.read_csv(PROJECT / 'data' / row['文件'], keep_default_na=False)
+            shipment = pd.DataFrame(read_shipment(PROJECT / 'data' / row['文件']))
             shipment = shipment.drop(columns=['差评标记'], errors='ignore')
             listing, evidence = analyze(shipment, identity, full)
             listing.insert(0, '批次', label)

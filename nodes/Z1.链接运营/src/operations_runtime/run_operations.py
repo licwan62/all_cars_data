@@ -17,6 +17,17 @@ from operations import SCHEMAS, day, inside, keyword_metrics, load_events, load_
 from replenishment import calculate, table
 from shipment_schema import SHIPMENT_COLUMNS, enrich_shipments, enrich_plan_rows
 from vehicle_doors import door_groups
+from rules_snapshot import rules_snapshot
+
+
+def catalog_data(project):
+    """Inventory exactly the maintained inputs; Excel lock files are transient."""
+    result = []
+    for rule in rules_snapshot(project):
+        path = project / rule['file']
+        result.append({'文件': path.relative_to(project / 'data').as_posix(), 'SHA256': sha256(path),
+                       '字节': str(path.stat().st_size), '说明': '人工维护输入；原始资料不代表新核实'})
+    return result
 
 
 def calculate_engines(sandbox, by_id, node):
@@ -57,10 +68,11 @@ def calculate_engines(sandbox, by_id, node):
             registry = PROJECT / 'data/批次登记.csv'
             shutil.copy2(registry, project / 'data' / registry.name)
             for row in read_csv(registry):
-                if row['链接'] == label and row['格式'] in {'legacy-regular', 'unified-v1'}:
+                if row['链接'] == label and row['格式'] in {'legacy-regular', 'unified-v1', 'unified-xlsx-v1'}:
                     target = inside(project / 'data', row['文件'])
                     target.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(inside(PROJECT / 'data', row['文件']), target)
+            shutil.copy2(PROJECT / 'src/operations_runtime/operations.py', project / 'scripts/operations.py')
         execute(project, 'scripts/run.py')
         products.update({label + '/' + p.name: p for p in (project / 'output').iterdir() if p.suffix in {'.csv', '.md'}})
     return products
@@ -83,7 +95,7 @@ def run():
         for row in shipments:
             if row['链接'] != '普通车' or row['状态'] == '已发货':
                 continue
-            doors = door_groups(row['版本'], row['结构'])
+            doors = door_groups(row['车型'], row['版本'], row['结构'])
             if row['SKU']:
                 doors = door_groups_by_sku.setdefault(row['SKU'], set()).union(doors)
                 door_groups_by_sku[row['SKU']] = doors
@@ -99,11 +111,7 @@ def run():
                               SCHEMAS[kind] + ['来源', '来源行'] + (['CTR', 'CPC', 'CVR', 'ACOS', 'ROAS'] if kind == '关键词' else []))
                for kind, rows in events.items()},
         }
-        catalog = []
-        for path in sorted((PROJECT / 'data').rglob('*')):
-            if path.is_file():
-                catalog.append({'文件': path.relative_to(PROJECT / 'data').as_posix(), 'SHA256': sha256(path),
-                                '字节': str(path.stat().st_size), '说明': '人工维护输入；原始资料不代表新核实'})
+        catalog = catalog_data(PROJECT)
         tables['资料登记'] = (catalog, ['文件', 'SHA256', '字节', '说明'])
         with tempfile.TemporaryDirectory(prefix='shipment-engines-') as temp:
             products = calculate_engines(Path(temp), by_id, node)

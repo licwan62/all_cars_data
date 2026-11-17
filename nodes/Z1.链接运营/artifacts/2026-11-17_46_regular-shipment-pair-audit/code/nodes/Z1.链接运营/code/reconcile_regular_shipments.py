@@ -1,0 +1,116 @@
+"""Review the explicitly maintained shipment pair; install only with --install.
+
+Does not rewrite historical facts, allocate removed quantities, or publish nodes.
+"""
+import argparse
+import csv
+import io
+import json
+import os
+import re
+import sys
+import tempfile
+from pathlib import Path
+
+PROJECT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT.parents[1]
+sys.path[:0] = [str(ROOT / 'lib')]
+from artifact_batch import RunBatch
+
+
+def read(path):
+    with path.open(encoding='utf-8-sig', newline='') as f:
+        reader = csv.DictReader(f)
+        rows = list(reader)
+        if any(None in r or any(v is None for v in r.values()) for r in rows):
+            raise ValueError('CSV行宽错误')
+        return reader.fieldnames, rows
+
+
+def model_key(value, aliases):
+    value = re.sub(r'\s+2dr\b', '', value, flags=re.I).strip().casefold()
+    for parent, members in aliases.items():
+        if value in {m.casefold() for m in [parent, *members]}:
+            return parent.casefold()
+    return value
+
+
+def reconcile(actual, planned, rules, references):
+    old_models = {model_key(r['车型'], rules['aliases']) for r in actual}
+    kept, removed, changes = [], [], []
+    for source in planned:
+        row = dict(source)
+        if model_key(row['车型'], rules['aliases']) in old_models:
+            removed.append(row)
+            continue
+        for fix in rules['custom_corrections']:
+            if row['车型'] != fix['车型']:
+                continue
+            if row['年份'] not in {fix['原年份'], fix['年份']}:
+                raise ValueError('Tesla年份不在核对范围')
+            pdf = references['版型'][fix['版型']]['pdf_file']
+            matches = [r for r in references['发货匹配'] if r.get('版型') == fix['版型']
+                       and r['车型'] == row['车型'] and r['年份'] == fix['年份']
+                       and r['结构'] == row['结构']]
+            if len(matches) != 1:
+                raise ValueError('缺唯一版型引用')
+            if row['定制版型'] not in {'', pdf}:
+                raise ValueError('已有不同版型，须人工核对')
+            row.update(年份=fix['年份'], 尺码='定制', 定制版型=pdf)
+        if row != source:
+            changes.append({'before': source, 'after': row})
+        kept.append(row)
+    return kept, removed, changes
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--install', action='store_true')
+    parser.add_argument('--check', action='store_true')
+    args = parser.parse_args()
+    if args.install and args.check:
+        parser.error('--check与--install不能同时使用')
+    data = PROJECT / 'data'
+    rules = json.loads((data / '普通车发货核对.json').read_text(encoding='utf-8'))
+    references = json.loads((data / '定制版型引用.json').read_text(encoding='utf-8'))
+    actual_path, planned_path = data / rules['actual'], data / rules['planned']
+    _, actual = read(actual_path)
+    columns, planned = read(planned_path)
+    kept, removed, changes = reconcile(actual, planned, rules, references)
+    result = {'actual_items': len(actual), 'before_items': len(planned), 'after_items': len(kept),
+              'before_units': sum(int(r['发货数量']) for r in planned),
+              'after_units': sum(int(r['发货数量']) for r in kept),
+              'removed': removed, 'changes': changes, 'pending': rules['待核对']}
+    if args.check:
+        if removed or changes:
+            raise ValueError('发货单仍存在跨批重复或定制标记/年份问题')
+        print(json.dumps(result, ensure_ascii=False))
+        return
+    buffer = io.StringIO(newline='')
+    writer = csv.DictWriter(buffer, fieldnames=columns, lineterminator='\r\n')
+    writer.writeheader()
+    writer.writerows(kept)
+    payload = buffer.getvalue().encode('utf-8-sig')
+    with RunBatch.create(PROJECT / 'artifacts', 'regular-shipment-pair-audit', data, sha_backups=True) as batch:
+        batch.output(planned_path.name).write_bytes(payload)
+        batch.output('发货核对依据.json').write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')
+        batch.output('REPORT.md').write_text(
+            '# 普通车两批发货核对\n\n' + rules['依据'] + '\n\n' +
+            f"第二批{len(planned)}项/{result['before_units']}件 → {len(kept)}项/{result['after_units']}件。\n\n" +
+            '\n\n'.join(rules['待核对']), encoding='utf-8')
+        batch.finish({'status': 'passed', 'cross_batch_model_overlap': 0, 'items': len(kept), 'units': result['after_units']})
+        print(batch.directory)
+    if args.install:
+        descriptor, temporary = tempfile.mkstemp(dir=planned_path.parent, suffix='.tmp')
+        try:
+            with os.fdopen(descriptor, 'wb') as f:
+                f.write(payload)
+            os.replace(temporary, planned_path)
+        finally:
+            if os.path.exists(temporary):
+                os.unlink(temporary)
+    print(json.dumps(result, ensure_ascii=False))
+
+
+if __name__ == '__main__':
+    main()

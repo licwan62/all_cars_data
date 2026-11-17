@@ -1,0 +1,13 @@
+{
+  "status": "screening-only",
+  "large_delta_mm": {"L-MM": 100, "W-MM": 50, "H-MM": 50},
+  "body_pattern": "\\b(2dr|4dr|SWB|LWB|DRW|SRW|Widebody|Wide Body|Raptor|ESV|MAX|Extended|Long|Short|Xtreme|High Roof|Low Roof|Standard Roof|Gran Coupe|Sportback|Cross Sport)\\b",
+  "performance_pattern": "\\b(AMG|NISMO|ZR2|ZL1|GT3|GT4|RS|STI|WRX|Tremor|Wilderness|Hellcat|Redeye|TRX|Trail Boss|Type[ -]?R|Type[ -]?S|JCW)\\b",
+  "evidence_levels": {
+    "E0": "只有名称线索，无同年可比尺寸对照",
+    "E1": "当前库存在重叠年份尺寸对照，但代际未知",
+    "E2": "当前库存在同代、重叠年份、相同结构CAB/BED对照；仅库内证据，未重新核实来源",
+    "E3": "逐年市场及结构来源核实并完成适配验证；本轮自动筛查不授予"
+  },
+  "notes": "阈值仅用于筛查排序，不是新增MODEL门槛。尺码比较为当前自动尺码，未计算可用尺码集合或实车余量。结构/CAB/BED不同单列现有字段差异，不建议直接增MODEL。无信号不等于不存在特殊车身。"
+}

@@ -31,11 +31,17 @@ def run(config_path: str = "data/config.json") -> dict[str, int]:
         expected_id = dimension_id(row)
         if row["DIMENSION-ID"].endswith(" US"):
             expected_id += " US"
-        if row["DIMENSION-ID"] != expected_id:
+        approved_labels = config.get('approved_source_id_labels', {})
+        if row["DIMENSION-ID"] != expected_id and approved_labels.get(row['DIMENSION-ID']) != expected_id:
             raise ValueError(f"line {line_number}: DIMENSION-ID does not match its component fields")
         if not row["MAKE"] or not row["MODEL"]:
             raise ValueError(f"line {line_number}: MAKE and MODEL are required")
         original_year = row["YEAR"]
+        basis = config.get('model_identity_sales_basis', {}).get(row['DIMENSION-ID'])
+        if basis:
+            if (row['MODEL'], row['版本']) != (basis['new_MODEL'], basis['new_版本']):
+                raise ValueError('车型改名的销量承接规则与上游不符')
+            row = {**row, 'SALES_BASIS_MODEL': basis['MODEL'], 'SALES_BASIS_VERSION': basis['版本']}
         for year in expand_year(original_year):
             expanded = dict(row)
             expanded["YEAR"] = str(year)
@@ -45,6 +51,8 @@ def run(config_path: str = "data/config.json") -> dict[str, int]:
     output_fields = fields + [
         field for field in ("SOURCE_YEAR_RANGE", "DATA_QUALITY_NOTES") if field not in fields
     ]
+    if config.get('model_identity_sales_basis'):
+        output_fields += ['SALES_BASIS_MODEL', 'SALES_BASIS_VERSION']
     write_csv(config["expanded_csv"], output_fields, expanded_rows)
     return {"source_rows": len(source_rows), "expanded_rows": len(expanded_rows)}
 
