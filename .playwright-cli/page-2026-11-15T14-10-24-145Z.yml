@@ -1,0 +1,597 @@
+- generic [active] [ref=f1e1]:
+  - complementary [ref=f1e2]:
+    - generic [ref=f1e3]: 链接运营
+    - navigation "业务对象" [ref=f1e4]:
+      - button "经营与补货" [ref=f1e5] [cursor=pointer]
+      - button "发货与未发出计划" [ref=f1e6] [cursor=pointer]
+      - button "销量趋势依据" [ref=f1e7] [cursor=pointer]
+      - button "库存与在途" [ref=f1e8] [cursor=pointer]
+      - button "差评处理" [ref=f1e9] [cursor=pointer]
+      - button "关键词表现" [ref=f1e10] [cursor=pointer]
+    - generic [ref=f1e11]: 数据版本 20261115_45
+  - main [ref=f1e12]:
+    - generic [ref=f1e13]:
+      - generic [ref=f1e14]:
+        - heading "经营与补货" [level=1] [ref=f1e15]
+        - generic [ref=f1e16]: 短观察期降低订单权重并加入点击，五天样本按14天折减。当前库存按上一波发货量计算。
+      - button "导出当前记录" [ref=f1e17] [cursor=pointer]
+    - generic [ref=f1e18]:
+      - combobox "链接" [ref=f1e19]:
+        - option "全部" [selected]
+        - option "皮卡"
+        - option "老车"
+        - option "普通车"
+      - combobox "批次" [ref=f1e20]:
+        - option "全部批次" [selected]
+        - option "皮卡-20260820"
+        - option "老车-20260924"
+        - option "普通车-20261023-01"
+        - option "普通车-20261023-02"
+      - textbox "搜索" [ref=f1e21]:
+        - /placeholder: 搜索 SKU、车型或状态
+    - generic [ref=f1e22]:
+      - generic [ref=f1e23]:
+        - strong [ref=f1e24]: "374"
+        - text: 当前记录
+      - generic [ref=f1e25]:
+        - strong [ref=f1e26]: "91"
+        - text: 可计算补货
+      - generic [ref=f1e27]:
+        - strong [ref=f1e28]: "2"
+        - text: 停发
+    - generic [ref=f1e29]:
+      - strong [ref=f1e30]: 本次发货计划
+      - generic [ref=f1e31]:
+        - generic [ref=f1e32]:
+          - text: 总发货量
+          - spinbutton "总发货量" [ref=f1e33]
+        - button "分配到当前记录" [ref=f1e34] [cursor=pointer]
+        - button "恢复算法建议" [ref=f1e35] [cursor=pointer]
+        - button "导出发货计划" [ref=f1e36] [cursor=pointer]
+      - generic [ref=f1e37]: 按综合权重与当前库存分配总量，分配结果按最终发货量排序。点击记录查看依据。
+      - status [ref=f1e38]: 当前范围最终发货 8 件，1 个SKU。
+    - generic [ref=f1e39]:
+      - combobox "记录筛选" [ref=f1e40]:
+        - option "全部状态" [selected]
+        - option "已分配发货"
+        - option "可计算补货"
+        - option "待核对或待资料"
+        - option "停发"
+        - option "有点击"
+        - option "有订单"
+      - combobox "排序字段" [ref=f1e41]:
+        - option "最终发货量" [selected]
+        - option "建议发货量"
+        - option "订单量"
+        - option "点击量"
+        - option "当前库存"
+        - option "车型"
+        - option "SKU"
+        - option "状态"
+      - button "降序 ↓" [ref=f1e42] [cursor=pointer]
+    - region "业务记录" [ref=f1e43]:
+      - table [ref=f1e44]:
+        - rowgroup [ref=f1e45]:
+          - row [ref=f1e46]:
+            - columnheader "SKU" [ref=f1e47]:
+              - button "SKU" [ref=f1e48] [cursor=pointer]
+            - columnheader "车型" [ref=f1e49]:
+              - button "车型" [ref=f1e50] [cursor=pointer]
+            - columnheader "订单" [ref=f1e51]:
+              - button "订单" [ref=f1e52] [cursor=pointer]
+            - columnheader "点击" [ref=f1e53]:
+              - button "点击" [ref=f1e54] [cursor=pointer]
+            - columnheader "当前库存" [ref=f1e55]:
+              - button "当前库存" [ref=f1e56] [cursor=pointer]
+            - columnheader "建议发货量" [ref=f1e57]:
+              - button "建议发货量" [ref=f1e58] [cursor=pointer]
+            - columnheader "最终发货量 ↓" [ref=f1e59]:
+              - button "最终发货量 ↓" [ref=f1e60] [cursor=pointer]
+            - columnheader "状态" [ref=f1e61]:
+              - button "状态" [ref=f1e62] [cursor=pointer]
+        - rowgroup [ref=f1e63]:
+          - row [ref=f1e64] [cursor=pointer]:
+            - cell "TO-BK_CHE_vlnch_CRE_B53_Y0213_PK-M+" [ref=f1e65]
+            - cell "Chevy Avalanche 2002-2013 Crew SB(5.3')" [ref=f1e66]
+            - cell "4.0" [ref=f1e67]
+            - cell "6.0" [ref=f1e68]
+            - cell "3" [ref=f1e69]
+            - cell "8" [ref=f1e70]
+            - cell [ref=f1e71]:
+              - spinbutton "最终发货 TO-BK_CHE_vlnch_CRE_B53_Y0213_PK-M+" [ref=f1e72]: "8"
+            - cell "可供人工决策" [ref=f1e73]
+          - row [ref=f1e74] [cursor=pointer]:
+            - cell "TYZZOBPEU08--00035357-23" [ref=f1e75]
+            - cell "—" [ref=f1e76]
+            - cell "—" [ref=f1e77]
+            - cell "—" [ref=f1e78]
+            - cell "21" [ref=f1e79]
+            - cell "—" [ref=f1e80]
+            - cell [ref=f1e81]:
+              - spinbutton "最终发货 TYZZOBPEU08--00035357-23" [disabled] [ref=f1e82]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e83]
+          - row [ref=f1e84] [cursor=pointer]:
+            - cell "TYZZOBPEU08--06077023-35" [ref=f1e85]
+            - cell "—" [ref=f1e86]
+            - cell "—" [ref=f1e87]
+            - cell "—" [ref=f1e88]
+            - cell "42" [ref=f1e89]
+            - cell "—" [ref=f1e90]
+            - cell [ref=f1e91]:
+              - spinbutton "最终发货 TYZZOBPEU08--06077023-35" [disabled] [ref=f1e92]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e93]
+          - row [ref=f1e94] [cursor=pointer]:
+            - cell "TYZZOBPEU08--29031626-66" [ref=f1e95]
+            - cell "—" [ref=f1e96]
+            - cell "—" [ref=f1e97]
+            - cell "—" [ref=f1e98]
+            - cell "9" [ref=f1e99]
+            - cell "—" [ref=f1e100]
+            - cell [ref=f1e101]:
+              - spinbutton "最终发货 TYZZOBPEU08--29031626-66" [disabled] [ref=f1e102]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e103]
+          - row [ref=f1e104] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L0-00096272-33" [ref=f1e105]
+            - cell "—" [ref=f1e106]
+            - cell "—" [ref=f1e107]
+            - cell "—" [ref=f1e108]
+            - cell "15" [ref=f1e109]
+            - cell "—" [ref=f1e110]
+            - cell [ref=f1e111]:
+              - spinbutton "最终发货 TYZZOBPEU08-L0-00096272-33" [disabled] [ref=f1e112]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e113]
+          - row [ref=f1e114] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L0-05038085-15" [ref=f1e115]
+            - cell "—" [ref=f1e116]
+            - cell "—" [ref=f1e117]
+            - cell "—" [ref=f1e118]
+            - cell "9" [ref=f1e119]
+            - cell "—" [ref=f1e120]
+            - cell [ref=f1e121]:
+              - spinbutton "最终发货 TYZZOBPEU08-L0-05038085-15" [disabled] [ref=f1e122]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e123]
+          - row [ref=f1e124] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L0-17006770-43" [ref=f1e125]
+            - cell "—" [ref=f1e126]
+            - cell "—" [ref=f1e127]
+            - cell "—" [ref=f1e128]
+            - cell "3" [ref=f1e129]
+            - cell "—" [ref=f1e130]
+            - cell [ref=f1e131]:
+              - spinbutton "最终发货 TYZZOBPEU08-L0-17006770-43" [disabled] [ref=f1e132]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e133]
+          - row [ref=f1e134] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L0-20006072-58" [ref=f1e135]
+            - cell "—" [ref=f1e136]
+            - cell "—" [ref=f1e137]
+            - cell "—" [ref=f1e138]
+            - cell "15" [ref=f1e139]
+            - cell "—" [ref=f1e140]
+            - cell [ref=f1e141]:
+              - spinbutton "最终发货 TYZZOBPEU08-L0-20006072-58" [disabled] [ref=f1e142]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e143]
+          - row [ref=f1e144] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L0-20046466-55" [ref=f1e145]
+            - cell "—" [ref=f1e146]
+            - cell "—" [ref=f1e147]
+            - cell "—" [ref=f1e148]
+            - cell "3" [ref=f1e149]
+            - cell "—" [ref=f1e150]
+            - cell [ref=f1e151]:
+              - spinbutton "最终发货 TYZZOBPEU08-L0-20046466-55" [disabled] [ref=f1e152]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e153]
+          - row [ref=f1e154] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L025048790-01" [ref=f1e155]
+            - cell "—" [ref=f1e156]
+            - cell "—" [ref=f1e157]
+            - cell "—" [ref=f1e158]
+            - cell "3" [ref=f1e159]
+            - cell "—" [ref=f1e160]
+            - cell [ref=f1e161]:
+              - spinbutton "最终发货 TYZZOBPEU08-L025048790-01" [disabled] [ref=f1e162]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e163]
+          - row [ref=f1e164] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L1-00026483-30" [ref=f1e165]
+            - cell "—" [ref=f1e166]
+            - cell "—" [ref=f1e167]
+            - cell "—" [ref=f1e168]
+            - cell "21" [ref=f1e169]
+            - cell "—" [ref=f1e170]
+            - cell [ref=f1e171]:
+              - spinbutton "最终发货 TYZZOBPEU08-L1-00026483-30" [disabled] [ref=f1e172]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e173]
+          - row [ref=f1e174] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L1-00097379-34" [ref=f1e175]
+            - cell "—" [ref=f1e176]
+            - cell "—" [ref=f1e177]
+            - cell "—" [ref=f1e178]
+            - cell "12" [ref=f1e179]
+            - cell "—" [ref=f1e180]
+            - cell [ref=f1e181]:
+              - spinbutton "最终发货 TYZZOBPEU08-L1-00097379-34" [disabled] [ref=f1e182]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e183]
+          - row [ref=f1e184] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L1-05008691-06" [ref=f1e185]
+            - cell "—" [ref=f1e186]
+            - cell "—" [ref=f1e187]
+            - cell "—" [ref=f1e188]
+            - cell "6" [ref=f1e189]
+            - cell "—" [ref=f1e190]
+            - cell [ref=f1e191]:
+              - spinbutton "最终发货 TYZZOBPEU08-L1-05008691-06" [disabled] [ref=f1e192]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e193]
+          - row [ref=f1e194] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L1-05028804-09" [ref=f1e195]
+            - cell "—" [ref=f1e196]
+            - cell "—" [ref=f1e197]
+            - cell "—" [ref=f1e198]
+            - cell "12" [ref=f1e199]
+            - cell "—" [ref=f1e200]
+            - cell [ref=f1e201]:
+              - spinbutton "最终发货 TYZZOBPEU08-L1-05028804-09" [disabled] [ref=f1e202]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e203]
+          - row [ref=f1e204] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L1-08006163-53" [ref=f1e205]
+            - cell "—" [ref=f1e206]
+            - cell "—" [ref=f1e207]
+            - cell "—" [ref=f1e208]
+            - cell "27" [ref=f1e209]
+            - cell "—" [ref=f1e210]
+            - cell [ref=f1e211]:
+              - spinbutton "最终发货 TYZZOBPEU08-L1-08006163-53" [disabled] [ref=f1e212]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e213]
+          - row [ref=f1e214] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L1-08018691-52" [ref=f1e215]
+            - cell "—" [ref=f1e216]
+            - cell "—" [ref=f1e217]
+            - cell "—" [ref=f1e218]
+            - cell "6" [ref=f1e219]
+            - cell "—" [ref=f1e220]
+            - cell [ref=f1e221]:
+              - spinbutton "最终发货 TYZZOBPEU08-L1-08018691-52" [disabled] [ref=f1e222]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e223]
+          - row [ref=f1e224] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L1-09018284-62" [ref=f1e225]
+            - cell "—" [ref=f1e226]
+            - cell "—" [ref=f1e227]
+            - cell "—" [ref=f1e228]
+            - cell "6" [ref=f1e229]
+            - cell "—" [ref=f1e230]
+            - cell [ref=f1e231]:
+              - spinbutton "最终发货 TYZZOBPEU08-L1-09018284-62" [disabled] [ref=f1e232]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e233]
+          - row [ref=f1e234] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L1-14008588-19" [ref=f1e235]
+            - cell "—" [ref=f1e236]
+            - cell "—" [ref=f1e237]
+            - cell "—" [ref=f1e238]
+            - cell "6" [ref=f1e239]
+            - cell "—" [ref=f1e240]
+            - cell [ref=f1e241]:
+              - spinbutton "最终发货 TYZZOBPEU08-L1-14008588-19" [disabled] [ref=f1e242]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e243]
+          - row [ref=f1e244] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L1-20007376-59" [ref=f1e245]
+            - cell "—" [ref=f1e246]
+            - cell "—" [ref=f1e247]
+            - cell "—" [ref=f1e248]
+            - cell "9" [ref=f1e249]
+            - cell "—" [ref=f1e250]
+            - cell [ref=f1e251]:
+              - spinbutton "最终发货 TYZZOBPEU08-L1-20007376-59" [disabled] [ref=f1e252]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e253]
+          - row [ref=f1e254] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L119047894-02" [ref=f1e255]
+            - cell "—" [ref=f1e256]
+            - cell "—" [ref=f1e257]
+            - cell "—" [ref=f1e258]
+            - cell "3" [ref=f1e259]
+            - cell "—" [ref=f1e260]
+            - cell [ref=f1e261]:
+              - spinbutton "最终发货 TYZZOBPEU08-L119047894-02" [disabled] [ref=f1e262]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e263]
+          - row [ref=f1e264] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L2-00027577-31" [ref=f1e265]
+            - cell "—" [ref=f1e266]
+            - cell "—" [ref=f1e267]
+            - cell "—" [ref=f1e268]
+            - cell "3" [ref=f1e269]
+            - cell "—" [ref=f1e270]
+            - cell [ref=f1e271]:
+              - spinbutton "最终发货 TYZZOBPEU08-L2-00027577-31" [disabled] [ref=f1e272]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e273]
+          - row [ref=f1e274] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L2-00035870-24" [ref=f1e275]
+            - cell "—" [ref=f1e276]
+            - cell "—" [ref=f1e277]
+            - cell "—" [ref=f1e278]
+            - cell "21" [ref=f1e279]
+            - cell "—" [ref=f1e280]
+            - cell [ref=f1e281]:
+              - spinbutton "最终发货 TYZZOBPEU08-L2-00035870-24" [disabled] [ref=f1e282]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e283]
+          - row [ref=f1e284] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L2-00076477-28" [ref=f1e285]
+            - cell "—" [ref=f1e286]
+            - cell "—" [ref=f1e287]
+            - cell "—" [ref=f1e288]
+            - cell "30" [ref=f1e289]
+            - cell "—" [ref=f1e290]
+            - cell [ref=f1e291]:
+              - spinbutton "最终发货 TYZZOBPEU08-L2-00076477-28" [disabled] [ref=f1e292]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e293]
+          - row [ref=f1e294] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L2-00117088-32" [ref=f1e295]
+            - cell "—" [ref=f1e296]
+            - cell "—" [ref=f1e297]
+            - cell "—" [ref=f1e298]
+            - cell "30" [ref=f1e299]
+            - cell "—" [ref=f1e300]
+            - cell [ref=f1e301]:
+              - spinbutton "最终发货 TYZZOBPEU08-L2-00117088-32" [disabled] [ref=f1e302]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e303]
+          - row [ref=f1e304] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L2-00186670-26" [ref=f1e305]
+            - cell "—" [ref=f1e306]
+            - cell "—" [ref=f1e307]
+            - cell "—" [ref=f1e308]
+            - cell "6" [ref=f1e309]
+            - cell "—" [ref=f1e310]
+            - cell [ref=f1e311]:
+              - spinbutton "最终发货 TYZZOBPEU08-L2-00186670-26" [disabled] [ref=f1e312]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e313]
+          - row [ref=f1e314] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L2-01105882-38" [ref=f1e315]
+            - cell "—" [ref=f1e316]
+            - cell "—" [ref=f1e317]
+            - cell "—" [ref=f1e318]
+            - cell "12" [ref=f1e319]
+            - cell "—" [ref=f1e320]
+            - cell [ref=f1e321]:
+              - spinbutton "最终发货 TYZZOBPEU08-L2-01105882-38" [disabled] [ref=f1e322]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e323]
+          - row [ref=f1e324] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L2-01158311-37" [ref=f1e325]
+            - cell "—" [ref=f1e326]
+            - cell "—" [ref=f1e327]
+            - cell "—" [ref=f1e328]
+            - cell "15" [ref=f1e329]
+            - cell "—" [ref=f1e330]
+            - cell [ref=f1e331]:
+              - spinbutton "最终发货 TYZZOBPEU08-L2-01158311-37" [disabled] [ref=f1e332]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e333]
+          - row [ref=f1e334] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L2-05006105-04" [ref=f1e335]
+            - cell "—" [ref=f1e336]
+            - cell "—" [ref=f1e337]
+            - cell "—" [ref=f1e338]
+            - cell "18" [ref=f1e339]
+            - cell "—" [ref=f1e340]
+            - cell [ref=f1e341]:
+              - spinbutton "最终发货 TYZZOBPEU08-L2-05006105-04" [disabled] [ref=f1e342]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e343]
+          - row [ref=f1e344] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L2-05027387-08" [ref=f1e345]
+            - cell "—" [ref=f1e346]
+            - cell "—" [ref=f1e347]
+            - cell "—" [ref=f1e348]
+            - cell "21" [ref=f1e349]
+            - cell "—" [ref=f1e350]
+            - cell [ref=f1e351]:
+              - spinbutton "最终发货 TYZZOBPEU08-L2-05027387-08" [disabled] [ref=f1e352]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e353]
+          - row [ref=f1e354] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L2-05036579-14" [ref=f1e355]
+            - cell "—" [ref=f1e356]
+            - cell "—" [ref=f1e357]
+            - cell "—" [ref=f1e358]
+            - cell "6" [ref=f1e359]
+            - cell "—" [ref=f1e360]
+            - cell [ref=f1e361]:
+              - spinbutton "最终发货 TYZZOBPEU08-L2-05036579-14" [disabled] [ref=f1e362]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e363]
+          - row [ref=f1e364] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L2-05046399-10" [ref=f1e365]
+            - cell "—" [ref=f1e366]
+            - cell "—" [ref=f1e367]
+            - cell "—" [ref=f1e368]
+            - cell "6" [ref=f1e369]
+            - cell "—" [ref=f1e370]
+            - cell [ref=f1e371]:
+              - spinbutton "最终发货 TYZZOBPEU08-L2-05046399-10" [disabled] [ref=f1e372]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e373]
+          - row [ref=f1e374] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L2-05053696-12" [ref=f1e375]
+            - cell "—" [ref=f1e376]
+            - cell "—" [ref=f1e377]
+            - cell "—" [ref=f1e378]
+            - cell "6" [ref=f1e379]
+            - cell "—" [ref=f1e380]
+            - cell [ref=f1e381]:
+              - spinbutton "最终发货 TYZZOBPEU08-L2-05053696-12" [disabled] [ref=f1e382]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e383]
+          - row [ref=f1e384] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L2-05079105-07" [ref=f1e385]
+            - cell "—" [ref=f1e386]
+            - cell "—" [ref=f1e387]
+            - cell "—" [ref=f1e388]
+            - cell "6" [ref=f1e389]
+            - cell "—" [ref=f1e390]
+            - cell [ref=f1e391]:
+              - spinbutton "最终发货 TYZZOBPEU08-L2-05079105-07" [disabled] [ref=f1e392]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e393]
+          - row [ref=f1e394] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L2-06016678-36" [ref=f1e395]
+            - cell "—" [ref=f1e396]
+            - cell "—" [ref=f1e397]
+            - cell "—" [ref=f1e398]
+            - cell "6" [ref=f1e399]
+            - cell "—" [ref=f1e400]
+            - cell [ref=f1e401]:
+              - spinbutton "最终发货 TYZZOBPEU08-L2-06016678-36" [disabled] [ref=f1e402]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e403]
+          - row [ref=f1e404] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L2-08006477-54" [ref=f1e405]
+            - cell "—" [ref=f1e406]
+            - cell "—" [ref=f1e407]
+            - cell "—" [ref=f1e408]
+            - cell "42" [ref=f1e409]
+            - cell "—" [ref=f1e410]
+            - cell [ref=f1e411]:
+              - spinbutton "最终发货 TYZZOBPEU08-L2-08006477-54" [disabled] [ref=f1e412]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e413]
+          - row [ref=f1e414] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L2-08014958-50" [ref=f1e415]
+            - cell "—" [ref=f1e416]
+            - cell "—" [ref=f1e417]
+            - cell "—" [ref=f1e418]
+            - cell "18" [ref=f1e419]
+            - cell "—" [ref=f1e420]
+            - cell [ref=f1e421]:
+              - spinbutton "最终发货 TYZZOBPEU08-L2-08014958-50" [disabled] [ref=f1e422]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e423]
+          - row [ref=f1e424] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L2-09006372-63" [ref=f1e425]
+            - cell "—" [ref=f1e426]
+            - cell "—" [ref=f1e427]
+            - cell "—" [ref=f1e428]
+            - cell "21" [ref=f1e429]
+            - cell "—" [ref=f1e430]
+            - cell [ref=f1e431]:
+              - spinbutton "最终发货 TYZZOBPEU08-L2-09006372-63" [disabled] [ref=f1e432]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e433]
+          - row [ref=f1e434] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L2-09015758-60" [ref=f1e435]
+            - cell "—" [ref=f1e436]
+            - cell "—" [ref=f1e437]
+            - cell "—" [ref=f1e438]
+            - cell "9" [ref=f1e439]
+            - cell "—" [ref=f1e440]
+            - cell [ref=f1e441]:
+              - spinbutton "最终发货 TYZZOBPEU08-L2-09015758-60" [disabled] [ref=f1e442]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e443]
+          - row [ref=f1e444] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L2-09046478-65" [ref=f1e445]
+            - cell "—" [ref=f1e446]
+            - cell "—" [ref=f1e447]
+            - cell "—" [ref=f1e448]
+            - cell "9" [ref=f1e449]
+            - cell "—" [ref=f1e450]
+            - cell [ref=f1e451]:
+              - spinbutton "最终发货 TYZZOBPEU08-L2-09046478-65" [disabled] [ref=f1e452]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e453]
+          - row [ref=f1e454] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L2-09076472-64" [ref=f1e455]
+            - cell "—" [ref=f1e456]
+            - cell "—" [ref=f1e457]
+            - cell "—" [ref=f1e458]
+            - cell "3" [ref=f1e459]
+            - cell "—" [ref=f1e460]
+            - cell [ref=f1e461]:
+              - spinbutton "最终发货 TYZZOBPEU08-L2-09076472-64" [disabled] [ref=f1e462]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e463]
+          - row [ref=f1e464] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L2-14004905-16" [ref=f1e465]
+            - cell "—" [ref=f1e466]
+            - cell "—" [ref=f1e467]
+            - cell "—" [ref=f1e468]
+            - cell "15" [ref=f1e469]
+            - cell "—" [ref=f1e470]
+            - cell [ref=f1e471]:
+              - spinbutton "最终发货 TYZZOBPEU08-L2-14004905-16" [disabled] [ref=f1e472]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e473]
+          - row [ref=f1e474] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L2-14015502-21" [ref=f1e475]
+            - cell "—" [ref=f1e476]
+            - cell "—" [ref=f1e477]
+            - cell "—" [ref=f1e478]
+            - cell "6" [ref=f1e479]
+            - cell "—" [ref=f1e480]
+            - cell [ref=f1e481]:
+              - spinbutton "最终发货 TYZZOBPEU08-L2-14015502-21" [disabled] [ref=f1e482]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e483]
+          - row [ref=f1e484] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L2-14037604-22" [ref=f1e485]
+            - cell "—" [ref=f1e486]
+            - cell "—" [ref=f1e487]
+            - cell "—" [ref=f1e488]
+            - cell "6" [ref=f1e489]
+            - cell "—" [ref=f1e490]
+            - cell [ref=f1e491]:
+              - spinbutton "最终发货 TYZZOBPEU08-L2-14037604-22" [disabled] [ref=f1e492]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e493]
+          - row [ref=f1e494] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L2-17017911-45" [ref=f1e495]
+            - cell "—" [ref=f1e496]
+            - cell "—" [ref=f1e497]
+            - cell "—" [ref=f1e498]
+            - cell "24" [ref=f1e499]
+            - cell "—" [ref=f1e500]
+            - cell [ref=f1e501]:
+              - spinbutton "最终发货 TYZZOBPEU08-L2-17017911-45" [disabled] [ref=f1e502]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e503]
+          - row [ref=f1e504] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L2-17025258-48" [ref=f1e505]
+            - cell "—" [ref=f1e506]
+            - cell "—" [ref=f1e507]
+            - cell "—" [ref=f1e508]
+            - cell "9" [ref=f1e509]
+            - cell "—" [ref=f1e510]
+            - cell [ref=f1e511]:
+              - spinbutton "最终发货 TYZZOBPEU08-L2-17025258-48" [disabled] [ref=f1e512]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e513]
+          - row [ref=f1e514] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L2-20066875-57" [ref=f1e515]
+            - cell "—" [ref=f1e516]
+            - cell "—" [ref=f1e517]
+            - cell "—" [ref=f1e518]
+            - cell "3" [ref=f1e519]
+            - cell "—" [ref=f1e520]
+            - cell [ref=f1e521]:
+              - spinbutton "最终发货 TYZZOBPEU08-L2-20066875-57" [disabled] [ref=f1e522]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e523]
+          - row [ref=f1e524] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L3-00036775-25" [ref=f1e525]
+            - cell "—" [ref=f1e526]
+            - cell "—" [ref=f1e527]
+            - cell "—" [ref=f1e528]
+            - cell "6" [ref=f1e529]
+            - cell "—" [ref=f1e530]
+            - cell [ref=f1e531]:
+              - spinbutton "最终发货 TYZZOBPEU08-L3-00036775-25" [disabled] [ref=f1e532]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e533]
+          - row [ref=f1e534] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L3-00057396-29" [ref=f1e535]
+            - cell "—" [ref=f1e536]
+            - cell "—" [ref=f1e537]
+            - cell "—" [ref=f1e538]
+            - cell "12" [ref=f1e539]
+            - cell "—" [ref=f1e540]
+            - cell [ref=f1e541]:
+              - spinbutton "最终发货 TYZZOBPEU08-L3-00057396-29" [disabled] [ref=f1e542]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e543]
+          - row [ref=f1e544] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L3-00187176-27" [ref=f1e545]
+            - cell "—" [ref=f1e546]
+            - cell "—" [ref=f1e547]
+            - cell "—" [ref=f1e548]
+            - cell "9" [ref=f1e549]
+            - cell "—" [ref=f1e550]
+            - cell [ref=f1e551]:
+              - spinbutton "最终发货 TYZZOBPEU08-L3-00187176-27" [disabled] [ref=f1e552]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e553]
+          - row [ref=f1e554] [cursor=pointer]:
+            - cell "TYZZOBPEU08-L3-01107779-39" [ref=f1e555]
+            - cell "—" [ref=f1e556]
+            - cell "—" [ref=f1e557]
+            - cell "—" [ref=f1e558]
+            - cell "9" [ref=f1e559]
+            - cell "—" [ref=f1e560]
+            - cell [ref=f1e561]:
+              - spinbutton "最终发货 TYZZOBPEU08-L3-01107779-39" [disabled] [ref=f1e562]: "0"
+            - cell "销量观察不完整（零销量日也需填0）" [ref=f1e563]
+    - generic [ref=f1e564]:
+      - generic [ref=f1e565]: 374 条记录
+      - button "上一页" [disabled] [ref=f1e566]
+      - generic [ref=f1e567]: 1 / 8
+      - button "下一页" [ref=f1e568] [cursor=pointer]

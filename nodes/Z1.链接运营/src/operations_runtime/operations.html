@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>链接运营</title><link rel="icon" href="data:,">
+<style>
+:root{font-family:"Microsoft YaHei",sans-serif;color:#233d35;background:#f3f5f2;font-size:14px}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer;border:1px solid #d8e0da;background:white;color:inherit;border-radius:7px;padding:9px 12px}button:hover{background:#edf3ee}button.active,.primary{background:#245d46;color:white;border-color:#245d46}button:disabled{opacity:.45;cursor:default}input,select{padding:9px;border:1px solid #ced9d1;border-radius:6px;background:white;min-width:0}aside.nav{position:fixed;inset:0 auto 0 0;width:190px;background:#173e30;color:#d5e5dc;padding:28px 15px;display:flex;flex-direction:column;gap:24px}.brand{font-size:23px;font-weight:bold;color:white}.nav nav{display:grid;gap:8px}.nav button{text-align:left;background:transparent;color:#d5e5dc;border:0;padding:13px 10px}.nav button.active{background:#315e48;color:white}.nav small{margin-top:auto;line-height:1.8;color:#a2bdae}main{margin-left:190px;padding:28px;max-width:1500px}header{display:flex;justify-content:space-between;gap:12px;align-items:start}h1{margin:0 0 8px;font-size:26px}.muted{color:#6a7b72;font-size:12px;line-height:1.7}.filters,.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:18px 0}#search{flex:1;min-width:160px}.summary{display:flex;gap:22px;flex-wrap:wrap;padding:18px 0;border-block:1px solid #dce3dc;margin:20px 0}.summary strong{font-size:24px;display:block}.summary span{font-size:12px;color:#65796b}.planner{background:#fff;border:1px solid #d9e3d9;border-radius:10px;padding:18px;margin:18px 0}.planner label{font-size:12px}.planner input{width:105px}.planner .toolbar{margin:10px 0}.notice{font-size:12px;color:#925c20;line-height:1.8}.record{background:white;border:1px solid #dee5dd;border-radius:9px;padding:17px 18px;margin-bottom:10px;display:grid;grid-template-columns:minmax(180px,1fr) auto;gap:12px;cursor:pointer}.record:hover{border-color:#7fa28c}.record h3{font-size:14px;margin:0 0 6px;line-height:1.6}.record .sku{font-size:11px;color:#758379;overflow-wrap:anywhere}.metrics{display:flex;gap:20px;flex-wrap:wrap;margin-top:12px;font-size:12px}.metrics b{display:block;font-size:16px;margin-top:4px;color:#2e4937}.state{font-size:11px;color:#7a6545;margin-top:12px}.quantity{width:85px}.record .action{align-self:center;display:grid;gap:6px;text-align:right;font-size:12px}.record-count{text-align:right;margin:16px 0;color:#6a7b72;font-size:12px}.drawer{position:fixed;right:0;top:0;bottom:0;width:min(440px,95vw);background:white;border-left:1px solid #d4ddd4;box-shadow:-8px 0 30px #193f3020;padding:24px;overflow:auto;z-index:10}.drawer h2{font-size:18px;line-height:1.7;overflow-wrap:anywhere}.drawer dl{display:grid;grid-template-columns:115px 1fr;gap:0;margin:20px 0}.drawer dt,.drawer dd{margin:0;padding:10px 0;border-bottom:1px solid #edf0ea;font-size:12px;overflow-wrap:anywhere}.drawer dt{color:#728274}.hidden{display:none!important}.empty{padding:50px;text-align:center;color:#78877a}#scope{max-width:750px}#feedback{min-height:20px}body:has(.drawer:not(.hidden)) main{padding-right:460px}@media(max-width:1050px){body:has(.drawer:not(.hidden)) main{padding-right:28px}}@media(max-width:760px){aside.nav{width:150px;padding:20px 10px}.brand{font-size:19px}main{margin-left:150px;padding:18px}.record{grid-template-columns:1fr}.record .action{text-align:left;display:flex;align-items:center}.metrics{gap:14px}header{flex-direction:column}.summary{gap:18px}}@media(max-width:500px){aside.nav{position:static;width:auto;padding:15px}.nav nav{display:flex;overflow:auto}.nav button{white-space:nowrap}.nav small{display:none}main{margin:0;padding:15px}.brand{font-size:18px}}
+
+#records{overflow:auto;border:1px solid #d9e2da;border-radius:8px;background:white;max-height:65vh}table{border-collapse:collapse;width:100%;font-size:12px}th,td{padding:10px 12px;border-bottom:1px solid #e4eae4;text-align:left;white-space:nowrap}th{position:sticky;top:0;background:#edf2ed;z-index:1}th button{padding:0;border:0;background:none;font-size:12px;font-weight:bold}td.model{max-width:340px;overflow:hidden;text-overflow:ellipsis}td.sku{max-width:230px;overflow:hidden;text-overflow:ellipsis;color:#6b7d70}tbody tr{cursor:pointer}tbody tr:hover{background:#f0f7f1}tr.assigned{background:#f1f7ed}.quantity{width:70px;padding:6px}.sortbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+</style>
+</head>
+<body>
+<aside class="nav"><div class="brand">链接运营</div><nav id="navigation" aria-label="业务对象"></nav><small id="version"></small></aside>
+<main>
+<header><div><h1 id="title">经营与补货</h1><div class="muted" id="scope"></div></div><button id="export">导出当前记录</button></header>
+<div class="filters"><select id="link" aria-label="链接"><option>全部</option><option>皮卡</option><option>老车</option><option>普通车</option></select><select id="batch" aria-label="批次"><option value="">全部批次</option></select><input id="search" placeholder="搜索 SKU、车型或状态" aria-label="搜索"></div>
+<div class="summary" id="summary"></div>
+<section class="planner" id="planner"><strong>本次发货计划</strong><div class="toolbar"><label>总发货量 <input id="budget" type="number" min="0" step="1" placeholder="件" aria-label="总发货量"></label><label>计划发货时间 <input id="shipmentDate" type="date" aria-label="计划发货时间"></label><button class="primary" id="allocate">分配到当前记录</button><button id="reset">恢复算法建议</button><button id="exportPlan">导出发货单</button></div><div class="muted">待确认和已确认的发货计划可手填数量。缺 SKU 的记录由同事确认后补录，保留原发货类型。使用总量分配时，仅分配可计算补货的记录。</div><div class="notice" id="feedback" role="status"></div><div class="toolbar hidden" id="shipmentDownloads" aria-label="发货单下载"></div></section>
+<div class="sortbar"><select id="stateFilter" aria-label="记录筛选"><option value="all">全部状态</option><option value="planned">已分配发货</option><option value="available">可计算补货</option><option value="pending">待核对或待资料</option><option value="stopped">停发</option><option value="clicked">有点击</option><option value="ordered">有订单</option></select><select id="sortField" aria-label="排序字段"><option value="最终发货量">最终发货量</option><option value="建议发货量">建议发货量</option><option value="订单量">订单量</option><option value="点击量">点击量</option><option value="可用库存">当前库存</option><option value="广告活动">车型</option><option value="SKU">SKU</option><option value="目标库存">目标库存</option></select><button id="sortDirection">降序 ↓</button></div><section id="records" aria-label="业务记录"></section>
+<div class="record-count"><span id="count"></span></div>
+</main>
+<aside class="drawer hidden" id="drawer" aria-label="记录详情"><button id="close">关闭详情</button><div id="detail"></div></aside>
+<script id="report" type="application/json">__REPORT_DATA__</script>
+<script>
+const report = JSON.parse(document.getElementById('report').textContent);
+const $ = id => document.getElementById(id);
+const views = report.node.presentation.tables;
+const datasets = report.datasets.filter(d => d.exists && views.some(v => v.file === d.file));
+const cache = new Map();
+let selected = '经营汇总.json', allRows = [], filtered = [], revision = 0;
+let descending = true;
+const planKey = 'z1-plan-balanced-'  + report.manifest.version;
+let plan = {}, target = null, planScope = '', shipmentDate = '';
+const shipmentColumns = ['批次','SKU','车型','版本','结构','年份','尺码','定制标记','发货类型','发货数量','发货时间'];
+try {const saved = JSON.parse(localStorage.getItem(planKey) || '{}');plan = saved.rows || {};target = saved.target ?? null;planScope = saved.scope || '';shipmentDate = saved.date || '';} catch {}
+function element(tag, text, cls) {const node = document.createElement(tag);node.textContent = text;if (cls) node.className = cls;return node;}
+function key(row) {
+  const identity = [row['链接'], row['SKU'], row['批次']];
+  if (!row['SKU']) identity.push(row['来源行']);
+  return JSON.stringify(identity);
+}
+function allowed(row) {return row['状态'] === '可供人工决策' && row['建议发货量'] !== '';}
+function adjustable(row) {
+  return allowed(row) || (target === null && ['待确认', '已确认'].includes(row['批次状态']) && !row['停发原因']);
+}
+function minimumAmount(row) {return Number(row['最低发货数量']) || 1;}
+function targetLimit(row) {
+  const value = row['目标库存'];
+  const amount = Number(value);
+  return value === '' || value == null || !Number.isFinite(amount) ? null : Math.max(0, Math.floor(amount));
+}
+function finalAmount(row) {
+  if (!adjustable(row)) return 0;
+  const suggested = Number(row['建议发货量'] || 0);
+  const amount = plan[key(row)] ?? (suggested > 0 ? Math.max(minimumAmount(row), suggested) : 0);
+  const limit = targetLimit(row);
+  return limit === null ? amount : limit < minimumAmount(row) ? 0 : Math.min(amount, limit);
+}
+function scopeKey() {return JSON.stringify([$('link').value, $('batch').value, $('search').value]);}
+function save() {try {localStorage.setItem(planKey, JSON.stringify({rows:plan,target,scope:planScope,date:shipmentDate}));} catch {$('feedback').textContent = '浏览器无法保存草稿，请导出计划留存。';}}
+async function unpack(dataset) {
+  if (!cache.has(dataset.file)) {
+    const bytes = Uint8Array.from(atob(dataset.packed), c => c.charCodeAt(0));
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    const matrix = JSON.parse(await new Response(stream).text());
+    cache.set(dataset.file, matrix.map(row => Object.fromEntries(dataset.columns.map((c,i) => [c,row[i] ?? '']))));
+  }
+  return cache.get(dataset.file);
+}
+function planRows() {
+  return target === null ? filtered.filter(adjustable) : allRows.filter(r => allowed(r) && Object.hasOwn(plan,key(r)));
+}
+function updatePlanSummary() {
+  if (selected !== '经营汇总.json') return;
+  const candidates = planRows();
+  const sum = candidates.reduce((n,r) => n + finalAmount(r), 0);
+  const nonzero = candidates.filter(r => finalAmount(r)>0).length;
+  const underMinimum = candidates.find(r => finalAmount(r)>0 && finalAmount(r)<minimumAmount(r));
+  $('feedback').textContent = underMinimum ? `新发货每个 SKU 至少 ${minimumAmount(underMinimum)} 件。` :
+    target === null ? `当前范围最终发货 ${sum} 件，共 ${nonzero} 项。` :
+    `计划总量 ${target} 件，已分配 ${sum} 件至 ${nonzero} 项。` +
+    (sum === target ? '导出包含整份计划。' : sum < target ?
+      `还有 ${target-sum} 件未分配，请调整总量或扩大分配范围。` : `已超过计划总量 ${sum-target} 件。`);
+  $('exportPlan').disabled = Boolean(underMinimum) || !nonzero || (target !== null && sum !== target);
+  $('shipmentDownloads').classList.add('hidden');
+  $('shipmentDownloads').replaceChildren();
+}
+function metric(parent, label, value) {
+  const item = element('div', label);item.append(element('b', value === '' || value === undefined ? '—' : value));parent.append(item);
+}
+function detail(row) {
+  $('drawer').classList.remove('hidden');$('detail').replaceChildren();
+  $('detail').append(element('h2', row['广告活动'] || row['SKU'] || row['关键词'] || '记录详情'));
+  if (selected === '经营汇总.json') $('detail').append(element('p', `最终发货 ${finalAmount(row)} 件`, 'muted'));
+  const list = element('dl','');
+  for (const [field,value] of Object.entries(row)) {
+    if (value !== '') {list.append(element('dt',field),element('dd',value));}
+  }
+  $('detail').append(list);
+}
+function setAmount(row, input) {
+  let value = Number(input.value);
+  if (input.value === '' || !Number.isSafeInteger(value) || value < 0) {input.setCustomValidity('请输入非负整数');input.reportValidity();return;}
+  input.setCustomValidity('');
+  const limit = targetLimit(row);
+  const capped = limit !== null && value > limit;
+  if (capped) {
+    value = limit < minimumAmount(row) ? 0 : limit;
+    input.value = value;
+  }
+  if (value > 0 && value < minimumAmount(row)) {
+    input.value = finalAmount(row);
+    $('feedback').textContent = `新发货至少 ${minimumAmount(row)} 件，填 0 可取消该行。`;
+    return;
+  }
+  plan[key(row)] = value;save();updatePlanSummary();
+  if (capped) $('feedback').textContent += ` 此 SKU 最终发货量上限为 ${limit} 件（目标库存）。`;
+  input.closest('tr').classList.toggle('assigned',value>0);
+  if(!$('drawer').classList.contains('hidden'))detail(row);
+}
+function displayedColumns() {
+  if(selected === '经营汇总.json') return ['SKU','广告活动','订单量','点击量','可用库存','建议发货量','最终发货量','目标库存'];
+  if(selected === '批次台账.json') return [...shipmentColumns, '状态'];
+  const columns = datasets.find(d=>d.file===selected).columns;
+  return columns.filter(c=>!['来源','来源行','来源SHA256','库存依据'].includes(c)).slice(0,9);
+}
+function sortRows() {
+  const field=$('sortField').value;
+  const numeric=['最终发货量','订单量','点击量','可用库存','建议发货量','目标库存','销售额'].includes(field);
+  const value=r=>field==='最终发货量'?finalAmount(r):r[field]??'';
+  filtered.sort((a,b)=>{
+    const av=value(a),bv=value(b);
+    if(av===''&&bv!=='')return 1;
+    if(bv===''&&av!=='')return -1;
+    const compared=numeric?Number(av)-Number(bv):String(av).localeCompare(String(bv),'zh-CN');
+    return (descending?-compared:compared)||key(a).localeCompare(key(b));
+  });
+}
+function render() {
+  sortRows();
+  const table=element('table',''),head=element('thead',''),header=element('tr','');
+  const labels={'广告活动':'车型','可用库存':'当前库存','点击量':'点击','订单量':'订单'};
+  for(const field of displayedColumns()){
+    const th=element('th',''),button=element('button',(labels[field]||field)+($('sortField').value===field?(descending?' ↓':' ↑'):''));
+    button.onclick=()=>{
+      if(!$('sortField').querySelector(`option[value="${field}"]`))$('sortField').append(Object.assign(element('option',field),{value:field}));
+      if($('sortField').value===field)descending=!descending;else {$('sortField').value=field;descending=true;}
+      render();
+    };th.append(button);header.append(th);
+  }
+  head.append(header);table.append(head);const body=element('tbody','');
+  for(const row of filtered){
+    const tr=element('tr','');tr.tabIndex=0;tr.classList.toggle('assigned',selected==='经营汇总.json'&&finalAmount(row)>0);
+    tr.onclick=()=>detail(row);tr.onkeydown=e=>{if(e.target===tr&&e.key==='Enter')detail(row);};
+    for(const field of displayedColumns()){
+      const td=element('td','');
+      if(field==='最终发货量'){
+        const input=document.createElement('input');input.type='number';input.min='0';input.step='1';input.className='quantity';input.value=finalAmount(row);input.disabled=!adjustable(row);
+        input.setAttribute('aria-label',`最终发货 ${row['SKU'] || row['车型'] || ''}`);input.onclick=e=>e.stopPropagation();input.onchange=()=>setAmount(row,input);td.append(input);
+      }else{
+        const value = selected === '批次台账.json' && field === '批次' ? row['链接'] : row[field];
+        td.textContent=value||(field==='广告活动' ? row['车型'] : '')||'—';
+        td.title=value||'';
+      }
+      if(field==='广告活动')td.className='model';if(field==='SKU')td.className='sku';tr.append(td);
+    }body.append(tr);
+  }
+  table.append(body);$('records').replaceChildren(filtered.length?table:element('div','当前范围暂无记录','empty'));
+  $('count').textContent=`${filtered.length} 条记录`;
+  $('sortDirection').textContent=descending?'降序 ↓':'升序 ↑';
+  const summary=$('summary');summary.replaceChildren();
+  for(const [label,value] of [['当前记录',filtered.length],['可计算补货',filtered.filter(allowed).length],['停发',filtered.filter(r=>r['停发原因']).length]]){
+    const block=element('div','');block.append(element('strong',String(value)),element('span',label));summary.append(block);
+  }
+  updatePlanSummary();
+}
+function filter() {
+  const link=$('link').value,batch=$('batch').value,q=$('search').value.trim().toLowerCase(),state=$('stateFilter').value;
+  filtered=allRows.filter(r=>{
+    const stateMatches=state==='all'||(state==='planned'&&finalAmount(r)>0)||(state==='available'&&allowed(r))||(state==='pending'&&!allowed(r)&&!r['停发原因'])||(state==='stopped'&&r['停发原因'])||(state==='clicked'&&Number(r['点击量']||r['点击'])>0)||(state==='ordered'&&Number(r['订单量']||r['销量'])>0);
+    return stateMatches&&(link==='全部'||r['链接']===link)&&(!batch||r['批次']===batch||(r['来源批次']||'').split('；').includes(batch))&&(!q||Object.values(r).some(v=>String(v).toLowerCase().includes(q)));
+  });render();$('drawer').classList.add('hidden');
+}
+// Balance quantities under per-row caps, then round by largest remainder.
+function allocateInventory(total, candidates, caps, stocks, scores) {
+  total = Math.min(total, caps.reduce((sum, cap) => sum + cap, 0));
+  if (!total) return caps.map(() => 0);
+  const quantityAt = (level, i) => Math.min(caps[i], Math.max(0, level*scores[i]-stocks[i]));
+  let low=0,high=Math.max(...caps.map((cap,i)=>(cap+stocks[i])/scores[i]));
+  for(let step=0;step<80;step++){
+    const level=(low+high)/2;
+    const units=caps.reduce((sum,_,i)=>sum+quantityAt(level,i),0);
+    if(units>total)high=level;else low=level;
+  }
+  const raw=caps.map((_,i)=>quantityAt(low,i));
+  const quantities=raw.map(Math.floor);
+  let remaining=total-quantities.reduce((a,b)=>a+b,0);
+  const order=raw.map((n,i)=>({i,fraction:n-quantities[i]})).filter(({i})=>quantities[i]<caps[i]).sort((a,b)=>b.fraction-a.fraction||key(candidates[a.i]).localeCompare(key(candidates[b.i])));
+  for(const item of order){if(remaining>0){quantities[item.i]++;remaining--;}}
+  if(quantities.reduce((a,b)=>a+b,0)!==total)throw new Error('分配合计校验失败');
+  return quantities;
+}
+function allocateShipment(total, candidates) {
+  const minimums = candidates.map(minimumAmount);
+  const caps = candidates.map((row,i) => {
+    const limit = targetLimit(row) ?? 0;
+    return limit >= minimums[i] ? limit : 0;
+  });
+  const suggestions = candidates.map((row,i) => {
+    const suggested = Number(row['建议发货量']);
+    return suggested > 0 ? Math.min(caps[i], Math.max(suggested, minimums[i])) : 0;
+  });
+  const scores = candidates.map(row => Math.max(0, Number(row['综合权重'])||0)*Math.max(0, Number(row['趋势系数'])||1));
+  const lowestScore = Math.min(1, ...scores.filter(score=>score>0));
+  const weights = scores.map(score=>score||lowestScore);
+  const stocks = candidates.map(row => Math.max(0, Number(row['可用库存'])||0)+Math.max(0, Number(row['在途库存'])||0));
+  const sum = values => values.reduce((n,value)=>n+value,0);
+  const distribute = (selectedCaps, reserved) => {
+    const needs = allocateInventory(total-sum(reserved), candidates,
+      selectedCaps.map((cap,i)=>Math.min(cap,suggestions[i])-Math.min(reserved[i],suggestions[i])),
+      stocks.map((stock,i)=>stock+reserved[i]), weights);
+    const first = needs.map((n,i)=>n+reserved[i]);
+    const extras = allocateInventory(total-sum(first), candidates, selectedCaps.map((cap,i)=>cap-first[i]),
+      first, candidates.map(()=>1));
+    return first.map((n,i)=>n+extras[i]);
+  };
+  const balanced = distribute(caps, candidates.map(()=>0));
+  if (balanced.every((amount, i) => amount === 0 || amount >= minimumAmount(candidates[i]))) return balanced;
+  const order = balanced.map((amount, index) => ({amount, index})).sort((a,b) => b.amount-a.amount || minimums[a.index]-minimums[b.index]);
+  const selectedCaps = caps.map(()=>0);
+  const reserved = balanced.map(() => 0);
+  let remaining = total, capacity = 0;
+  for (const {amount, index} of order) {
+    if (!amount && capacity >= total) break;
+    const minimum = minimums[index];
+    if (caps[index] && minimum <= remaining) {
+      selectedCaps[index] = caps[index];
+      reserved[index] = minimum;
+      remaining -= minimum;
+      capacity += caps[index];
+    }
+  }
+  return distribute(selectedCaps, reserved);
+}
+async function refresh() {
+  const token=++revision;const dataset=datasets.find(d=>d.file===selected);const rows=await unpack(dataset);
+  if(token!==revision)return;
+  allRows=rows;$('title').textContent=views.find(v=>v.file===selected).label;
+  $('scope').textContent=views.find(v=>v.file===selected).description;
+  $('planner').classList.toggle('hidden',selected!=='经营汇总.json');
+  for(const b of $('navigation').children)b.classList.toggle('active',b.dataset.file===selected);
+  const ledger=await unpack(datasets.find(d=>d.file==='批次台账.json'));
+  const previous=$('batch').value;$('batch').replaceChildren(Object.assign(element('option','全部批次'),{value:''}));
+  for(const batch of new Set(ledger.filter(r=>$('link').value==='全部'||r['链接']===$('link').value).map(r=>r['批次']))) $('batch').append(Object.assign(element('option',batch),{value:batch}));
+  if([...$('batch').options].some(o=>o.value===previous))$('batch').value=previous;
+  filter();
+}
+function shipmentCsv(columns,rows) {
+  const quote=value=>'"'+String(value??'').replaceAll('"','""')+'"';
+  return '\uFEFF'+[columns,...rows].map(r=>r.map(quote).join(',')).join('\r\n');
+}
+function exportCsv(columns,rows,name) {
+  const url=URL.createObjectURL(new Blob([shipmentCsv(columns,rows)],{type:'text/csv;charset=utf-8'}));
+  const anchor=document.createElement('a');anchor.href=url;anchor.download=name;anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function shipmentCsvRow(row) {
+  return shipmentColumns.map(column => column === '批次' ? row['链接'] : row[column]);
+}
+function shipmentSheets(rows, date) {
+  const groupSheets = new Map();
+  const dateLabel = date.slice(2).replaceAll('-', '.');
+  for (const row of rows) {
+    const quantity = finalAmount(row);
+    if (quantity <= 0) continue;
+    if (quantity < minimumAmount(row)) throw new Error(`新发货每个 SKU 至少 ${minimumAmount(row)} 件。`);
+    const state = row['SKU']?.trim() ? '已确认' : '待确认';
+    const name = `${dateLabel}-${row['链接']}${row['发货类型']}发货单.csv`;
+    const path = `${state}/${name}`;
+    if (!groupSheets.has(path)) groupSheets.set(path, []);
+    groupSheets.get(path).push(shipmentCsvRow({
+      ...row, '发货数量': quantity, '发货时间': date, 'SKU': state === '待确认' ? '' : row['SKU'],
+    }));
+  }
+  return new Map([...groupSheets].map(([path, sheet]) => {
+    const [state, name] = path.split('/');
+    const otherState = state === '已确认' ? '待确认' : '已确认';
+    return [groupSheets.has(`${otherState}/${name}`) ? path : name, sheet];
+  }));
+}
+$('allocate').onclick=()=>{
+  const value=$('budget').value,total=Number(value);const eligible=filtered.filter(allowed);
+  if(value===''||!Number.isSafeInteger(total)||total<0){$('feedback').textContent='总发货量需为非负整数。';return;}
+  if(!eligible.length){$('feedback').textContent='当前范围没有可分配记录。';return;}
+  let quantities;
+  try {quantities=allocateShipment(total,eligible);}
+  catch (error) {$('feedback').textContent=error.message;return;}
+  plan={};target=total;planScope=scopeKey();
+  eligible.forEach((r,i)=>plan[key(r)]=quantities[i]);
+  $('sortField').value='最终发货量';descending=true;
+  save();filter();
+};
+$('reset').onclick=()=>{plan={};target=null;planScope='';$('budget').value='';save();render();};
+async function writeShipment(handle, rows) {
+  const writer = await handle.createWritable();
+  try {
+    await writer.write(shipmentCsv(shipmentColumns, rows));
+    await writer.close();
+  } catch (error) {
+    await writer.abort().catch(() => {});
+    throw error;
+  }
+}
+function showShipmentSaveButtons(sheets, nativeSave = typeof window.showSaveFilePicker === 'function') {
+  const downloads=$('shipmentDownloads');
+  downloads.replaceChildren();
+  $('feedback').textContent = nativeSave ? '请选择发货单并指定保存位置。' :
+    '当前浏览器无法弹出目录选择。可在浏览器开启“下载前询问保存位置”，再逐份下载。';
+  for (const [path, rows] of sheets) {
+    const name = path.split('/').at(-1);
+    const button = element('button', path);
+    button.onclick = async () => {
+      if (!nativeSave) {exportCsv(shipmentColumns, rows, name);return;}
+      try {
+        const handle = await window.showSaveFilePicker({suggestedName:name, types:[{description:'CSV 发货单', accept:{'text/csv':['.csv']}}]});
+        await writeShipment(handle, rows);
+        $('feedback').textContent = `已保存 ${handle.name}。`;
+      } catch (error) {
+        if (error.name === 'SecurityError') showShipmentSaveButtons(sheets, false);
+        else if (error.name !== 'AbortError') $('feedback').textContent = `无法选择保存位置或写入发货单：${error.message}`;
+      }
+    };
+    downloads.append(button);
+  }
+  downloads.classList.remove('hidden');
+}
+$('exportPlan').onclick=async ()=>{
+  const date = $('shipmentDate').value;
+  if (!date) {
+    $('feedback').textContent = '请先填写计划发货时间，用于发货单文件名。';
+    $('shipmentDate').focus();
+    return;
+  }
+  const sheets=shipmentSheets(planRows(), date);
+  if (!sheets.size) return;
+  if (typeof window.showDirectoryPicker !== 'function') {showShipmentSaveButtons(sheets);return;}
+  let directory;
+  try {
+    directory = await window.showDirectoryPicker({id:'z1-shipment-export', mode:'readwrite'});
+  } catch (error) {
+    if (error.name !== 'AbortError') showShipmentSaveButtons(sheets);
+    return;
+  }
+  let saved = 0;
+  try {
+    const files = [];
+    for (const [path, rows] of sheets) {
+      const parts = path.split('/');
+      const name = parts.at(-1);
+      const folder = parts.length === 2 ? await directory.getDirectoryHandle(parts[0], {create:true}) : directory;
+      let existing = false;
+      try {await folder.getFileHandle(name); existing = true;}
+      catch (error) {if (error.name !== 'NotFoundError') throw error;}
+      files.push({path, folder, name, rows, existing});
+    }
+    const existing = files.filter(file => file.existing).map(file => file.path);
+    if (existing.length && !window.confirm(`所选目录中已有以下发货单，替换现有文件？\n${existing.join('\n')}`)) return;
+    for (const {folder, name, rows} of files) {
+      await writeShipment(await folder.getFileHandle(name, {create:true}), rows);
+      saved++;
+    }
+    $('feedback').textContent = `已保存 ${saved} 份发货单到 ${directory.name}。`;
+  } catch (error) {
+    $('feedback').textContent = `已保存 ${saved} / ${sheets.size} 份发货单，写入失败：${error.message}`;
+  }
+};
+$('export').onclick=()=>{
+  if (selected === '批次台账.json') {
+    exportCsv(shipmentColumns, filtered.map(shipmentCsvRow), $('title').textContent + '.csv');
+    return;
+  }
+  const columns=selected==='经营汇总.json'?['链接','SKU','广告活动','订单量','点击量','可用库存','建议发货量','目标库存']:datasets.find(d=>d.file===selected).columns;
+  exportCsv(columns,filtered.map(r=>columns.map(c=>r[c])),$('title').textContent+'.csv');
+};
+$('stateFilter').onchange=filter;$('sortField').onchange=()=>{render();};$('sortDirection').onclick=()=>{descending=!descending;render();};
+$('shipmentDate').value=shipmentDate;$('shipmentDate').onchange=()=>{shipmentDate=$('shipmentDate').value;save();updatePlanSummary();};
+$('link').onchange=refresh;$('batch').onchange=filter;$('search').oninput=filter;
+$('close').onclick=()=>$('drawer').classList.add('hidden');document.onkeydown=e=>{if(e.key==='Escape')$('drawer').classList.add('hidden');};
+for(const view of views){const button=element('button',view.label);button.dataset.file=view.file;button.onclick=()=>{selected=view.file;$('stateFilter').value='all';refresh();};$('navigation').append(button);}
+$('version').textContent='数据版本 '+report.manifest.version;
+if(target!==null)$('budget').value=target;
+refresh().catch(error=>{$('records').textContent='加载失败 '+error.message;console.error(error);});
+</script></body></html>

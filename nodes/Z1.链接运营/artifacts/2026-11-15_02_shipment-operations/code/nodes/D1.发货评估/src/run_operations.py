@@ -1,0 +1,99 @@
+"""Single D-line producer; legacy calculations run only in a disposable CSV view."""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+PROJECT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT.parents[1]
+sys.path.insert(0, str(ROOT / 'lib'))
+from artifact_batch import RunBatch, sha256
+from json_interface import SCHEMA, convert, dumps, legacy_name, materialize
+from node_paths import node_output
+from operations import SCHEMAS, day, keyword_metrics, load_events, load_shipments, summarize
+
+
+def calculate_engines(sandbox, by_id, node):
+    for directory in ['lib']:
+        shutil.copytree(ROOT / directory, sandbox / directory, ignore=shutil.ignore_patterns('__pycache__'))
+    shutil.copy2(ROOT / 'pipeline.json', sandbox / 'pipeline.json')
+    d1 = sandbox / node['path']
+    shutil.copytree(PROJECT / 'code', d1 / 'code', ignore=shutil.ignore_patterns('__pycache__'))
+    # The evaluation engine sees only its owned root-level rules.
+    (d1 / 'data').mkdir()
+    for file in (PROJECT / 'data').iterdir():
+        if file.is_file():
+            shutil.copy2(file, d1 / 'data' / file.name)
+    for entry in node['inputs']:
+        upstream = by_id[entry['node']]
+        dest = sandbox / upstream['path'] / 'output' / legacy_name(upstream, entry['file'])
+        materialize(node_output(ROOT, upstream) / entry['file'], dest)
+    env = {**os.environ, 'PYTHONIOENCODING': 'utf-8', 'PYTHONDONTWRITEBYTECODE': '1'}
+    def execute(project, file):
+        result = subprocess.run([sys.executable, file], cwd=project, env=env, text=True, encoding='utf-8', capture_output=True)
+        if result.returncode:
+            raise RuntimeError(result.stdout[-3000:] + result.stderr[-6000:])
+    execute(d1, 'code/build_delivery_evaluation.py')
+    products = {p.name: p for p in (d1 / 'output').glob('*.csv')}
+    for category, module, label in [('皮卡', 'pickup.py', '皮卡'), ('普通', 'regular.py', '普通车')]:
+        project = sandbox / 'nodes/D2.链接分析/nodes' / category
+        (project / 'scripts').mkdir(parents=True)
+        shutil.copy2(PROJECT / 'src/link_engines' / module, project / 'scripts/run.py')
+        shutil.copytree(PROJECT / 'data/历史导入/2026-11-15' / category, project / 'data')
+        execute(project, 'scripts/run.py')
+        products.update({label + '/' + p.name: p for p in (project / 'output').iterdir() if p.suffix in {'.csv', '.md'}})
+    return products
+
+
+def run():
+    payload = json.loads((ROOT / 'pipeline.json').read_text(encoding='utf-8'))
+    by_id = {n['id']: n for n in payload['nodes']}
+    node = by_id['sku-clustering']
+    config = json.loads((PROJECT / 'data/经营规则.json').read_text(encoding='utf-8'))
+    with RunBatch.create(PROJECT / 'artifacts', 'shipment-operations', PROJECT / 'data') as batch:
+        digests = {}
+        for entry in node['inputs']:
+            source = node_output(ROOT, by_id[entry['node']]) / entry['file']
+            batch.input(source)
+            digests[source] = batch.inputs[-1]['sha256']
+        shipments = load_shipments(PROJECT / 'data')
+        events = load_events(PROJECT / 'data', shipments, day(config['截至日期']))
+        summary = summarize(shipments, events, config)
+        tables = {
+            '批次台账': (shipments, ['链接', '批次', 'SKU', '发货日期', '发货数量', '状态', '身份状态', '来源', '来源行']),
+            '经营汇总': (summary, list(summary[0]) if summary else ['链接', '批次', 'SKU', '状态']),
+            **{kind + '明细': (keyword_metrics(rows) if kind == '关键词' else rows,
+                              SCHEMAS[kind] + ['来源', '来源行'] + (['CTR', 'CPC', 'CVR', 'ACOS', 'ROAS'] if kind == '关键词' else []))
+               for kind, rows in events.items()},
+        }
+        catalog = []
+        for path in sorted((PROJECT / 'data').rglob('*')):
+            if path.is_file():
+                catalog.append({'文件': path.relative_to(PROJECT / 'data').as_posix(), 'SHA256': sha256(path),
+                                '字节': str(path.stat().st_size), '说明': '历史原始资料；导入不代表新核实' if '历史导入' in path.parts else '人工维护输入'})
+        tables['资料登记'] = (catalog, ['文件', 'SHA256', '字节', '说明'])
+        with tempfile.TemporaryDirectory(prefix='shipment-engines-') as temp:
+            for filename, source in calculate_engines(Path(temp), by_id, node).items():
+                name = str(Path(filename).with_suffix('.json')).replace('\\', '/')
+                if name in node['outputs']:
+                    batch.output(name).write_bytes(convert(source))
+        for name, (rows, columns) in tables.items():
+            batch.output(name + '.json').write_text(dumps({'schema': SCHEMA, 'columns': columns,
+                                                        'rows': [[str(r.get(c, '')) for c in columns] for r in rows]}), encoding='utf-8')
+        if set(batch.outputs) != set(node['outputs']):
+            raise ValueError(f'交付未完整覆盖登记：{set(node["outputs"]) - set(batch.outputs)}')
+        if any(sha256(p) != digest for p, digest in digests.items()):
+            raise ValueError('上游数据在计算期间变化，拒绝安装')
+        batch.finish({'status': 'passed', 'transport': 'json', 'single_business_node': True,
+                      'shipment_rows': len(shipments), 'as_of': config['截至日期'],
+                      'actual_shipment_units': sum(int(r['发货数量']) for r in shipments if r['状态'] == '已发货'),
+                      'limitations': ['普通车日期待确认；临时业务键不等于平台SKU', '老车发货事实已纳入，旧聚类适配审核未宣称已打通', '销量、库存、差评、关键词缺失不填零']},
+                     publish_to=node_output(ROOT, node))
+    print(f'统一经营节点：{len(shipments)}条批次SKU，{len(summary)}条经营状态。')
+
+
+if __name__ == '__main__':
+    run()

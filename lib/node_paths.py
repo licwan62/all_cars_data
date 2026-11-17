@@ -14,7 +14,8 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 NODES_DIR = "nodes"
 NODE_PATH_ALIASES = {
-    "D1.聚类SKU": "D1.发货评估",
+    "D1.聚类SKU": "Z1.链接运营",
+    "D1.发货评估": "Z1.链接运营",
     "D2.链接分析/皮卡": "D2.链接分析/nodes/皮卡",
     "D2.链接分析/普通": "D2.链接分析/nodes/普通",
     "D2.链接分析/W型车": "D2.链接分析/nodes/W型车",

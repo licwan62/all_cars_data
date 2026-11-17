@@ -1,4 +1,4 @@
-"""Mirror one verified NAS site release to ECS through Workbench."""
+"""Publish verified vehicle site files to ECS through Workbench."""
 from __future__ import annotations
 
 import base64
@@ -9,6 +9,8 @@ import subprocess
 import tempfile
 import time
 import uuid
+from datetime import datetime, timezone
+from urllib.error import HTTPError
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import quote, urljoin, urlsplit
@@ -21,13 +23,13 @@ from tools.ecs_site_install import MANIFEST, PUBLISHER, read_release, sha256_fil
 NAS_MANIFEST = Path("_publishers") / f"{PUBLISHER}.json"
 
 
-def make_bundle(nas: Path, archive: Path, raw: bytes, release: dict) -> None:
-    """Use only this publisher's files, checking the actual NAS bytes as they are read."""
+def make_bundle(source: Path, archive: Path, raw: bytes, release: dict) -> None:
+    """Check each file against this publisher's manifest as it is read."""
     def checked_file(entry: tuple[str, str]) -> tuple[str, bytes]:
         relative, expected = entry
-        payload = (nas / relative).read_bytes()
+        payload = (source / relative).read_bytes()
         if hashlib.sha256(payload).hexdigest() != expected:
-            raise ValueError(f"NAS file SHA-256 does not match its release: {relative}")
+            raise ValueError(f"Source file SHA-256 does not match its release: {relative}")
         return relative, payload
 
     files = sorted(release["files"].items())
@@ -38,7 +40,7 @@ def make_bundle(nas: Path, archive: Path, raw: bytes, release: dict) -> None:
                 for relative, payload in workers.map(checked_file, files[offset:offset + 64]):
                     bundle.writestr("car/" + relative, payload)
     if archive.stat().st_size > 1_000_000_000:
-        raise ValueError("The NAS bundle exceeds the Workbench upload limit (1 GB)")
+        raise ValueError("The site bundle exceeds the Workbench upload limit (1 GB)")
 
 
 def workbench(action: list[str], target: dict, *, timeout: int) -> str:
@@ -91,11 +93,16 @@ def check_public(url: str, files: dict[str, str]) -> int:
     return verified
 
 
-def sync_nas_release(nas: Path, target: dict) -> dict:
+def site_url(target: dict) -> str:
     url = target["url"]
     parsed_url = urlsplit(url)
     if parsed_url.scheme != "https" or not parsed_url.hostname or parsed_url.path != "/car/" or parsed_url.query or parsed_url.fragment:
         raise ValueError("ECS publishing URL must be an HTTPS /car/ endpoint")
+    return url
+
+
+def sync_nas_release(nas: Path, target: dict) -> dict:
+    url = site_url(target)
     manifest = nas / NAS_MANIFEST
     raw = manifest.read_bytes()
     release = read_release(raw)
@@ -103,22 +110,58 @@ def sync_nas_release(nas: Path, target: dict) -> dict:
     if registry.get("publishers", {}).get(PUBLISHER, {}).get("published_at") != release["published_at"]:
         raise ValueError("NAS manifest and registry disagree; finish NAS publication before syncing ECS")
 
+    result = upload_release(nas, target, raw, release, manifest=manifest)
+    result["https_checks"] = check_public(url, release["files"])
+    if manifest.read_bytes() != raw:
+        raise RuntimeError("NAS release changed during ECS verification; rerun the mirror")
+    return result
+
+
+def check_protected_site(url: str) -> int:
+    opener = build_opener(ProxyHandler({}))
+    for name in ("size-match.html", "assets/app/viewer.css"):
+        endpoint = urljoin(url, name)
+        try:
+            with opener.open(endpoint, timeout=12) as response:
+                raise ValueError(f"Expected authentication at {endpoint}, got HTTP {response.status}")
+        except HTTPError as error:
+            if (error.code != 401 or error.url != endpoint
+                    or not error.headers.get("WWW-Authenticate", "").lower().startswith("basic ")):
+                raise
+    return 2
+
+
+def publish_candidate(source: Path, target: dict, files: list[dict]) -> dict:
+    url = site_url(target)
+    inventory = {item["path"]: item["sha256"] for item in files}
+    if len(inventory) != len(files) or "size-match.html" not in inventory:
+        raise ValueError("Candidate inventory is incomplete")
+    raw = json.dumps({
+        "publisher": PUBLISHER,
+        "published_at": datetime.now(timezone.utc).isoformat(timespec="microseconds"),
+        "files": inventory,
+    }, sort_keys=True, ensure_ascii=False).encode("utf-8")
+    release = read_release(raw)
+    result = upload_release(source, target, raw, release)
+    result["https_auth_checks"] = check_protected_site(url)
+    return result
+
+
+def upload_release(source: Path, target: dict, raw: bytes, release: dict,
+                   *, manifest: Path | None = None) -> dict:
     with tempfile.TemporaryDirectory(prefix="car-ecs-publish-") as directory:
         filename = f"codex-car-publish-{uuid.uuid4().hex}.zip"
         archive = Path(directory) / filename
         remote = f"/tmp/{filename}"
-        make_bundle(nas, archive, raw, release)
+        make_bundle(source, archive, raw, release)
         remote_exec(f"test ! -e {remote} && test ! -L {remote}", target)
         workbench(["upload", str(archive), remote], target, timeout=300)
-        if manifest.read_bytes() != raw:
+        if manifest is not None and manifest.read_bytes() != raw:
             remote_exec(f"unlink {remote}", target)
             raise RuntimeError("NAS release changed while ECS was uploading; rerun the mirror")
         installer = base64.b64encode(Path(__file__).with_name("ecs_site_install.py").read_bytes()).decode("ascii")
         command = f"printf %s {shlex.quote(installer)} | base64 -d | /usr/bin/python3.11 - {remote} {sha256_file(archive)}"
         result = json.loads(remote_exec(command, target, timeout=120))
     if result.get("manifest_sha256") != hashlib.sha256(raw).hexdigest() or result.get("files") != len(release["files"]):
-        raise ValueError("ECS did not report the expected NAS release")
-    result["https_checks"] = check_public(url, release["files"])
-    if manifest.read_bytes() != raw:
-        raise RuntimeError("NAS release changed during ECS verification; rerun the mirror")
+        raise ValueError("ECS did not report the expected release")
     return result

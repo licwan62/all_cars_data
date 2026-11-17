@@ -1,0 +1,994 @@
+{
+  "schema_version": 2,
+  "batch": "nodes/F0.定制分析/artifacts/2026-11-15_06_pattern-pdf-archive",
+  "version": "20261115_06",
+  "description": "pattern-pdf-archive",
+  "created_at": "2026-11-15T23:59:11+08:00",
+  "finished_at": "2026-11-15T23:59:15+08:00",
+  "command": [
+    "split_pattern_pdfs.py"
+  ],
+  "inputs": [
+    {
+      "node": "size-calculation",
+      "path": "nodes/A0.尺码计算",
+      "version": "20261112_07",
+      "file": "US/全量/全量表.json",
+      "versioned_file": "US/全量/全量表-20261112_06.json",
+      "artifact_file": "nodes/A0.尺码计算/artifacts/2026-11-12_06_json-node/output/US/全量/全量表-20261112_06.json",
+      "sha256": "c029aa2b809e637b5246543b33f1c89517a29216ad31a16cd9c1cd97227c4147"
+    }
+  ],
+  "rules": {
+    "data_dir": "nodes/F0.定制分析/data",
+    "git_commit": "e29759b5fa1c24ab7c9689b1a22d15105a2dddf1",
+    "copied": [
+      "data/pdf/Chevrolet Corvette - CORVETTE-C3&C8 475-115.pdf",
+      "data/pdf/Chevrolet Corvette - CORVETTE-C4-7 450-115.pdf",
+      "data/pdf/Dodge Challenger - Dodge Challenger 505-125 (+12×2).pdf",
+      "data/pdf/Dodge Charger - DODGE-CHARGER-0623 515×135.pdf",
+      "data/pdf/Dodge Charger - DODGE-CHARGER-2426 540×135.pdf",
+      "data/pdf/Ford Bronco - BRONCO-2DR 440-160 (+12x2).pdf",
+      "data/pdf/Ford Bronco - BRONCO-4DR 490-160 (+12x2).pdf",
+      "data/pdf/Ford Mustang - 01036504 - 470-115.pdf",
+      "data/pdf/Ford Mustang - 01036973 - 490-115.pdf",
+      "data/pdf/Ford Mustang - 01039426 - 505-125.pdf",
+      "data/pdf/Jeep Wrangler - WRANGLER-2DR 430-160 (+12x2).pdf",
+      "data/pdf/Jeep Wrangler - WRANGLER-4DR 485-165 (+12x2).pdf",
+      "data/pdf/Kia Soul - 16031025 - 425-135.pdf",
+      "data/pdf/Land Rover Range Rover Sport - 33010613 480-145(+12x2).pdf",
+      "data/pdf/Land Rover Range Rover Sport - 33011426 505-160(+12x2).pdf",
+      "data/pdf/MINI Cooper - 32001426 - 390-125.pdf",
+      "data/pdf/MINI Cooper - 32001426 - 405-125.pdf",
+      "data/pdf/MINI Countryman - 32031116 - 415-130.pdf",
+      "data/pdf/MINI Countryman - 32031726 - 440-140.pdf",
+      "data/pdf/Porsche 911 - PORSCHE911-B - 430-115.pdf",
+      "data/pdf/Porsche 911 - PORSCHE911-NEW - 445-120.pdf",
+      "data/pdf/Subaru Crosstrek - CROSSTREK - 450-130.pdf",
+      "data/pdf/Subaru Outback - OUTBACK - 485-145.pdf",
+      "data/pdf/Subaru Outback - OUTBACK-SP - 445-125.pdf",
+      "data/pdf/Tesla Model 3 - MODEL-3 - 475-130.pdf",
+      "data/pdf/Tesla Model S - MODEL-S - 475-130.pdf",
+      "data/pdf/Tesla Model X - Tesla Model X 505-145.pdf",
+      "data/pdf/Tesla Model Y - MODEL-Y - 480-145.pdf",
+      "data/pdf/Toyota Prius - 02080426 - 460-125.pdf",
+      "data/pdf/Toyota Prius - 02211219 - 400-125.pdf",
+      "data/pdf/Toyota Prius - 02261217 - 460-130.pdf",
+      "data/pdf/定制版型档案.json",
+      "data/pdf/拆分核对说明.md",
+      "data/参考/定制车衣/combined/TESLA-XY3S_带散热.pdf",
+      "data/参考/版型原始PDF/BRONCO-2DR&4DR.pdf",
+      "data/参考/版型原始PDF/CHARGER.pdf",
+      "data/参考/版型原始PDF/COOPER.pdf",
+      "data/参考/版型原始PDF/CORVETTE.pdf",
+      "data/参考/版型原始PDF/COUNTRYMAN.pdf",
+      "data/参考/版型原始PDF/CROSSTREK&OUTBACK-SP.pdf",
+      "data/参考/版型原始PDF/DODGE-CHALLENGER.pdf",
+      "data/参考/版型原始PDF/Land Rover Range Rover Sport.pdf",
+      "data/参考/版型原始PDF/MUSTANG.pdf",
+      "data/参考/版型原始PDF/POSCHE-911.pdf",
+      "data/参考/版型原始PDF/PRIUS(C&V).pdf",
+      "data/参考/版型原始PDF/SOUL.pdf",
+      "data/参考/版型原始PDF/TESLA-XY3S.pdf",
+      "data/参考/版型原始PDF/TESLA-XY3S_带散热.pdf",
+      "data/参考/版型原始PDF/WRANGLER-2&4DR.pdf",
+      "data/参考/版型原始PDF/WRANGLER-2&4DR_标识增强.pdf",
+      "data/版型拆分规则.json"
+    ],
+    "files": [
+      {
+        "file": "data/ford_f150_supercrew_short_bed_custom_analysis.json",
+        "sha256": "7d93e1fd42cba1288dbb6edadbefd7c10aff344ef035fe95e21c3141d7d20dc0",
+        "raw_sha256": "fc6e144efabbbed179fe5890f18accf88404cebb3bb44cba59632e881f5c6740",
+        "bytes": 2936
+      },
+      {
+        "file": "data/ford_f250_crew_short_bed_custom_analysis.json",
+        "sha256": "c053983d595ab0f273c3b899fa05cc55cbe432c7086fc39da6dce7e95fa55002",
+        "raw_sha256": "c5659e1d2b51de99c1eb18a89f97fa38108c2eaec3834982f34706597e476bdc",
+        "bytes": 2717
+      },
+      {
+        "file": "data/ford_f350_crew_short_bed_custom_analysis.json",
+        "sha256": "07651e7cb65226c50bd1c3713184bebd9db145a10255ec48313fc22e6aa706ab",
+        "raw_sha256": "59dfe77beff1b7bb64832e1d979391af70abc3a294ee8a256836045f699b36a9",
+        "bytes": 2905
+      },
+      {
+        "file": "data/ford_mustang_custom_analysis.json",
+        "sha256": "c69ed520f5607be1d88ab188efd2df1f5d1df5970413e6ddb40751ebb2cb5dbc",
+        "raw_sha256": "bad7bdd3f56efce3ac9f768686867b039a20f9d612aaa735cf70f8a970a90b4c",
+        "bytes": 10945
+      },
+      {
+        "file": "data/jeep_gladiator_custom_analysis.json",
+        "sha256": "81ffce2c3cf73891276aec9de95d724eb1600c67d327124798c4b57c12cf26ea",
+        "raw_sha256": "f213292ca3d7416cc030f5097df3ea31fc517e608f8febddc9cfce093bf8edc0",
+        "bytes": 2752
+      },
+      {
+        "file": "data/kia_forte_custom_analysis.json",
+        "sha256": "6822fe8b41850aa6e5b9fab423194f61bf966e8067d3ec95a45ced66b6021af6",
+        "raw_sha256": "46a5b43bc6104a3644b36f648b5b7295d021bfb98ccb2cdec205bf6a6789e085",
+        "bytes": 3884
+      },
+      {
+        "file": "data/kia_soul_custom_analysis.json",
+        "sha256": "02e12a4ed9184038077373d18f66e76192dd5d2f3cc43e6c428f66c853a236f0",
+        "raw_sha256": "f3c3c1c4fea169a637d979dcf91a1771324b29988971ad1c6e2d81a94e54211f",
+        "bytes": 3472
+      },
+      {
+        "file": "data/mercedes_e_class_custom_analysis.json",
+        "sha256": "189c80e78816a5b2f44d3789d12f6177b1fe597f030c4535c5ba9a517c699758",
+        "raw_sha256": "ad5c9d17448e84960db9f7a17b040757eb665e59c8f8a2fcc5423b65d9b7f14c",
+        "bytes": 4092
+      },
+      {
+        "file": "data/mini_cooper_custom_analysis.json",
+        "sha256": "10bb3082559ee0ae50dacd06fd53a256d7c39ae96e40d321dfb3b6073faa3c8c",
+        "raw_sha256": "b0d3446ae50c5250b137cd620b2aa03e8214105c837ba6cc2e0f9ec6b552a0fc",
+        "bytes": 4527
+      },
+      {
+        "file": "data/mini_countryman_custom_analysis.json",
+        "sha256": "b76a1018af9b8afdbe7b05db8c356be7de55cf2f0aef6a69a248be9e8deafa43",
+        "raw_sha256": "c4be491aed1da6c67e5d9859ca25c1fe898155a4e12afe6de77ccc9fb65fdb37",
+        "bytes": 2237
+      },
+      {
+        "file": "data/pdf/Chevrolet Corvette - CORVETTE-C3&C8 475-115.pdf",
+        "sha256": "a4a4efb1ad0eace22caa0ac92e44161bc636bb4e19cecef530f6ee87de9cd9a2",
+        "raw_sha256": "a4a4efb1ad0eace22caa0ac92e44161bc636bb4e19cecef530f6ee87de9cd9a2",
+        "bytes": 54314,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-017_corvette-c3-c8-20261115_02.pdf"
+      },
+      {
+        "file": "data/pdf/Chevrolet Corvette - CORVETTE-C4-7 450-115.pdf",
+        "sha256": "662fc543796ba8f1d73f8c21ea33ce53f83717f698758518ba07c6823192adf0",
+        "raw_sha256": "662fc543796ba8f1d73f8c21ea33ce53f83717f698758518ba07c6823192adf0",
+        "bytes": 54359,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-018_corvette-c4-c7-20261115_02.pdf"
+      },
+      {
+        "file": "data/pdf/Dodge Challenger - Dodge Challenger 505-125 (+12×2).pdf",
+        "sha256": "d1cff2d2d5831d2d7de1634213e7294b5cf610f28d9540cce38b40a0e5192078",
+        "raw_sha256": "d1cff2d2d5831d2d7de1634213e7294b5cf610f28d9540cce38b40a0e5192078",
+        "bytes": 556310,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-003_challenger-20261115_02.pdf"
+      },
+      {
+        "file": "data/pdf/Dodge Charger - DODGE-CHARGER-0623 515×135.pdf",
+        "sha256": "a077569e2ddac06f11cab52e8454a7c0ef9f1f86217d9fd861f194368772dfa9",
+        "raw_sha256": "a077569e2ddac06f11cab52e8454a7c0ef9f1f86217d9fd861f194368772dfa9",
+        "bytes": 54629,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-011_charger-0623-20261115_02.pdf"
+      },
+      {
+        "file": "data/pdf/Dodge Charger - DODGE-CHARGER-2426 540×135.pdf",
+        "sha256": "d9a015f6474b40ee73fa4a6bc67f4e5aaa61345d02fa2a81da1612e1ca23ae2f",
+        "raw_sha256": "d9a015f6474b40ee73fa4a6bc67f4e5aaa61345d02fa2a81da1612e1ca23ae2f",
+        "bytes": 56339,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-010_charger-2426-20261115_02.pdf"
+      },
+      {
+        "file": "data/pdf/Ford Bronco - BRONCO-2DR 440-160 (+12x2).pdf",
+        "sha256": "15c9824956bab0afc5cec6bfeae00be8a92c6461459c9b39e3b0f0189f8b4563",
+        "raw_sha256": "15c9824956bab0afc5cec6bfeae00be8a92c6461459c9b39e3b0f0189f8b4563",
+        "bytes": 57697,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-001_bronco-2dr-20261115_02.pdf"
+      },
+      {
+        "file": "data/pdf/Ford Bronco - BRONCO-4DR 490-160 (+12x2).pdf",
+        "sha256": "3584823a98a7e47785c9ec87e5051ac157262b51294cbce5edc43fb89df584e1",
+        "raw_sha256": "3584823a98a7e47785c9ec87e5051ac157262b51294cbce5edc43fb89df584e1",
+        "bytes": 57748,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-002_bronco-4dr-20261115_02.pdf"
+      },
+      {
+        "file": "data/pdf/Ford Mustang - 01036504 - 470-115.pdf",
+        "sha256": "6b9b54d8db54c7db07a7a798dd92ddddd297f0527f53504a593576f2c18c1ceb",
+        "raw_sha256": "6b9b54d8db54c7db07a7a798dd92ddddd297f0527f53504a593576f2c18c1ceb",
+        "bytes": 55463,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-027_mustang-01036504-20261115_02.pdf"
+      },
+      {
+        "file": "data/pdf/Ford Mustang - 01036973 - 490-115.pdf",
+        "sha256": "bfee5db74bf5878c2ae6959fb756454a1bb23f02d39e5c400b5fbf51c179c7eb",
+        "raw_sha256": "bfee5db74bf5878c2ae6959fb756454a1bb23f02d39e5c400b5fbf51c179c7eb",
+        "bytes": 53532,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-029_mustang-01036973-20261115_02.pdf"
+      },
+      {
+        "file": "data/pdf/Ford Mustang - 01039426 - 505-125.pdf",
+        "sha256": "a6f82ebb6bc65af3b8a4f41931deeb7eb92a28ee04fec01b1614f6e1b98c36ae",
+        "raw_sha256": "a6f82ebb6bc65af3b8a4f41931deeb7eb92a28ee04fec01b1614f6e1b98c36ae",
+        "bytes": 53751,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-028_mustang-01039426-20261115_02.pdf"
+      },
+      {
+        "file": "data/pdf/Jeep Wrangler - WRANGLER-2DR 430-160 (+12x2).pdf",
+        "sha256": "4d3686b64e4dfbf3420c4fc78635faaac5c48ba8e2a45a45411d73a0a249369e",
+        "raw_sha256": "4d3686b64e4dfbf3420c4fc78635faaac5c48ba8e2a45a45411d73a0a249369e",
+        "bytes": 56485,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-008_wrangler-2dr-20261115_02.pdf"
+      },
+      {
+        "file": "data/pdf/Jeep Wrangler - WRANGLER-4DR 485-165 (+12x2).pdf",
+        "sha256": "d4355cdf4fddbc5444c59129c23487dedb27b20a31b29f99a4a04e8e7f51d720",
+        "raw_sha256": "d4355cdf4fddbc5444c59129c23487dedb27b20a31b29f99a4a04e8e7f51d720",
+        "bytes": 54503,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-009_wrangler-4dr-20261115_02.pdf"
+      },
+      {
+        "file": "data/pdf/Kia Soul - 16031025 - 425-135.pdf",
+        "sha256": "b43a39eac84a5619f629c864e1d8cfc836c5f960c49b855c0fbe58550bb87b37",
+        "raw_sha256": "b43a39eac84a5619f629c864e1d8cfc836c5f960c49b855c0fbe58550bb87b37",
+        "bytes": 91990,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-026_soul-20261115_02.pdf"
+      },
+      {
+        "file": "data/pdf/Land Rover Range Rover Sport - 33010613 480-145(+12x2).pdf",
+        "sha256": "f6d17b74df36256807d09bd9c4a1f311301076c9b4ea745b0208553cf89e69ae",
+        "raw_sha256": "f6d17b74df36256807d09bd9c4a1f311301076c9b4ea745b0208553cf89e69ae",
+        "bytes": 57473,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-016_range-rover-sport-33010613-20261115_02.pdf"
+      },
+      {
+        "file": "data/pdf/Land Rover Range Rover Sport - 33011426 505-160(+12x2).pdf",
+        "sha256": "ec7ce47bf2f2491a5d8f05ffd703c66e48fec87edb77ef1054b48424fe04b8dc",
+        "raw_sha256": "ec7ce47bf2f2491a5d8f05ffd703c66e48fec87edb77ef1054b48424fe04b8dc",
+        "bytes": 58789,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-015_range-rover-sport-33011426-20261115_02.pdf"
+      },
+      {
+        "file": "data/pdf/MINI Cooper - 32001426 - 390-125.pdf",
+        "sha256": "b9ad954e8316e2d0f72b61be8d1da466eff87cac3c102d28eae4621b3ca91c9c",
+        "raw_sha256": "b9ad954e8316e2d0f72b61be8d1da466eff87cac3c102d28eae4621b3ca91c9c",
+        "bytes": 56987,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-031_cooper-390-20261115_02.pdf"
+      },
+      {
+        "file": "data/pdf/MINI Cooper - 32001426 - 405-125.pdf",
+        "sha256": "427cbbbd3d2deb8ea817ec515d2e7618972c12a37935a544a8c633f68592b9ee",
+        "raw_sha256": "427cbbbd3d2deb8ea817ec515d2e7618972c12a37935a544a8c633f68592b9ee",
+        "bytes": 58752,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-030_cooper-405-20261115_02.pdf"
+      },
+      {
+        "file": "data/pdf/MINI Countryman - 32031116 - 415-130.pdf",
+        "sha256": "c2b90fb5040fd0e2f559a111a2a5604da24d3465a6de588051f07b38ddc5b2f5",
+        "raw_sha256": "c2b90fb5040fd0e2f559a111a2a5604da24d3465a6de588051f07b38ddc5b2f5",
+        "bytes": 53203,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-024_countryman-32031116-20261115_02.pdf"
+      },
+      {
+        "file": "data/pdf/MINI Countryman - 32031726 - 440-140.pdf",
+        "sha256": "cbfad7aa0543332d8aa26fb556bba566890c306e60e4e84af5c8bac0522bac91",
+        "raw_sha256": "cbfad7aa0543332d8aa26fb556bba566890c306e60e4e84af5c8bac0522bac91",
+        "bytes": 53005,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-025_countryman-32031726-20261115_02.pdf"
+      },
+      {
+        "file": "data/pdf/Porsche 911 - PORSCHE911-B - 430-115.pdf",
+        "sha256": "ba3830338008d668b7dd19c388097b57fdb3dab32a50d1b4475c1e395f665889",
+        "raw_sha256": "ba3830338008d668b7dd19c388097b57fdb3dab32a50d1b4475c1e395f665889",
+        "bytes": 56904,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-019_porsche911-b-20261115_02.pdf"
+      },
+      {
+        "file": "data/pdf/Porsche 911 - PORSCHE911-NEW - 445-120.pdf",
+        "sha256": "b196cdbfe6407a50700889cfd5fbe659bcf5fcd293c47204cd756a3a788cafb0",
+        "raw_sha256": "b196cdbfe6407a50700889cfd5fbe659bcf5fcd293c47204cd756a3a788cafb0",
+        "bytes": 54576,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-020_porsche911-new-20261115_02.pdf"
+      },
+      {
+        "file": "data/pdf/Subaru Crosstrek - CROSSTREK - 450-130.pdf",
+        "sha256": "b945b949867813945b20f3dba1f64f24e42f75b21e8513c9f8eead14aa5dcbce",
+        "raw_sha256": "b945b949867813945b20f3dba1f64f24e42f75b21e8513c9f8eead14aa5dcbce",
+        "bytes": 54728,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-012_crosstrek-20261115_02.pdf"
+      },
+      {
+        "file": "data/pdf/Subaru Outback - OUTBACK - 485-145.pdf",
+        "sha256": "9d0d843eeec360635281eb447a98b72a1d33c69a625c8ca713e1a444e0e6f442",
+        "raw_sha256": "9d0d843eeec360635281eb447a98b72a1d33c69a625c8ca713e1a444e0e6f442",
+        "bytes": 54711,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-014_outback-20261115_02.pdf"
+      },
+      {
+        "file": "data/pdf/Subaru Outback - OUTBACK-SP - 445-125.pdf",
+        "sha256": "f4a1f71f2bc892171ae9e644ba0ff73bc735b25d13c09c624c21b736d0faa451",
+        "raw_sha256": "f4a1f71f2bc892171ae9e644ba0ff73bc735b25d13c09c624c21b736d0faa451",
+        "bytes": 56557,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-013_outback-sp-20261115_02.pdf"
+      },
+      {
+        "file": "data/pdf/Tesla Model 3 - MODEL-3 - 475-130.pdf",
+        "sha256": "9cc5f60f61fc2e52f06d0db4d7cf7af5296bdd86ab97c143b8a16e7fe6c05742",
+        "raw_sha256": "9cc5f60f61fc2e52f06d0db4d7cf7af5296bdd86ab97c143b8a16e7fe6c05742",
+        "bytes": 57353,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_04_pattern-pdf-archive/output/Tesla model 3 ｜ MODEL-3 ｜ 475-130-20261115_04.pdf"
+      },
+      {
+        "file": "data/pdf/Tesla Model S - MODEL-S - 475-130.pdf",
+        "sha256": "74311d61811682fc1bf8f0ae33124c2ae353278f305c6fbac697c2ba4d13fb24",
+        "raw_sha256": "74311d61811682fc1bf8f0ae33124c2ae353278f305c6fbac697c2ba4d13fb24",
+        "bytes": 55523,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_04_pattern-pdf-archive/output/Tesla Model S ｜ MODEL-S ｜ 475-130-20261115_04.pdf"
+      },
+      {
+        "file": "data/pdf/Tesla Model X - Tesla Model X 505-145.pdf",
+        "sha256": "79bf30badfa8907950258726a6a5b5b3ffb9e1a1c950b3033ec2c96151b08612",
+        "raw_sha256": "79bf30badfa8907950258726a6a5b5b3ffb9e1a1c950b3033ec2c96151b08612",
+        "bytes": 54997,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_04_pattern-pdf-archive/output/Tesla model X ｜ Tesla Model X 505-145-20261115_04.pdf"
+      },
+      {
+        "file": "data/pdf/Tesla Model Y - MODEL-Y - 480-145.pdf",
+        "sha256": "68efaf3bb530a1fc4a988b6360d0626fdc288601664b3115f96e366c9d674fdf",
+        "raw_sha256": "68efaf3bb530a1fc4a988b6360d0626fdc288601664b3115f96e366c9d674fdf",
+        "bytes": 55256,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_04_pattern-pdf-archive/output/Tesla model Y ｜ MODEL-Y ｜ 480-145-20261115_04.pdf"
+      },
+      {
+        "file": "data/pdf/Toyota Prius - 02080426 - 460-125.pdf",
+        "sha256": "3ab5f9ff667fad97db071ab1c7be0d3c107494d79288a0563fa897b2539aea5d",
+        "raw_sha256": "3ab5f9ff667fad97db071ab1c7be0d3c107494d79288a0563fa897b2539aea5d",
+        "bytes": 53533,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-022_prius-02080426-20261115_02.pdf"
+      },
+      {
+        "file": "data/pdf/Toyota Prius - 02211219 - 400-125.pdf",
+        "sha256": "8bc8644b3e97626dd32bf164bd6f458d7287c77586be0806065f10f2e2622773",
+        "raw_sha256": "8bc8644b3e97626dd32bf164bd6f458d7287c77586be0806065f10f2e2622773",
+        "bytes": 53653,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-023_prius-02211219-20261115_02.pdf"
+      },
+      {
+        "file": "data/pdf/Toyota Prius - 02261217 - 460-130.pdf",
+        "sha256": "84fb38c051568b65fdd1f8aef401c394deee78688dff36ee7af5d3f4b2d36cef",
+        "raw_sha256": "84fb38c051568b65fdd1f8aef401c394deee78688dff36ee7af5d3f4b2d36cef",
+        "bytes": 53498,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-021_prius-02261217-20261115_02.pdf"
+      },
+      {
+        "file": "data/pdf/定制版型档案.json",
+        "sha256": "1baf3f6948a235beeea980022a807152c7e21b156fd50415b83e12c8448d9fba",
+        "raw_sha256": "f56ddcf49eaffdab776aacaa8ccfaf595d66c82bf8fa53bd4060300c416a1c2c",
+        "bytes": 47479,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_05_pattern-pdf-archive/output/定制版型档案-20261115_05.json"
+      },
+      {
+        "file": "data/pdf/拆分核对说明.md",
+        "sha256": "aa26df99f23a2c1d67c8f8d321a3f07e2e9015a382ef1fac6c71d693f9db903d",
+        "raw_sha256": "95e263ad7b1d200c998e4466fc8a37c723244f62e0ed43a8002a35b65fea5863",
+        "bytes": 3173,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_05_pattern-pdf-archive/output/拆分核对说明-20261115_05.md"
+      },
+      {
+        "file": "data/prius_custom_analysis.json",
+        "sha256": "169f8bb8934b01dc745b7e58fc10b0c67bebd9e13dad2f8ba7c9f310619053e2",
+        "raw_sha256": "f64facd5d772fc05948b64c451b7c0c69abbe2819f2176848f186072bc565b6a",
+        "bytes": 6154
+      },
+      {
+        "file": "data/ram1500_crew_short_bed_custom_analysis.json",
+        "sha256": "e8fe418f96dd2731643484cf14c4820d30e7c8ed8832a1bbc272aa48e50d6bd5",
+        "raw_sha256": "109ec21f015ec5952877787cd866d89e4e7afaaa18cf8316838852af49798914",
+        "bytes": 3055
+      },
+      {
+        "file": "data/README.md",
+        "sha256": "e78efc31b8c1cd7f501ce03826de50c6f595c0e9bf5259b951c118be5c49dd59",
+        "raw_sha256": "832bd1ea13b36a184cc8a20945713292258d8099f14b624df028f3fead608fa2",
+        "bytes": 4185
+      },
+      {
+        "file": "data/silverado2500_crew_short_bed_custom_analysis.json",
+        "sha256": "764769343b3f89507239da569d7cd7f9692f6dead42535480934d94971a5b580",
+        "raw_sha256": "21f4e35f0b157a7fba15d17ed4a0c5c77c9cc813116ec13f17cbad8d04aafc4f",
+        "bytes": 2505
+      },
+      {
+        "file": "data/subaru_forester_custom_analysis.json",
+        "sha256": "5ba3eed488b403805c67c9753c259059a8fe2a4238a39b0649f2bfdf8e64f8af",
+        "raw_sha256": "66dadcceddce740a157b6cacaa809d8487ec673e018ef4ba31e2f02240b1d84f",
+        "bytes": 3568
+      },
+      {
+        "file": "data/参考/定制车衣/combined/BRONCO-2DR&4DR.pdf",
+        "sha256": "5afe52da6c84e8b946d1697e1c6b7fb9864ad71f80fcfb0683e5b4b360f19630",
+        "raw_sha256": "5afe52da6c84e8b946d1697e1c6b7fb9864ad71f80fcfb0683e5b4b360f19630",
+        "bytes": 106739
+      },
+      {
+        "file": "data/参考/定制车衣/combined/CHARGER.pdf",
+        "sha256": "a7c9b026e2b9c3cfbfa63338c367a3f59ebfdb6b5d638a994ebd0243ec8a400b",
+        "raw_sha256": "a7c9b026e2b9c3cfbfa63338c367a3f59ebfdb6b5d638a994ebd0243ec8a400b",
+        "bytes": 103138
+      },
+      {
+        "file": "data/参考/定制车衣/combined/COOPER.pdf",
+        "sha256": "69cb0546e190536bfaaa42b959e40db3a583f4ad969180ef1b2a331388928a3c",
+        "raw_sha256": "69cb0546e190536bfaaa42b959e40db3a583f4ad969180ef1b2a331388928a3c",
+        "bytes": 107810
+      },
+      {
+        "file": "data/参考/定制车衣/combined/CORVETTE.pdf",
+        "sha256": "a9ec8f24b884e60637ed626071138838d6376d86fca9aa90f2ce302c0705ce40",
+        "raw_sha256": "a9ec8f24b884e60637ed626071138838d6376d86fca9aa90f2ce302c0705ce40",
+        "bytes": 107106
+      },
+      {
+        "file": "data/参考/定制车衣/combined/COUNTRYMAN.pdf",
+        "sha256": "cd2c7a6096c24c628b4850e9c782d6b4c0d9dd3e0112b17fcdf1811f48f57e0b",
+        "raw_sha256": "cd2c7a6096c24c628b4850e9c782d6b4c0d9dd3e0112b17fcdf1811f48f57e0b",
+        "bytes": 105379
+      },
+      {
+        "file": "data/参考/定制车衣/combined/CROSSTREK&OUTBACK-SP.pdf",
+        "sha256": "5a81b69f23f053c740c09dc7ecefdd72d788ec426c608eb11d6783a720baa140",
+        "raw_sha256": "5a81b69f23f053c740c09dc7ecefdd72d788ec426c608eb11d6783a720baa140",
+        "bytes": 109911
+      },
+      {
+        "file": "data/参考/定制车衣/combined/DODGE-CHALLENGER.pdf",
+        "sha256": "477e59287e284df7a305ff5cfde358bbbf0cb1ee2ccf2695d56cd9e1e89cdd88",
+        "raw_sha256": "477e59287e284df7a305ff5cfde358bbbf0cb1ee2ccf2695d56cd9e1e89cdd88",
+        "bytes": 960572
+      },
+      {
+        "file": "data/参考/定制车衣/combined/Land Rover Range Rover Sport.pdf",
+        "sha256": "710609e6f540baed157cac1345b912cb1b859e3747d9cf2115416a2cd9b75998",
+        "raw_sha256": "710609e6f540baed157cac1345b912cb1b859e3747d9cf2115416a2cd9b75998",
+        "bytes": 103420
+      },
+      {
+        "file": "data/参考/定制车衣/combined/MUSTANG.pdf",
+        "sha256": "54996e912dc08577cc026858481a03ae6c1cae9a63accf31d73f220fcab722f4",
+        "raw_sha256": "54996e912dc08577cc026858481a03ae6c1cae9a63accf31d73f220fcab722f4",
+        "bytes": 114898
+      },
+      {
+        "file": "data/参考/定制车衣/combined/POSCHE-911.pdf",
+        "sha256": "cefd51a3e98ef9589f979f27908d48ccfc5238eadc43e57f46995287f5b4b0a0",
+        "raw_sha256": "cefd51a3e98ef9589f979f27908d48ccfc5238eadc43e57f46995287f5b4b0a0",
+        "bytes": 102617
+      },
+      {
+        "file": "data/参考/定制车衣/combined/PRIUS(C&V).pdf",
+        "sha256": "a9bbe2a5ddca413a14cd037a21dd2bc5a107043190b4a45a78cd8c86b9e4e6a7",
+        "raw_sha256": "a9bbe2a5ddca413a14cd037a21dd2bc5a107043190b4a45a78cd8c86b9e4e6a7",
+        "bytes": 112325
+      },
+      {
+        "file": "data/参考/定制车衣/combined/SOUL.pdf",
+        "sha256": "fcedaac5e0be7975054af91408d8b667cffbd9cdfd31c3c81b220985c4bb44bc",
+        "raw_sha256": "fcedaac5e0be7975054af91408d8b667cffbd9cdfd31c3c81b220985c4bb44bc",
+        "bytes": 137498
+      },
+      {
+        "file": "data/参考/定制车衣/combined/TESLA-XY3S.pdf",
+        "sha256": "a79b5aa74b0bd21edc24a1c031ae1b5f38783c259b4e365b27eef2589d1904cf",
+        "raw_sha256": "a79b5aa74b0bd21edc24a1c031ae1b5f38783c259b4e365b27eef2589d1904cf",
+        "bytes": 159830
+      },
+      {
+        "file": "data/参考/定制车衣/combined/TESLA-XY3S_带散热.pdf",
+        "sha256": "11f83c1a9138afddbe04cb4453264f08ca3ca5e1086e71b5519f76be497700dc",
+        "raw_sha256": "11f83c1a9138afddbe04cb4453264f08ca3ca5e1086e71b5519f76be497700dc",
+        "bytes": 151947,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/rules/data/pdf/TESLA-XY3S_带散热.pdf"
+      },
+      {
+        "file": "data/参考/定制车衣/combined/WRANGLER-2&4DR.pdf",
+        "sha256": "fe8a3908c356437f347f80615799d8631c5913f4ee8ad99dc1e0ee4692d51edd",
+        "raw_sha256": "fe8a3908c356437f347f80615799d8631c5913f4ee8ad99dc1e0ee4692d51edd",
+        "bytes": 108679
+      },
+      {
+        "file": "data/参考/版型原始PDF/BRONCO-2DR&4DR.pdf",
+        "sha256": "5afe52da6c84e8b946d1697e1c6b7fb9864ad71f80fcfb0683e5b4b360f19630",
+        "raw_sha256": "5afe52da6c84e8b946d1697e1c6b7fb9864ad71f80fcfb0683e5b4b360f19630",
+        "bytes": 106739,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-01_01_custom-analysis/rules/data/参考/定制车衣/combined/BRONCO-2DR&4DR.pdf"
+      },
+      {
+        "file": "data/参考/版型原始PDF/CHARGER.pdf",
+        "sha256": "a7c9b026e2b9c3cfbfa63338c367a3f59ebfdb6b5d638a994ebd0243ec8a400b",
+        "raw_sha256": "a7c9b026e2b9c3cfbfa63338c367a3f59ebfdb6b5d638a994ebd0243ec8a400b",
+        "bytes": 103138,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-01_01_custom-analysis/rules/data/参考/定制车衣/combined/CHARGER.pdf"
+      },
+      {
+        "file": "data/参考/版型原始PDF/COOPER.pdf",
+        "sha256": "69cb0546e190536bfaaa42b959e40db3a583f4ad969180ef1b2a331388928a3c",
+        "raw_sha256": "69cb0546e190536bfaaa42b959e40db3a583f4ad969180ef1b2a331388928a3c",
+        "bytes": 107810,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-01_01_custom-analysis/rules/data/参考/定制车衣/combined/COOPER.pdf"
+      },
+      {
+        "file": "data/参考/版型原始PDF/CORVETTE.pdf",
+        "sha256": "a9ec8f24b884e60637ed626071138838d6376d86fca9aa90f2ce302c0705ce40",
+        "raw_sha256": "a9ec8f24b884e60637ed626071138838d6376d86fca9aa90f2ce302c0705ce40",
+        "bytes": 107106,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-01_01_custom-analysis/rules/data/参考/定制车衣/combined/CORVETTE.pdf"
+      },
+      {
+        "file": "data/参考/版型原始PDF/COUNTRYMAN.pdf",
+        "sha256": "cd2c7a6096c24c628b4850e9c782d6b4c0d9dd3e0112b17fcdf1811f48f57e0b",
+        "raw_sha256": "cd2c7a6096c24c628b4850e9c782d6b4c0d9dd3e0112b17fcdf1811f48f57e0b",
+        "bytes": 105379,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-01_01_custom-analysis/rules/data/参考/定制车衣/combined/COUNTRYMAN.pdf"
+      },
+      {
+        "file": "data/参考/版型原始PDF/CROSSTREK&OUTBACK-SP.pdf",
+        "sha256": "5a81b69f23f053c740c09dc7ecefdd72d788ec426c608eb11d6783a720baa140",
+        "raw_sha256": "5a81b69f23f053c740c09dc7ecefdd72d788ec426c608eb11d6783a720baa140",
+        "bytes": 109911,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-01_01_custom-analysis/rules/data/参考/定制车衣/combined/CROSSTREK&OUTBACK-SP.pdf"
+      },
+      {
+        "file": "data/参考/版型原始PDF/DODGE-CHALLENGER.pdf",
+        "sha256": "477e59287e284df7a305ff5cfde358bbbf0cb1ee2ccf2695d56cd9e1e89cdd88",
+        "raw_sha256": "477e59287e284df7a305ff5cfde358bbbf0cb1ee2ccf2695d56cd9e1e89cdd88",
+        "bytes": 960572,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-01_01_custom-analysis/rules/data/参考/定制车衣/combined/DODGE-CHALLENGER.pdf"
+      },
+      {
+        "file": "data/参考/版型原始PDF/Land Rover Range Rover Sport.pdf",
+        "sha256": "710609e6f540baed157cac1345b912cb1b859e3747d9cf2115416a2cd9b75998",
+        "raw_sha256": "710609e6f540baed157cac1345b912cb1b859e3747d9cf2115416a2cd9b75998",
+        "bytes": 103420,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-01_01_custom-analysis/rules/data/参考/定制车衣/combined/Land Rover Range Rover Sport.pdf"
+      },
+      {
+        "file": "data/参考/版型原始PDF/MUSTANG.pdf",
+        "sha256": "54996e912dc08577cc026858481a03ae6c1cae9a63accf31d73f220fcab722f4",
+        "raw_sha256": "54996e912dc08577cc026858481a03ae6c1cae9a63accf31d73f220fcab722f4",
+        "bytes": 114898,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-01_01_custom-analysis/rules/data/参考/定制车衣/combined/MUSTANG.pdf"
+      },
+      {
+        "file": "data/参考/版型原始PDF/POSCHE-911.pdf",
+        "sha256": "cefd51a3e98ef9589f979f27908d48ccfc5238eadc43e57f46995287f5b4b0a0",
+        "raw_sha256": "cefd51a3e98ef9589f979f27908d48ccfc5238eadc43e57f46995287f5b4b0a0",
+        "bytes": 102617,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-01_01_custom-analysis/rules/data/参考/定制车衣/combined/POSCHE-911.pdf"
+      },
+      {
+        "file": "data/参考/版型原始PDF/PRIUS(C&V).pdf",
+        "sha256": "a9bbe2a5ddca413a14cd037a21dd2bc5a107043190b4a45a78cd8c86b9e4e6a7",
+        "raw_sha256": "a9bbe2a5ddca413a14cd037a21dd2bc5a107043190b4a45a78cd8c86b9e4e6a7",
+        "bytes": 112325,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-01_01_custom-analysis/rules/data/参考/定制车衣/combined/PRIUS(C&V).pdf"
+      },
+      {
+        "file": "data/参考/版型原始PDF/SOUL.pdf",
+        "sha256": "fcedaac5e0be7975054af91408d8b667cffbd9cdfd31c3c81b220985c4bb44bc",
+        "raw_sha256": "fcedaac5e0be7975054af91408d8b667cffbd9cdfd31c3c81b220985c4bb44bc",
+        "bytes": 137498,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-01_01_custom-analysis/rules/data/参考/定制车衣/combined/SOUL.pdf"
+      },
+      {
+        "file": "data/参考/版型原始PDF/TESLA-XY3S.pdf",
+        "sha256": "a79b5aa74b0bd21edc24a1c031ae1b5f38783c259b4e365b27eef2589d1904cf",
+        "raw_sha256": "a79b5aa74b0bd21edc24a1c031ae1b5f38783c259b4e365b27eef2589d1904cf",
+        "bytes": 159830,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-01_01_custom-analysis/rules/data/参考/定制车衣/combined/TESLA-XY3S.pdf"
+      },
+      {
+        "file": "data/参考/版型原始PDF/TESLA-XY3S_带散热.pdf",
+        "sha256": "11f83c1a9138afddbe04cb4453264f08ca3ca5e1086e71b5519f76be497700dc",
+        "raw_sha256": "11f83c1a9138afddbe04cb4453264f08ca3ca5e1086e71b5519f76be497700dc",
+        "bytes": 151947,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/rules/data/pdf/TESLA-XY3S_带散热.pdf"
+      },
+      {
+        "file": "data/参考/版型原始PDF/WRANGLER-2&4DR.pdf",
+        "sha256": "f3f8a53a4be7e0c569782ed80c278c782df236530176e9cd6588f3967ae19fd7",
+        "raw_sha256": "f3f8a53a4be7e0c569782ed80c278c782df236530176e9cd6588f3967ae19fd7",
+        "bytes": 302416,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/rules/data/pdf/WRANGLER-2&4DR.pdf"
+      },
+      {
+        "file": "data/参考/版型原始PDF/WRANGLER-2&4DR_标识增强.pdf",
+        "sha256": "fe8a3908c356437f347f80615799d8631c5913f4ee8ad99dc1e0ee4692d51edd",
+        "raw_sha256": "fe8a3908c356437f347f80615799d8631c5913f4ee8ad99dc1e0ee4692d51edd",
+        "bytes": 108679,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-01_01_custom-analysis/rules/data/参考/定制车衣/combined/WRANGLER-2&4DR.pdf"
+      },
+      {
+        "file": "data/版型拆分规则.json",
+        "sha256": "3328ed34d62cf8d1e02b4c4997488a3b050c294a40480f04ca4d4db211433465",
+        "raw_sha256": "17e4d703847b3413db3530cdd90ca0aa34d2bd3cb204a283fd6b1efc856d8d63",
+        "bytes": 14839,
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_06_pattern-pdf-archive/rules/data/版型拆分规则.json"
+      }
+    ]
+  },
+  "code": {
+    "git_commit": "e29759b5fa1c24ab7c9689b1a22d15105a2dddf1",
+    "files": [
+      {
+        "file": "lib/artifact_batch.py",
+        "sha256": "fa1a63cdd17366ec9f2f9ed2c136ce0eaea81befd77d3b2e4d6ef8abe482a5d7",
+        "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-15_11_shipment-operations/code/lib/artifact_batch.py"
+      },
+      {
+        "file": "lib/content_store.py",
+        "sha256": "318074dae395569eb9e01c468cba9f072303a40d40303afd9d22f3643d682930"
+      },
+      {
+        "file": "lib/cover_shape_contract.py",
+        "sha256": "8141f2bb254c7695f4946ce65bb4ef94554b9bc9e4f5167b11207caf828b8c41"
+      },
+      {
+        "file": "lib/full_table_schema.py",
+        "sha256": "72ca5b6f20db4cbaa7f0d528d9f7a37eabbf294fc706dabffd59a713c58b74b4"
+      },
+      {
+        "file": "lib/id_scheme.py",
+        "sha256": "15fe6b656434986a57bf037cc885632b1efdea66571f92c4139e5a47bc4e4a44"
+      },
+      {
+        "file": "lib/json_interface.py",
+        "sha256": "f66adeae2a5753e438f64a4325bd2734484a654937488b40796f9ba5daa4df7a"
+      },
+      {
+        "file": "lib/materials.py",
+        "sha256": "6bc0d0f60c9ee6a3e53f237a68572ab596116cdb8ba5059057e09e743ff5b139"
+      },
+      {
+        "file": "lib/model_members.py",
+        "sha256": "c2a80869017ba2a68e73f7eb754ce6f0714b74a55be743b657bb4a4c7b7ae6e8"
+      },
+      {
+        "file": "lib/node_html.py",
+        "sha256": "62b75df58cde87419e809f117d3d6c31b1d22354fefead312e11f7dd385acefe"
+      },
+      {
+        "file": "lib/node_paths.py",
+        "sha256": "278bd0fc0d8468be7a6130a3f92a423b075e329a011c1ee2bf1f7ac6b1a61783",
+        "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-15_11_shipment-operations/code/lib/node_paths.py"
+      },
+      {
+        "file": "lib/pipeline_contract.py",
+        "sha256": "0e43c0763737043207e57a2dfbb811aed0798182d9964891b01adc6de1d23d84"
+      },
+      {
+        "file": "lib/regional_size_common.py",
+        "sha256": "18da1f56f69fa04d53de595e691fecb81f604bb1b6db667a787e443097c26725"
+      },
+      {
+        "file": "lib/rules_snapshot.py",
+        "sha256": "7eb9f174b1ca80b93522c22af54b7dfbf32b099f04b4361530f29ad3514b18b6"
+      },
+      {
+        "file": "nodes/F0.定制分析/src/custom_analysis.py",
+        "sha256": "ffa28c0259bb6728d70e3d366879ad878904518be2ed26f4e2352033d146f35a"
+      },
+      {
+        "file": "nodes/F0.定制分析/src/report.py",
+        "sha256": "bd8bfb8f861e65e709b775d289c28909976d6ccb1e9cd34c6598bb5aa4f0dbf0"
+      },
+      {
+        "file": "nodes/F0.定制分析/src/run.py",
+        "sha256": "2ecdbfe8dbff1cfa95034950128b429ef10083feef882554324f681971348682"
+      },
+      {
+        "file": "nodes/F0.定制分析/src/split_pattern_pdfs.py",
+        "sha256": "3b4f153eba7eb7b779c8a9741ef88af7b6a1ffa8836b427e5471a36d567579f9",
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_06_pattern-pdf-archive/code/nodes/F0.定制分析/src/split_pattern_pdfs.py"
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "file": "Ford Bronco_2DR_440-160(+12x2).pdf",
+      "versioned_file": "Ford Bronco_2DR_440-160(+12x2)-20261115_06.pdf",
+      "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-001_bronco-2dr-20261115_02.pdf",
+      "content_reference": true,
+      "sha256": "15c9824956bab0afc5cec6bfeae00be8a92c6461459c9b39e3b0f0189f8b4563",
+      "bytes": 57697,
+      "rows": null
+    },
+    {
+      "file": "Ford Bronco_4DR_490-160(+12x2).pdf",
+      "versioned_file": "Ford Bronco_4DR_490-160(+12x2)-20261115_06.pdf",
+      "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-002_bronco-4dr-20261115_02.pdf",
+      "content_reference": true,
+      "sha256": "3584823a98a7e47785c9ec87e5051ac157262b51294cbce5edc43fb89df584e1",
+      "bytes": 57748,
+      "rows": null
+    },
+    {
+      "file": "Dodge Challenger_505-125(+12×2).pdf",
+      "versioned_file": "Dodge Challenger_505-125(+12×2)-20261115_06.pdf",
+      "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-003_challenger-20261115_02.pdf",
+      "content_reference": true,
+      "sha256": "d1cff2d2d5831d2d7de1634213e7294b5cf610f28d9540cce38b40a0e5192078",
+      "bytes": 556310,
+      "rows": null
+    },
+    {
+      "file": "Tesla Model 3_475-130.pdf",
+      "versioned_file": "Tesla Model 3_475-130-20261115_06.pdf",
+      "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_04_pattern-pdf-archive/output/Tesla model 3 ｜ MODEL-3 ｜ 475-130-20261115_04.pdf",
+      "content_reference": true,
+      "sha256": "9cc5f60f61fc2e52f06d0db4d7cf7af5296bdd86ab97c143b8a16e7fe6c05742",
+      "bytes": 57353,
+      "rows": null
+    },
+    {
+      "file": "Tesla Model S_475-130.pdf",
+      "versioned_file": "Tesla Model S_475-130-20261115_06.pdf",
+      "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_04_pattern-pdf-archive/output/Tesla Model S ｜ MODEL-S ｜ 475-130-20261115_04.pdf",
+      "content_reference": true,
+      "sha256": "74311d61811682fc1bf8f0ae33124c2ae353278f305c6fbac697c2ba4d13fb24",
+      "bytes": 55523,
+      "rows": null
+    },
+    {
+      "file": "Tesla Model Y_480-145.pdf",
+      "versioned_file": "Tesla Model Y_480-145-20261115_06.pdf",
+      "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_04_pattern-pdf-archive/output/Tesla model Y ｜ MODEL-Y ｜ 480-145-20261115_04.pdf",
+      "content_reference": true,
+      "sha256": "68efaf3bb530a1fc4a988b6360d0626fdc288601664b3115f96e366c9d674fdf",
+      "bytes": 55256,
+      "rows": null
+    },
+    {
+      "file": "Tesla Model X_505-145.pdf",
+      "versioned_file": "Tesla Model X_505-145-20261115_06.pdf",
+      "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_04_pattern-pdf-archive/output/Tesla model X ｜ Tesla Model X 505-145-20261115_04.pdf",
+      "content_reference": true,
+      "sha256": "79bf30badfa8907950258726a6a5b5b3ffb9e1a1c950b3033ec2c96151b08612",
+      "bytes": 54997,
+      "rows": null
+    },
+    {
+      "file": "Jeep Wrangler_2DR_430-160(+12x2).pdf",
+      "versioned_file": "Jeep Wrangler_2DR_430-160(+12x2)-20261115_06.pdf",
+      "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-008_wrangler-2dr-20261115_02.pdf",
+      "content_reference": true,
+      "sha256": "4d3686b64e4dfbf3420c4fc78635faaac5c48ba8e2a45a45411d73a0a249369e",
+      "bytes": 56485,
+      "rows": null
+    },
+    {
+      "file": "Jeep Wrangler_4DR_485-165(+12x2).pdf",
+      "versioned_file": "Jeep Wrangler_4DR_485-165(+12x2)-20261115_06.pdf",
+      "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-009_wrangler-4dr-20261115_02.pdf",
+      "content_reference": true,
+      "sha256": "d4355cdf4fddbc5444c59129c23487dedb27b20a31b29f99a4a04e8e7f51d720",
+      "bytes": 54503,
+      "rows": null
+    },
+    {
+      "file": "Dodge Charger_2426_540×135.pdf",
+      "versioned_file": "Dodge Charger_2426_540×135-20261115_06.pdf",
+      "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-010_charger-2426-20261115_02.pdf",
+      "content_reference": true,
+      "sha256": "d9a015f6474b40ee73fa4a6bc67f4e5aaa61345d02fa2a81da1612e1ca23ae2f",
+      "bytes": 56339,
+      "rows": null
+    },
+    {
+      "file": "Dodge Charger_0623_515×135.pdf",
+      "versioned_file": "Dodge Charger_0623_515×135-20261115_06.pdf",
+      "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-011_charger-0623-20261115_02.pdf",
+      "content_reference": true,
+      "sha256": "a077569e2ddac06f11cab52e8454a7c0ef9f1f86217d9fd861f194368772dfa9",
+      "bytes": 54629,
+      "rows": null
+    },
+    {
+      "file": "Subaru Crosstrek_450-130.pdf",
+      "versioned_file": "Subaru Crosstrek_450-130-20261115_06.pdf",
+      "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-012_crosstrek-20261115_02.pdf",
+      "content_reference": true,
+      "sha256": "b945b949867813945b20f3dba1f64f24e42f75b21e8513c9f8eead14aa5dcbce",
+      "bytes": 54728,
+      "rows": null
+    },
+    {
+      "file": "Subaru Outback_SP_445-125.pdf",
+      "versioned_file": "Subaru Outback_SP_445-125-20261115_06.pdf",
+      "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-013_outback-sp-20261115_02.pdf",
+      "content_reference": true,
+      "sha256": "f4a1f71f2bc892171ae9e644ba0ff73bc735b25d13c09c624c21b736d0faa451",
+      "bytes": 56557,
+      "rows": null
+    },
+    {
+      "file": "Subaru Outback_485-145.pdf",
+      "versioned_file": "Subaru Outback_485-145-20261115_06.pdf",
+      "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-014_outback-20261115_02.pdf",
+      "content_reference": true,
+      "sha256": "9d0d843eeec360635281eb447a98b72a1d33c69a625c8ca713e1a444e0e6f442",
+      "bytes": 54711,
+      "rows": null
+    },
+    {
+      "file": "Land Rover Range Rover Sport_33011426_505-160(+12x2).pdf",
+      "versioned_file": "Land Rover Range Rover Sport_33011426_505-160(+12x2)-20261115_06.pdf",
+      "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-015_range-rover-sport-33011426-20261115_02.pdf",
+      "content_reference": true,
+      "sha256": "ec7ce47bf2f2491a5d8f05ffd703c66e48fec87edb77ef1054b48424fe04b8dc",
+      "bytes": 58789,
+      "rows": null
+    },
+    {
+      "file": "Land Rover Range Rover Sport_33010613_480-145(+12x2).pdf",
+      "versioned_file": "Land Rover Range Rover Sport_33010613_480-145(+12x2)-20261115_06.pdf",
+      "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-016_range-rover-sport-33010613-20261115_02.pdf",
+      "content_reference": true,
+      "sha256": "f6d17b74df36256807d09bd9c4a1f311301076c9b4ea745b0208553cf89e69ae",
+      "bytes": 57473,
+      "rows": null
+    },
+    {
+      "file": "Chevrolet Corvette_C3&C8_475-115.pdf",
+      "versioned_file": "Chevrolet Corvette_C3&C8_475-115-20261115_06.pdf",
+      "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-017_corvette-c3-c8-20261115_02.pdf",
+      "content_reference": true,
+      "sha256": "a4a4efb1ad0eace22caa0ac92e44161bc636bb4e19cecef530f6ee87de9cd9a2",
+      "bytes": 54314,
+      "rows": null
+    },
+    {
+      "file": "Chevrolet Corvette_C4-7_450-115.pdf",
+      "versioned_file": "Chevrolet Corvette_C4-7_450-115-20261115_06.pdf",
+      "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-018_corvette-c4-c7-20261115_02.pdf",
+      "content_reference": true,
+      "sha256": "662fc543796ba8f1d73f8c21ea33ce53f83717f698758518ba07c6823192adf0",
+      "bytes": 54359,
+      "rows": null
+    },
+    {
+      "file": "Porsche 911_B_430-115.pdf",
+      "versioned_file": "Porsche 911_B_430-115-20261115_06.pdf",
+      "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-019_porsche911-b-20261115_02.pdf",
+      "content_reference": true,
+      "sha256": "ba3830338008d668b7dd19c388097b57fdb3dab32a50d1b4475c1e395f665889",
+      "bytes": 56904,
+      "rows": null
+    },
+    {
+      "file": "Porsche 911_NEW_445-120.pdf",
+      "versioned_file": "Porsche 911_NEW_445-120-20261115_06.pdf",
+      "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-020_porsche911-new-20261115_02.pdf",
+      "content_reference": true,
+      "sha256": "b196cdbfe6407a50700889cfd5fbe659bcf5fcd293c47204cd756a3a788cafb0",
+      "bytes": 54576,
+      "rows": null
+    },
+    {
+      "file": "Toyota Prius_02261217_460-130.pdf",
+      "versioned_file": "Toyota Prius_02261217_460-130-20261115_06.pdf",
+      "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-021_prius-02261217-20261115_02.pdf",
+      "content_reference": true,
+      "sha256": "84fb38c051568b65fdd1f8aef401c394deee78688dff36ee7af5d3f4b2d36cef",
+      "bytes": 53498,
+      "rows": null
+    },
+    {
+      "file": "Toyota Prius_02080426_460-125.pdf",
+      "versioned_file": "Toyota Prius_02080426_460-125-20261115_06.pdf",
+      "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-022_prius-02080426-20261115_02.pdf",
+      "content_reference": true,
+      "sha256": "3ab5f9ff667fad97db071ab1c7be0d3c107494d79288a0563fa897b2539aea5d",
+      "bytes": 53533,
+      "rows": null
+    },
+    {
+      "file": "Toyota Prius_02211219_400-125.pdf",
+      "versioned_file": "Toyota Prius_02211219_400-125-20261115_06.pdf",
+      "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-023_prius-02211219-20261115_02.pdf",
+      "content_reference": true,
+      "sha256": "8bc8644b3e97626dd32bf164bd6f458d7287c77586be0806065f10f2e2622773",
+      "bytes": 53653,
+      "rows": null
+    },
+    {
+      "file": "MINI Countryman_32031116_415-130.pdf",
+      "versioned_file": "MINI Countryman_32031116_415-130-20261115_06.pdf",
+      "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-024_countryman-32031116-20261115_02.pdf",
+      "content_reference": true,
+      "sha256": "c2b90fb5040fd0e2f559a111a2a5604da24d3465a6de588051f07b38ddc5b2f5",
+      "bytes": 53203,
+      "rows": null
+    },
+    {
+      "file": "MINI Countryman_32031726_440-140.pdf",
+      "versioned_file": "MINI Countryman_32031726_440-140-20261115_06.pdf",
+      "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-025_countryman-32031726-20261115_02.pdf",
+      "content_reference": true,
+      "sha256": "cbfad7aa0543332d8aa26fb556bba566890c306e60e4e84af5c8bac0522bac91",
+      "bytes": 53005,
+      "rows": null
+    },
+    {
+      "file": "Kia Soul_16031025_425-135.pdf",
+      "versioned_file": "Kia Soul_16031025_425-135-20261115_06.pdf",
+      "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-026_soul-20261115_02.pdf",
+      "content_reference": true,
+      "sha256": "b43a39eac84a5619f629c864e1d8cfc836c5f960c49b855c0fbe58550bb87b37",
+      "bytes": 91990,
+      "rows": null
+    },
+    {
+      "file": "Ford Mustang_01036504_470-115.pdf",
+      "versioned_file": "Ford Mustang_01036504_470-115-20261115_06.pdf",
+      "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-027_mustang-01036504-20261115_02.pdf",
+      "content_reference": true,
+      "sha256": "6b9b54d8db54c7db07a7a798dd92ddddd297f0527f53504a593576f2c18c1ceb",
+      "bytes": 55463,
+      "rows": null
+    },
+    {
+      "file": "Ford Mustang_01039426_505-125.pdf",
+      "versioned_file": "Ford Mustang_01039426_505-125-20261115_06.pdf",
+      "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-028_mustang-01039426-20261115_02.pdf",
+      "content_reference": true,
+      "sha256": "a6f82ebb6bc65af3b8a4f41931deeb7eb92a28ee04fec01b1614f6e1b98c36ae",
+      "bytes": 53751,
+      "rows": null
+    },
+    {
+      "file": "Ford Mustang_01036973_490-115.pdf",
+      "versioned_file": "Ford Mustang_01036973_490-115-20261115_06.pdf",
+      "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-029_mustang-01036973-20261115_02.pdf",
+      "content_reference": true,
+      "sha256": "bfee5db74bf5878c2ae6959fb756454a1bb23f02d39e5c400b5fbf51c179c7eb",
+      "bytes": 53532,
+      "rows": null
+    },
+    {
+      "file": "MINI Cooper_32001426_405-125.pdf",
+      "versioned_file": "MINI Cooper_32001426_405-125-20261115_06.pdf",
+      "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-030_cooper-405-20261115_02.pdf",
+      "content_reference": true,
+      "sha256": "427cbbbd3d2deb8ea817ec515d2e7618972c12a37935a544a8c633f68592b9ee",
+      "bytes": 58752,
+      "rows": null
+    },
+    {
+      "file": "MINI Cooper_32001426_390-125.pdf",
+      "versioned_file": "MINI Cooper_32001426_390-125-20261115_06.pdf",
+      "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_02_pattern-pdf-archive/output/单版型/PAT-031_cooper-390-20261115_02.pdf",
+      "content_reference": true,
+      "sha256": "b9ad954e8316e2d0f72b61be8d1da466eff87cac3c102d28eae4621b3ca91c9c",
+      "bytes": 56987,
+      "rows": null
+    },
+    {
+      "file": "定制版型档案.json",
+      "versioned_file": "定制版型档案-20261115_06.json",
+      "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_06_pattern-pdf-archive/output/定制版型档案-20261115_06.json",
+      "content_reference": true,
+      "sha256": "4bc6ff57425a143b83da4c7ca4fa97f17ca3208f605031f79a5e557d7415042c",
+      "bytes": 47265,
+      "rows": null
+    },
+    {
+      "file": "拆分核对说明.md",
+      "versioned_file": "拆分核对说明-20261115_06.md",
+      "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-15_06_pattern-pdf-archive/output/拆分核对说明-20261115_06.md",
+      "content_reference": true,
+      "sha256": "4963b754844a44cf8b63b3ac13662822a30d75c8e888c4b1abf7cda758dd1daa",
+      "bytes": 3234,
+      "rows": null
+    }
+  ],
+  "extras": [],
+  "extra_records": [],
+  "status": {
+    "status": "passed",
+    "pattern_count": 31,
+    "pixel_identical_pages": 31
+  }
+}

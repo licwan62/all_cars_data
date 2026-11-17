@@ -1,4 +1,4 @@
-"""Install a NAS site bundle on the ECS host; invoked through Workbench."""
+"""Install a verified site bundle on the ECS host; invoked through Workbench."""
 from __future__ import annotations
 
 import hashlib
@@ -32,15 +32,15 @@ def read_release(raw: bytes) -> dict:
         raise ValueError("Unexpected site publisher")
     files = release.get("files")
     if not isinstance(files, dict) or "index.html" not in files:
-        raise ValueError("NAS release has no site entry point")
+        raise ValueError("site release has no site entry point")
     if datetime.fromisoformat(release["published_at"]).utcoffset() is None:
-        raise ValueError("NAS release timestamp needs a time zone")
+        raise ValueError("site release timestamp needs a time zone")
     for name, digest in files.items():
         path = PurePosixPath(name)
         if (not path.parts or path.is_absolute() or ".." in path.parts
                 or "\\" in name or ":" in name or str(path) != name or path.parts[0] == "_publishers"
                 or not isinstance(digest, str) or re.fullmatch(r"[a-f0-9]{64}", digest) is None):
-            raise ValueError(f"Invalid NAS release entry: {name!r}")
+            raise ValueError(f"Invalid site release entry: {name!r}")
     return release
 
 
@@ -76,7 +76,7 @@ def install_release(archive: Path, archive_sha: str, live: Path, releases: Path)
         files = release["files"]
         members = bundle.namelist()
         if len(members) != len(files) + 1 or set(members) != {MANIFEST, *("car/" + name for name in files)}:
-            raise ValueError("ECS bundle does not match its NAS release manifest")
+            raise ValueError("ECS bundle does not match its site release manifest")
 
         manifest_sha = hashlib.sha256(raw).hexdigest()
         result = {"files": len(files), "manifest_sha256": manifest_sha, "published_at": release["published_at"]}
@@ -88,7 +88,7 @@ def install_release(archive: Path, archive_sha: str, live: Path, releases: Path)
             old_raw = current_manifest.read_bytes()
             old = read_release(old_raw)
             if datetime.fromisoformat(old["published_at"]) > datetime.fromisoformat(release["published_at"]):
-                raise ValueError("ECS is already serving a newer NAS release")
+                raise ValueError("ECS is already serving a newer site release")
             if old["files"] == files and same_files(current, files):
                 if old_raw != raw:
                     atomic_manifest(current_manifest, raw)
@@ -103,7 +103,7 @@ def install_release(archive: Path, archive_sha: str, live: Path, releases: Path)
             for relative, expected in files.items():
                 payload = bundle.read("car/" + relative)
                 if hashlib.sha256(payload).hexdigest() != expected:
-                    raise ValueError(f"ECS file does not match the NAS release: {relative}")
+                    raise ValueError(f"ECS file does not match the site release: {relative}")
                 path = stage / "car" / relative
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(payload)

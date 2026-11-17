@@ -11,6 +11,29 @@ import pytest
 import artifact_batch as ab
 
 
+def test_sha_rule_backup_survives_manual_edits_and_deduplicates(tmp_path, monkeypatch):
+    monkeypatch.setattr(ab, 'REPO_ROOT', tmp_path)
+    data = tmp_path / 'node/data'
+    data.mkdir(parents=True)
+    source = data / 'manual.csv'
+    source.write_bytes(b'SKU\r\n001\r\n')
+    first = ab.RunBatch.create(tmp_path / 'node/artifacts', 'first', data, sha_backups=True)
+    second = ab.RunBatch.create(tmp_path / 'node/artifacts', 'second', data, sha_backups=True)
+    a, b = first._rule_snapshot['files'][0], second._rule_snapshot['files'][0]
+    assert a['artifact_file'] == b['artifact_file']
+    backup = Path(a['artifact_file'])
+    if not backup.is_absolute():
+        backup = tmp_path / backup
+    assert backup.name == a['raw_sha256']
+    assert not (first.directory / 'rules').exists()
+    source.write_bytes(b'SKU\r\n002\r\n')
+    assert backup.read_bytes() == b'SKU\r\n001\r\n'
+    backup.write_bytes(b'corrupt')
+    source.write_bytes(b'SKU\r\n001\r\n')
+    with pytest.raises(ab.BatchError, match='SHA备份损坏'):
+        ab.RunBatch.create(tmp_path / 'node/artifacts', 'third', data, sha_backups=True)
+
+
 def published_upstream(tmp_path: Path, content: str = "ID,X\n1,2\n") -> Path:
     """模拟一个已发布节点：output/表.csv + manifest.json（sha 一致）。"""
     output = tmp_path / "A0.up" / "output"

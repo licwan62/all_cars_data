@@ -1,0 +1,264 @@
+- generic [ref=f1e1]:
+  - complementary [ref=f1e2]:
+    - generic [ref=f1e3]: 链接运营
+    - navigation "业务对象" [ref=f1e4]:
+      - button "经营与补货" [ref=f1e5] [cursor=pointer]
+      - button "发货与未发出计划" [ref=f1e6] [cursor=pointer]
+      - button "销量趋势依据" [ref=f1e7] [cursor=pointer]
+      - button "库存与在途" [ref=f1e8] [cursor=pointer]
+      - button "差评处理" [ref=f1e9] [cursor=pointer]
+      - button "关键词表现" [ref=f1e10] [cursor=pointer]
+    - generic [ref=f1e11]: 数据版本 20261115_45
+  - main [ref=f1e12]:
+    - generic [ref=f1e13]:
+      - generic [ref=f1e14]:
+        - heading "经营与补货" [level=1] [ref=f1e15]
+        - generic [ref=f1e16]: 短观察期降低订单权重并加入点击，五天样本按14天折减。当前库存按上一波发货量计算。
+      - button "导出当前记录" [ref=f1e17] [cursor=pointer]
+    - generic [ref=f1e18]:
+      - combobox "链接" [ref=f1e19]:
+        - option "全部"
+        - option "皮卡" [selected]
+        - option "老车"
+        - option "普通车"
+      - combobox "批次" [ref=f1e20]:
+        - option "全部批次" [selected]
+        - option "皮卡-20260820"
+      - textbox "搜索" [ref=f1e21]:
+        - /placeholder: 搜索 SKU、车型或状态
+    - generic [ref=f1e22]:
+      - generic [ref=f1e1621]:
+        - strong [ref=f1e1622]: "17"
+        - text: 当前记录
+      - generic [ref=f1e1623]:
+        - strong [ref=f1e1624]: "17"
+        - text: 可计算补货
+      - generic [ref=f1e1625]:
+        - strong [ref=f1e1626]: "0"
+        - text: 停发
+    - generic [ref=f1e29]:
+      - strong [ref=f1e30]: 本次发货计划
+      - generic [ref=f1e31]:
+        - generic [ref=f1e32]:
+          - text: 总发货量
+          - spinbutton "总发货量" [ref=f1e33]: "300"
+        - button "分配到当前记录" [ref=f1e34] [cursor=pointer]
+        - button "恢复算法建议" [ref=f1e35] [cursor=pointer]
+        - button "导出发货计划" [active] [ref=f1e36] [cursor=pointer]
+      - generic [ref=f1e37]: 按综合权重与当前库存分配总量，分配结果按最终发货量排序。点击记录查看依据。
+      - status [ref=f1e38]: 计划总量 300 件，已分配 300 件至 17 个SKU，差额 0 件。导出包含整份计划。
+    - generic [ref=f1e39]:
+      - combobox "记录筛选" [ref=f1e40]:
+        - option "全部状态"
+        - option "已分配发货" [selected]
+        - option "可计算补货"
+        - option "待核对或待资料"
+        - option "停发"
+        - option "有点击"
+        - option "有订单"
+      - combobox "排序字段" [ref=f1e41]:
+        - option "最终发货量" [selected]
+        - option "建议发货量"
+        - option "订单量"
+        - option "点击量"
+        - option "当前库存"
+        - option "车型"
+        - option "SKU"
+        - option "状态"
+      - button "降序 ↓" [ref=f1e42] [cursor=pointer]
+    - region "业务记录" [ref=f1e43]:
+      - table [ref=f1e1627]:
+        - rowgroup [ref=f1e1628]:
+          - row [ref=f1e1629]:
+            - columnheader "SKU" [ref=f1e1630]:
+              - button "SKU" [ref=f1e1631] [cursor=pointer]
+            - columnheader "车型" [ref=f1e1632]:
+              - button "车型" [ref=f1e1633] [cursor=pointer]
+            - columnheader "订单" [ref=f1e1634]:
+              - button "订单" [ref=f1e1635] [cursor=pointer]
+            - columnheader "点击" [ref=f1e1636]:
+              - button "点击" [ref=f1e1637] [cursor=pointer]
+            - columnheader "当前库存" [ref=f1e1638]:
+              - button "当前库存" [ref=f1e1639] [cursor=pointer]
+            - columnheader "建议发货量" [ref=f1e1640]:
+              - button "建议发货量" [ref=f1e1641] [cursor=pointer]
+            - columnheader "最终发货量 ↓" [ref=f1e1642]:
+              - button "最终发货量 ↓" [ref=f1e1643] [cursor=pointer]
+            - columnheader "状态" [ref=f1e1644]:
+              - button "状态" [ref=f1e1645] [cursor=pointer]
+        - rowgroup [ref=f1e1646]:
+          - row [ref=f1e1647] [cursor=pointer]:
+            - cell "TO-BK_CHE_vlnch_CRE_B53_Y0213_PK-M+" [ref=f1e1648]
+            - cell "Chevy Avalanche 2002-2013 Crew SB(5.3')" [ref=f1e1649]
+            - cell "4.0" [ref=f1e1650]
+            - cell "6.0" [ref=f1e1651]
+            - cell "3" [ref=f1e1652]
+            - cell "8" [ref=f1e1653]
+            - cell [ref=f1e1654]:
+              - spinbutton "最终发货 TO-BK_CHE_vlnch_CRE_B53_Y0213_PK-M+" [ref=f1e1655]: "137"
+            - cell "可供人工决策" [ref=f1e1656]
+          - row [ref=f1e1657] [cursor=pointer]:
+            - cell "TO-BK_FOR_F150_REG_B80_Y9296_PK-M+" [ref=f1e1658]
+            - cell "Ford F-150 1992-1996 Regular LB(8')" [ref=f1e1659]
+            - cell "2.0" [ref=f1e1660]
+            - cell "3.0" [ref=f1e1661]
+            - cell "6" [ref=f1e1662]
+            - cell "0" [ref=f1e1663]
+            - cell [ref=f1e1664]:
+              - spinbutton "最终发货 TO-BK_FOR_F150_REG_B80_Y9296_PK-M+" [ref=f1e1665]: "68"
+            - cell "可供人工决策" [ref=f1e1666]
+          - row [ref=f1e1667] [cursor=pointer]:
+            - cell "TO-BK_DOD_Dakota_REG_B65_Y9004_PK-M" [ref=f1e1668]
+            - cell "Dodge Dakota 1990-2004 Regular SB(6.5')" [ref=f1e1669]
+            - cell "1.0" [ref=f1e1670]
+            - cell "2.0" [ref=f1e1671]
+            - cell "3" [ref=f1e1672]
+            - cell "0" [ref=f1e1673]
+            - cell [ref=f1e1674]:
+              - spinbutton "最终发货 TO-BK_DOD_Dakota_REG_B65_Y9004_PK-M" [ref=f1e1675]: "34"
+            - cell "可供人工决策" [ref=f1e1676]
+          - row [ref=f1e1677] [cursor=pointer]:
+            - cell "TO-BK_TOY_Tcm_ACC/XTR_B60_Y9513_PK-M" [ref=f1e1678]
+            - cell "Toyota Tacoma 1995-2013 Access/XtraCab LB(6')" [ref=f1e1679]
+            - cell "1.0" [ref=f1e1680]
+            - cell "2.0" [ref=f1e1681]
+            - cell "9" [ref=f1e1682]
+            - cell "0" [ref=f1e1683]
+            - cell [ref=f1e1684]:
+              - spinbutton "最终发货 TO-BK_TOY_Tcm_ACC/XTR_B60_Y9513_PK-M" [ref=f1e1685]: "29"
+            - cell "可供人工决策" [ref=f1e1686]
+          - row [ref=f1e1687] [cursor=pointer]:
+            - cell "TO-BK_FOR_F250_CRE_B68_Y9926_PK-XXL" [ref=f1e1688]
+            - cell "Ford F-250/F-350 SD 1999-2026 Crew SB(6.8')" [ref=f1e1689]
+            - cell "0.0" [ref=f1e1690]
+            - cell "0.0" [ref=f1e1691]
+            - cell "24" [ref=f1e1692]
+            - cell "0" [ref=f1e1693]
+            - cell [ref=f1e1694]:
+              - spinbutton "最终发货 TO-BK_FOR_F250_CRE_B68_Y9926_PK-XXL" [ref=f1e1695]: "5"
+            - cell "可供人工决策" [ref=f1e1696]
+          - row [ref=f1e1697] [cursor=pointer]:
+            - cell "TO-BK_DOD_Dakota_CLB_B65_Y9011_PK-M+" [ref=f1e1698]
+            - cell "Dodge Dakota 1990-2011 Club SB(6.5')" [ref=f1e1699]
+            - cell "0.0" [ref=f1e1700]
+            - cell "2.0" [ref=f1e1701]
+            - cell "3" [ref=f1e1702]
+            - cell "0" [ref=f1e1703]
+            - cell [ref=f1e1704]:
+              - spinbutton "最终发货 TO-BK_DOD_Dakota_CLB_B65_Y9011_PK-M+" [ref=f1e1705]: "4"
+            - cell "可供人工决策" [ref=f1e1706]
+          - row [ref=f1e1707] [cursor=pointer]:
+            - cell "TO-BK_GMC_S_CRE/DBL_B80_Y0126_PK-XXXL" [ref=f1e1708]
+            - cell "GMC Sierra 25/3500HD 2001-2026 Crew/Double LB(8')" [ref=f1e1709]
+            - cell "0.0" [ref=f1e1710]
+            - cell "2.0" [ref=f1e1711]
+            - cell "3" [ref=f1e1712]
+            - cell "0" [ref=f1e1713]
+            - cell [ref=f1e1714]:
+              - spinbutton "最终发货 TO-BK_GMC_S_CRE/DBL_B80_Y0126_PK-XXXL" [ref=f1e1715]: "4"
+            - cell "可供人工决策" [ref=f1e1716]
+          - row [ref=f1e1717] [cursor=pointer]:
+            - cell "TO-BK_CHE_Slvrd15_REG_B66_Y2226_PK-M+" [ref=f1e1718]
+            - cell "Chevy Silverado 1500 2022-2026 Regular SB(6.6')" [ref=f1e1719]
+            - cell "0.0" [ref=f1e1720]
+            - cell "1.0" [ref=f1e1721]
+            - cell "3" [ref=f1e1722]
+            - cell "0" [ref=f1e1723]
+            - cell [ref=f1e1724]:
+              - spinbutton "最终发货 TO-BK_CHE_Slvrd15_REG_B66_Y2226_PK-M+" [ref=f1e1725]: "3"
+            - cell "可供人工决策" [ref=f1e1726]
+          - row [ref=f1e1727] [cursor=pointer]:
+            - cell "TO-BK_JEE_Gldtr_CRE_B50_Y2026_PK-M+" [ref=f1e1728]
+            - cell "Jeep Gladiator 2020-2026 Crew SB(5')" [ref=f1e1729]
+            - cell "0.0" [ref=f1e1730]
+            - cell "1.0" [ref=f1e1731]
+            - cell "3" [ref=f1e1732]
+            - cell "0" [ref=f1e1733]
+            - cell [ref=f1e1734]:
+              - spinbutton "最终发货 TO-BK_JEE_Gldtr_CRE_B50_Y2026_PK-M+" [ref=f1e1735]: "3"
+            - cell "可供人工决策" [ref=f1e1736]
+          - row [ref=f1e1737] [cursor=pointer]:
+            - cell "TO-BK_RAM_1500_CRE_B56_Y2126_PK-XL" [ref=f1e1738]
+            - cell "Ram 1500 RHO & TRX 2021-2026 Crew SB(5.6')" [ref=f1e1739]
+            - cell "0.0" [ref=f1e1740]
+            - cell "1.0" [ref=f1e1741]
+            - cell "3" [ref=f1e1742]
+            - cell "0" [ref=f1e1743]
+            - cell [ref=f1e1744]:
+              - spinbutton "最终发货 TO-BK_RAM_1500_CRE_B56_Y2126_PK-XL" [ref=f1e1745]: "3"
+            - cell "可供人工决策" [ref=f1e1746]
+          - row [ref=f1e1747] [cursor=pointer]:
+            - cell "TO-BK_CHE_Slvrd150_DBL_B66_Y1426_PK-L" [ref=f1e1748]
+            - cell "Chevy Silverado 1500 2014-2026 Double SB(6.6')" [ref=f1e1749]
+            - cell "0.0" [ref=f1e1750]
+            - cell "0.0" [ref=f1e1751]
+            - cell "9" [ref=f1e1752]
+            - cell "0" [ref=f1e1753]
+            - cell [ref=f1e1754]:
+              - spinbutton "最终发货 TO-BK_CHE_Slvrd150_DBL_B66_Y1426_PK-L" [ref=f1e1755]: "2"
+            - cell "可供人工决策" [ref=f1e1756]
+          - row [ref=f1e1757] [cursor=pointer]:
+            - cell "TO-BK_RAM_1500_CRE_B56_Y1118_PK-L" [ref=f1e1758]
+            - cell "Ram 1500 2011-2018 Crew SB(5.6')" [ref=f1e1759]
+            - cell "0.0" [ref=f1e1760]
+            - cell "0.0" [ref=f1e1761]
+            - cell "3" [ref=f1e1762]
+            - cell "0" [ref=f1e1763]
+            - cell [ref=f1e1764]:
+              - spinbutton "最终发货 TO-BK_RAM_1500_CRE_B56_Y1118_PK-L" [ref=f1e1765]: "2"
+            - cell "可供人工决策" [ref=f1e1766]
+          - row [ref=f1e1767] [cursor=pointer]:
+            - cell "TO-BK_TOY_Tcm_DBL/XTR_B60_Y1626_PK-L" [ref=f1e1768]
+            - cell "Toyota Tacoma 2016-2026 Double/XtraCab LB(6')" [ref=f1e1769]
+            - cell "0.0" [ref=f1e1770]
+            - cell "1.0" [ref=f1e1771]
+            - cell "6" [ref=f1e1772]
+            - cell "0" [ref=f1e1773]
+            - cell [ref=f1e1774]:
+              - spinbutton "最终发货 TO-BK_TOY_Tcm_DBL/XTR_B60_Y1626_PK-L" [ref=f1e1775]: "2"
+            - cell "可供人工决策" [ref=f1e1776]
+          - row [ref=f1e1777] [cursor=pointer]:
+            - cell "TO-BK_CHE_Slvrd150_CRE_B58_Y0426_PK-L" [ref=f1e1778]
+            - cell "Chevy Silverado 1500 2004-2026 Crew SB(5.8')" [ref=f1e1779]
+            - cell "0.0" [ref=f1e1780]
+            - cell "0.0" [ref=f1e1781]
+            - cell "18" [ref=f1e1782]
+            - cell "0" [ref=f1e1783]
+            - cell [ref=f1e1784]:
+              - spinbutton "最终发货 TO-BK_CHE_Slvrd150_CRE_B58_Y0426_PK-L" [ref=f1e1785]: "1"
+            - cell "可供人工决策" [ref=f1e1786]
+          - row [ref=f1e1787] [cursor=pointer]:
+            - cell "TO-BK_FOR_F150_SCB_B65_Y9495_PK-M+" [ref=f1e1788]
+            - cell "Ford F-150 1994-1995 SuperCab SB(6.5')" [ref=f1e1789]
+            - cell "0.0" [ref=f1e1790]
+            - cell "0.0" [ref=f1e1791]
+            - cell "3" [ref=f1e1792]
+            - cell "0" [ref=f1e1793]
+            - cell [ref=f1e1794]:
+              - spinbutton "最终发货 TO-BK_FOR_F150_SCB_B65_Y9495_PK-M+" [ref=f1e1795]: "1"
+            - cell "可供人工决策" [ref=f1e1796]
+          - row [ref=f1e1797] [cursor=pointer]:
+            - cell "TO-BK_GMC_Srr1500_CRE_B58_Y1926_PK-XL" [ref=f1e1798]
+            - cell "GMC Sierra 1500 2019-2026 Crew SB(5.8')" [ref=f1e1799]
+            - cell "0.0" [ref=f1e1800]
+            - cell "0.0" [ref=f1e1801]
+            - cell "3" [ref=f1e1802]
+            - cell "0" [ref=f1e1803]
+            - cell [ref=f1e1804]:
+              - spinbutton "最终发货 TO-BK_GMC_Srr1500_CRE_B58_Y1926_PK-XL" [ref=f1e1805]: "1"
+            - cell "可供人工决策" [ref=f1e1806]
+          - row [ref=f1e1807] [cursor=pointer]:
+            - cell "TO-BK_RAM_25_CLB/QAD_B80_Y9409_PK-XXL" [ref=f1e1808]
+            - cell "Ram 2500/3500 1994-2009 Club/Quad LB(8')" [ref=f1e1809]
+            - cell "0.0" [ref=f1e1810]
+            - cell "1.0" [ref=f1e1811]
+            - cell "3" [ref=f1e1812]
+            - cell "0" [ref=f1e1813]
+            - cell [ref=f1e1814]:
+              - spinbutton "最终发货 TO-BK_RAM_25_CLB/QAD_B80_Y9409_PK-XXL" [ref=f1e1815]: "1"
+            - cell "可供人工决策" [ref=f1e1816]
+    - generic [ref=f1e564]:
+      - generic [ref=f1e565]: 17 条记录
+      - button "上一页" [disabled] [ref=f1e566]
+      - generic [ref=f1e567]: 1 / 1
+      - button "下一页" [disabled] [ref=f1e568]

@@ -1,0 +1,403 @@
+{
+  "schema_version": 2,
+  "batch": "nodes/Z1.链接运营/artifacts/2026-11-16_06_html-result",
+  "version": "20261116_06",
+  "description": "html-result",
+  "created_at": "2026-11-16T00:18:18+08:00",
+  "finished_at": "2026-11-16T00:18:21+08:00",
+  "command": [
+    "run_nodes.py",
+    "--nodes",
+    "sku-clustering"
+  ],
+  "inputs": [
+    {
+      "node": "sku-clustering",
+      "path": "nodes/Z1.链接运营",
+      "version": "20261116_05",
+      "file": "全量车型发货评估明细.json",
+      "versioned_file": "全量车型发货评估明细-20261116_04.json",
+      "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-16_04_shipment-operations/output/全量车型发货评估明细-20261116_04.json",
+      "sha256": "c6b563c71f9b2082ed2a0274039489c8b707a98ee400ba8d5aaf97adcd20a4bf"
+    },
+    {
+      "node": "sku-clustering",
+      "path": "nodes/Z1.链接运营",
+      "version": "20261116_05",
+      "file": "发货评估身份映射.json",
+      "versioned_file": "发货评估身份映射-20261116_04.json",
+      "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-16_04_shipment-operations/output/发货评估身份映射-20261116_04.json",
+      "sha256": "7c97ee81e5956ee762013196fa87a42305a3e87576d3b586fa85eb8ebf821261"
+    },
+    {
+      "node": "sku-clustering",
+      "path": "nodes/Z1.链接运营",
+      "version": "20261116_05",
+      "file": "W型车发货评估.json",
+      "versioned_file": "W型车发货评估-20261116_04.json",
+      "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-16_04_shipment-operations/output/W型车发货评估-20261116_04.json",
+      "sha256": "959cb605076d1b205b4c8548edb7416f5447caf7030d4e22198d04cb1ee19c29"
+    },
+    {
+      "node": "sku-clustering",
+      "path": "nodes/Z1.链接运营",
+      "version": "20261116_05",
+      "file": "皮卡发货评估.json",
+      "versioned_file": "皮卡发货评估-20261116_04.json",
+      "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-16_04_shipment-operations/output/皮卡发货评估-20261116_04.json",
+      "sha256": "5ef512a6aa0460518b5a26a643b4b8adeb763aa74b6c01c2ebdd26fe76b29001"
+    },
+    {
+      "node": "sku-clustering",
+      "path": "nodes/Z1.链接运营",
+      "version": "20261116_05",
+      "file": "普通车发货评估.json",
+      "versioned_file": "普通车发货评估-20261116_04.json",
+      "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-16_04_shipment-operations/output/普通车发货评估-20261116_04.json",
+      "sha256": "a788500ac2bb06c12ac04587193e4c1ddcffd375df3e904b859b6217fbf81e93"
+    },
+    {
+      "node": "sku-clustering",
+      "path": "nodes/Z1.链接运营",
+      "version": "20261116_05",
+      "file": "灰度匹配审核.json",
+      "versioned_file": "灰度匹配审核-20261115_02.json",
+      "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-15_02_shipment-operations/output/灰度匹配审核-20261115_02.json",
+      "sha256": "bfd9bbbfc1a4fec69d0936a90193f02094aba38435a2f3d4f9a3f302848b6bf6"
+    },
+    {
+      "node": "sku-clustering",
+      "path": "nodes/Z1.链接运营",
+      "version": "20261116_05",
+      "file": "皮卡/链接字段审核.json",
+      "versioned_file": "皮卡/链接字段审核-20261115_02.json",
+      "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-15_02_shipment-operations/output/皮卡/链接字段审核-20261115_02.json",
+      "sha256": "fb9ca1f60aeae9d608f9d9378e0e2438aac88e9b160b2c524d18a94e471dfe47"
+    },
+    {
+      "node": "sku-clustering",
+      "path": "nodes/Z1.链接运营",
+      "version": "20261116_05",
+      "file": "皮卡/上架链接明细.json",
+      "versioned_file": "皮卡/上架链接明细-20261115_12.json",
+      "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-15_11_shipment-operations/output/皮卡/上架链接明细-20261115_11.json",
+      "sha256": "b1c2928b991f7dd16dd8a3b81c0ce0fe4720959129581dd91d225244c1ac98fc"
+    },
+    {
+      "node": "sku-clustering",
+      "path": "nodes/Z1.链接运营",
+      "version": "20261116_05",
+      "file": "皮卡/发货分配核对.json",
+      "versioned_file": "皮卡/发货分配核对-20261115_12.json",
+      "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-15_11_shipment-operations/output/皮卡/发货分配核对-20261115_11.json",
+      "sha256": "8bcb55094375a7484f08edf5ab622ae23c64a39d9de0c4610a54cabccaeae1e0"
+    },
+    {
+      "node": "sku-clustering",
+      "path": "nodes/Z1.链接运营",
+      "version": "20261116_05",
+      "file": "皮卡/SKU发货数量.json",
+      "versioned_file": "皮卡/SKU发货数量-20261115_12.json",
+      "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-15_11_shipment-operations/output/皮卡/SKU发货数量-20261115_11.json",
+      "sha256": "d8d617feee5c529af0428eb2e91d721f5f680bf9aaeec0bf71a15a4b56288a45"
+    },
+    {
+      "node": "sku-clustering",
+      "path": "nodes/Z1.链接运营",
+      "version": "20261116_05",
+      "file": "皮卡/链接分析报告.json",
+      "versioned_file": "皮卡/链接分析报告-20261115_12.json",
+      "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-15_11_shipment-operations/output/皮卡/链接分析报告-20261115_11.json",
+      "sha256": "ad1642ebdeff1a99b5dd04569fe4d9033fe2243fb11fc22b53c9755c0bf04bf1"
+    },
+    {
+      "node": "sku-clustering",
+      "path": "nodes/Z1.链接运营",
+      "version": "20261116_05",
+      "file": "普通车/上架链接明细.json",
+      "versioned_file": "普通车/上架链接明细-20261116_04.json",
+      "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-16_04_shipment-operations/output/普通车/上架链接明细-20261116_04.json",
+      "sha256": "0c8f9bd0f4f28f5a2575022414964a89f9a9b34eafac28830b75d013ae15b030"
+    },
+    {
+      "node": "sku-clustering",
+      "path": "nodes/Z1.链接运营",
+      "version": "20261116_05",
+      "file": "普通车/链接适配依据.json",
+      "versioned_file": "普通车/链接适配依据-20261116_04.json",
+      "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-16_04_shipment-operations/output/普通车/链接适配依据-20261116_04.json",
+      "sha256": "58a618aaa561c50d205779e383968ec792bd1c03d27f5a16cfd2014398591924"
+    },
+    {
+      "node": "sku-clustering",
+      "path": "nodes/Z1.链接运营",
+      "version": "20261116_05",
+      "file": "普通车/尺码发货核对.json",
+      "versioned_file": "普通车/尺码发货核对-20261116_04.json",
+      "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-16_04_shipment-operations/output/普通车/尺码发货核对-20261116_04.json",
+      "sha256": "9a314577b8013bfef51dbd949c14012d0786168fe8caaa6ee7f842578d81e135"
+    },
+    {
+      "node": "sku-clustering",
+      "path": "nodes/Z1.链接运营",
+      "version": "20261116_05",
+      "file": "普通车/待确认清单.json",
+      "versioned_file": "普通车/待确认清单-20261116_04.json",
+      "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-16_04_shipment-operations/output/普通车/待确认清单-20261116_04.json",
+      "sha256": "b3f87f45e55e9c2e7a5de6c274f7533c601cbf0c7e70e43becb1e93d8d196e2c"
+    },
+    {
+      "node": "sku-clustering",
+      "path": "nodes/Z1.链接运营",
+      "version": "20261116_05",
+      "file": "普通车/链接分析报告.json",
+      "versioned_file": "普通车/链接分析报告-20261116_04.json",
+      "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-16_04_shipment-operations/output/普通车/链接分析报告-20261116_04.json",
+      "sha256": "1b9db0f01310967591623e85885b33cc427e80beb321e6eaa23b80cdd2d725be"
+    },
+    {
+      "node": "sku-clustering",
+      "path": "nodes/Z1.链接运营",
+      "version": "20261116_05",
+      "file": "批次台账.json",
+      "versioned_file": "批次台账-20261116_04.json",
+      "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-16_04_shipment-operations/output/批次台账-20261116_04.json",
+      "sha256": "486afb3f6fbef6ba13d0c025625fc79de696785b58d2407b26b3742ddf21e894"
+    },
+    {
+      "node": "sku-clustering",
+      "path": "nodes/Z1.链接运营",
+      "version": "20261116_05",
+      "file": "经营汇总.json",
+      "versioned_file": "经营汇总-20261116_04.json",
+      "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-16_04_shipment-operations/output/经营汇总-20261116_04.json",
+      "sha256": "98cdd9821f6f75452091cfb407dabc74200ffb118c4bc35f6423a80501318a26"
+    },
+    {
+      "node": "sku-clustering",
+      "path": "nodes/Z1.链接运营",
+      "version": "20261116_05",
+      "file": "销量明细.json",
+      "versioned_file": "销量明细-20261115_26.json",
+      "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-15_26_shipment-operations/output/销量明细-20261115_26.json",
+      "sha256": "caaeee6bf951fec0a034fecf1580e209c9da33cfd7f1014884be8c649a57f2b9"
+    },
+    {
+      "node": "sku-clustering",
+      "path": "nodes/Z1.链接运营",
+      "version": "20261116_05",
+      "file": "库存明细.json",
+      "versioned_file": "库存明细-20261115_52.json",
+      "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-15_52_shipment-operations/output/库存明细-20261115_52.json",
+      "sha256": "4083429dbb6bbf41ff45ff8088f59f7cc9a1e2bd6bf259ece29d0c6f6a171ef5"
+    },
+    {
+      "node": "sku-clustering",
+      "path": "nodes/Z1.链接运营",
+      "version": "20261116_05",
+      "file": "差评明细.json",
+      "versioned_file": "差评明细-20261115_02.json",
+      "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-15_02_shipment-operations/output/差评明细-20261115_02.json",
+      "sha256": "da860ac7bfd33bb20eba923a1c32419c130587739acf521053cd008ad8289212"
+    },
+    {
+      "node": "sku-clustering",
+      "path": "nodes/Z1.链接运营",
+      "version": "20261116_05",
+      "file": "关键词明细.json",
+      "versioned_file": "关键词明细-20261115_02.json",
+      "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-15_02_shipment-operations/output/关键词明细-20261115_02.json",
+      "sha256": "15922d6c0959d98d8c37e6da86c4d582a0e2053684f858ec8b68011e51b9c1a2"
+    },
+    {
+      "node": "sku-clustering",
+      "path": "nodes/Z1.链接运营",
+      "version": "20261116_05",
+      "file": "资料登记.json",
+      "versioned_file": "资料登记-20261116_04.json",
+      "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-16_04_shipment-operations/output/资料登记-20261116_04.json",
+      "sha256": "33e46dfe28ce49f74b1b57346a2af7838bf166d85d199e9edbba97b2a85fd4b7"
+    },
+    {
+      "node": "sku-clustering",
+      "path": "nodes/Z1.链接运营",
+      "version": "20261116_05",
+      "file": "广告活动匹配审核.json",
+      "versioned_file": "广告活动匹配审核-20261115_26.json",
+      "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-15_26_shipment-operations/output/广告活动匹配审核-20261115_26.json",
+      "sha256": "34e8fcc2678bbc21f7a8089049d524105b39a6579ecc756e5850556e46ee69bc"
+    },
+    {
+      "file": "json/sku-clustering/manifest.json",
+      "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-16_06_html-result/input/data-manifest.json",
+      "sha256": "891c12cc0038f9b7ecbdc7b49a6acea24bdda5c3c7be2ea687f223fdad5539c3",
+      "copied_because": "json/sku-clustering/manifest.json 未登记 manifest.json"
+    }
+  ],
+  "rules": {
+    "data_dir": null,
+    "files": []
+  },
+  "code": {
+    "git_commit": "e29759b5fa1c24ab7c9689b1a22d15105a2dddf1",
+    "files": [
+      {
+        "file": "lib/artifact_batch.py",
+        "sha256": "fa1a63cdd17366ec9f2f9ed2c136ce0eaea81befd77d3b2e4d6ef8abe482a5d7",
+        "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-15_11_shipment-operations/code/lib/artifact_batch.py"
+      },
+      {
+        "file": "lib/content_store.py",
+        "sha256": "318074dae395569eb9e01c468cba9f072303a40d40303afd9d22f3643d682930"
+      },
+      {
+        "file": "lib/cover_shape_contract.py",
+        "sha256": "8141f2bb254c7695f4946ce65bb4ef94554b9bc9e4f5167b11207caf828b8c41"
+      },
+      {
+        "file": "lib/full_table_schema.py",
+        "sha256": "72ca5b6f20db4cbaa7f0d528d9f7a37eabbf294fc706dabffd59a713c58b74b4"
+      },
+      {
+        "file": "lib/id_scheme.py",
+        "sha256": "15fe6b656434986a57bf037cc885632b1efdea66571f92c4139e5a47bc4e4a44"
+      },
+      {
+        "file": "lib/json_interface.py",
+        "sha256": "f66adeae2a5753e438f64a4325bd2734484a654937488b40796f9ba5daa4df7a"
+      },
+      {
+        "file": "lib/materials.py",
+        "sha256": "6bc0d0f60c9ee6a3e53f237a68572ab596116cdb8ba5059057e09e743ff5b139"
+      },
+      {
+        "file": "lib/model_members.py",
+        "sha256": "c2a80869017ba2a68e73f7eb754ce6f0714b74a55be743b657bb4a4c7b7ae6e8"
+      },
+      {
+        "file": "lib/node_html.py",
+        "sha256": "9422871932df36118a420c975f1a9b406261179e86d4052cb69fcbf62918cd11",
+        "artifact_file": "nodes/F0.定制分析/artifacts/2026-11-16_02_html-result/code/lib/node_html.py"
+      },
+      {
+        "file": "lib/node_paths.py",
+        "sha256": "278bd0fc0d8468be7a6130a3f92a423b075e329a011c1ee2bf1f7ac6b1a61783",
+        "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-15_11_shipment-operations/code/lib/node_paths.py"
+      },
+      {
+        "file": "lib/pipeline_contract.py",
+        "sha256": "0e43c0763737043207e57a2dfbb811aed0798182d9964891b01adc6de1d23d84"
+      },
+      {
+        "file": "lib/regional_size_common.py",
+        "sha256": "18da1f56f69fa04d53de595e691fecb81f604bb1b6db667a787e443097c26725"
+      },
+      {
+        "file": "lib/rules_snapshot.py",
+        "sha256": "7eb9f174b1ca80b93522c22af54b7dfbf32b099f04b4361530f29ad3514b18b6"
+      },
+      {
+        "file": "lib/vehicle_doors.py",
+        "sha256": "7946ad372a20d7fb2709095d8e3fa1ce9211b3769bf622dbbb509dba9b6f4ceb",
+        "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-16_04_shipment-operations/code/lib/vehicle_doors.py"
+      },
+      {
+        "file": "nodes/Z1.链接运营/code/build_delivery_evaluation.py",
+        "sha256": "e24095f552204966d4bf99e130457e7a73e8425df5fe7289b124110f0669286c",
+        "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-16_04_shipment-operations/code/nodes/Z1.链接运营/code/build_delivery_evaluation.py"
+      },
+      {
+        "file": "nodes/Z1.链接运营/code/build_two_batch_shipment.py",
+        "sha256": "7c9128c10d20ea9993a53b099f2b0978100587c53d40bb0c8a53946d52e09f1b",
+        "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-16_04_shipment-operations/code/nodes/Z1.链接运营/code/build_two_batch_shipment.py"
+      },
+      {
+        "file": "nodes/Z1.链接运营/code/shipment_evidence.py",
+        "sha256": "9c3016f98638daa513edd5590b8907a3e9d54fc2b396855e069590d7d32b8865",
+        "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-16_04_shipment-operations/code/nodes/Z1.链接运营/code/shipment_evidence.py"
+      },
+      {
+        "file": "nodes/Z1.链接运营/src/expanded_listing_analysis.py",
+        "sha256": "d64b13a797a6678be1632cb310cbb8686deb65fab26db43b48f58c06aa8fd9e5",
+        "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-15_11_shipment-operations/code/nodes/Z1.链接运营/src/expanded_listing_analysis.py"
+      },
+      {
+        "file": "nodes/Z1.链接运营/src/link_engines/pickup.py",
+        "sha256": "4b195cb4b4bd40265745c4adf0fe7532af583febc07b25fe647581e65b62f365",
+        "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-15_11_shipment-operations/code/nodes/Z1.链接运营/src/link_engines/pickup.py"
+      },
+      {
+        "file": "nodes/Z1.链接运营/src/link_engines/regular.py",
+        "sha256": "9a53122d099654aa4afb43447afa62805943df455c87a942ad9f42c94649cdb8",
+        "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-16_04_shipment-operations/code/nodes/Z1.链接运营/src/link_engines/regular.py"
+      },
+      {
+        "file": "nodes/Z1.链接运营/src/mainstream_2000_150_gray_analysis.py",
+        "sha256": "c56c3acb08db4cbecb3564d962b0be5ad45a72c66b728543c0f5dcf39f3336ff",
+        "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-15_11_shipment-operations/code/nodes/Z1.链接运营/src/mainstream_2000_150_gray_analysis.py"
+      },
+      {
+        "file": "nodes/Z1.链接运营/src/mainstream_listing_analysis.py",
+        "sha256": "3d87f1dbb3cf056dcb15165c529868af81377ad850c6e5c6913a90a21fbb0fda",
+        "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-15_11_shipment-operations/code/nodes/Z1.链接运营/src/mainstream_listing_analysis.py"
+      },
+      {
+        "file": "nodes/Z1.链接运营/src/nonpickup_modern_801_analysis.py",
+        "sha256": "1972bc9fddb5bf1d03e402f35a3c181bde6eeee196666ef18643e86ac3b70301",
+        "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-15_11_shipment-operations/code/nodes/Z1.链接运营/src/nonpickup_modern_801_analysis.py"
+      },
+      {
+        "file": "nodes/Z1.链接运营/src/operations_runtime/operations.py",
+        "sha256": "9d2751e97f78cf505aa90be31b27d2be9c83001e85649ea46411e79825c96f3c",
+        "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-16_01_shipment-operations/code/nodes/Z1.链接运营/src/operations_runtime/operations.py"
+      },
+      {
+        "file": "nodes/Z1.链接运营/src/operations_runtime/replenishment.py",
+        "sha256": "cfc0f3fd99a9f165660bc5006f40ce5f525aacce46099c8ddac90feaec9fd8c2",
+        "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-15_49_shipment-operations/code/nodes/Z1.链接运营/src/operations_runtime/replenishment.py"
+      },
+      {
+        "file": "nodes/Z1.链接运营/src/operations_runtime/run_operations.py",
+        "sha256": "8bc3012148a6d3a707b10cb8a945c6a7aa07ccfd12ef066d72a3ae19def8f7b7",
+        "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-16_04_shipment-operations/code/nodes/Z1.链接运营/src/operations_runtime/run_operations.py"
+      },
+      {
+        "file": "nodes/Z1.链接运营/src/operations_runtime/shipment_schema.py",
+        "sha256": "88c27b3ef7caa61d1a9a1fff0fc57c5d92c8e27d28541dd5d3ef6c2ba79b54c4",
+        "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-16_04_shipment-operations/code/nodes/Z1.链接运营/src/operations_runtime/shipment_schema.py"
+      },
+      {
+        "file": "nodes/Z1.链接运营/src/w_cluster.py",
+        "sha256": "f2123db365c0d8b8f53ff4b88dbc5239dab5c292ab08a81b88a70247e7380123",
+        "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-15_11_shipment-operations/code/nodes/Z1.链接运营/src/w_cluster.py"
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "file": "链接运营.html",
+      "versioned_file": "链接运营-20261116_06.html",
+      "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-16_06_html-result/output/链接运营-20261116_06.html",
+      "content_reference": true,
+      "sha256": "c65043a5ab373bbb0c3f8a3b126203aa4312c927620c3ae280bcc935036a5dd3",
+      "bytes": 608448,
+      "rows": null
+    },
+    {
+      "file": "html_manifest.json",
+      "versioned_file": "html_manifest-20261116_06.json",
+      "artifact_file": "nodes/Z1.链接运营/artifacts/2026-11-16_06_html-result/output/html_manifest-20261116_06.json",
+      "content_reference": true,
+      "sha256": "b2e1922ba6d428fd9fcb4fcf45f5ceab8eebc348ed1582f4e18835f347dde2d9",
+      "bytes": 9456,
+      "rows": null
+    }
+  ],
+  "extras": [],
+  "extra_records": [],
+  "status": {
+    "status": "passed",
+    "purpose": "html-presentation",
+    "data_verified": false
+  }
+}

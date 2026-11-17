@@ -3266,3 +3266,26 @@ a.chart-outline-node { text-decoration: none; }
 @media (max-width: 1100px) and (min-width: 761px) { .viewer-shell:has(.search-panel):not(.is-sidebar-collapsed) { padding-left: 166px; } .viewer-shell:has(.search-panel):not(.is-sidebar-collapsed) .viewer-side { width: 152px; } }
 @media (max-width: 760px) { .workspace-controls .global-search { max-width: none; } .search-panel .search-result-toolbar { flex-wrap: wrap; } .search-result-toolbar .model-dashboard-picker { margin-left: 0; } .results-table-wrap.size-results-wrap { max-height: calc(100dvh - 215px); } .vehicle-detail-head { padding: 20px 16px 16px; } .vehicle-detail-head h2 { font-size: 23px; } .vehicle-detail-tabs { margin-left: 16px; margin-right: 16px; } .vehicle-detail-body { padding: 0 14px 20px; } .vehicle-detail-footer { padding: 12px 14px; } .vehicle-dimensions > div { padding: 12px; } .vehicle-dimensions strong { font-size: 24px; } .vehicle-detail-fields { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .vehicle-detail-drawer, .vehicle-detail-drawer::backdrop, .fitment-trigger svg, .vehicle-detail-row td { transition: none; } .vehicle-detail-body [data-detail-panel] { animation: none; } }
+
+.search-panel .search-result-toolbar {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 6px 12px;
+}
+.search-result-toolbar .search-summary {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+.search-result-toolbar :is(.bf-launch, .model-dashboard-picker, .result-view-toggle) {
+  flex: 0 0 auto;
+  max-width: 100%;
+  white-space: nowrap;
+}
+.search-result-toolbar .bf-launch {
+  min-height: 30px;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+.search-result-toolbar .model-dashboard-picker {
+  margin-left: 0;
+}

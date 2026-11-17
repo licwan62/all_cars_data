@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", nargs="?", choices=["build", "publish", "release", "ecs-only"], default="build",
-                        help="build=local; publish=validated candidate; release=build+NAS+ECS; ecs-only=retry NAS mirror")
+                        help="build=local; publish=validated candidate; release=build+ECS; ecs-only=alias for publish")
     args = parser.parse_args()
     nodes = json.loads((ROOT / "pipeline.json").read_text(encoding="utf-8"))["nodes"]
     node = next(n for n in nodes if n["id"] == "website-publish")

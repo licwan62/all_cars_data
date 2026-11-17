@@ -141,11 +141,12 @@ def git_state(data_dir: Path) -> tuple[str | None, list[Path]]:
 
 
 class RunBatch:
-    def __init__(self, directory: Path, version: str, description: str, data_dir: Path | None):
+    def __init__(self, directory: Path, version: str, description: str, data_dir: Path | None, sha_backups: bool = False):
         self.directory = directory
         self.version = version
         self.description = description
         self.data_dir = data_dir
+        self.sha_backups = sha_backups
         self.created_at = datetime.now().astimezone().isoformat(timespec="seconds")
         self.inputs: list[dict] = []
         self.outputs: dict[str, Path] = {}
@@ -157,7 +158,7 @@ class RunBatch:
         self._code = self._code_snapshot()
 
     @classmethod
-    def create(cls, artifacts_dir: Path, description: str, data_dir: Path | None = None, day: date | None = None) -> "RunBatch":
+    def create(cls, artifacts_dir: Path, description: str, data_dir: Path | None = None, day: date | None = None, sha_backups: bool = False) -> "RunBatch":
         """以 mkdir 占位分配 ``YYYY-MM-DD_NN_<描述>``，与同目录下任何批次（含发布批次）不撞号。"""
         day_text = (day or date.today()).isoformat()
         artifacts_dir.mkdir(parents=True, exist_ok=True)
@@ -172,7 +173,7 @@ class RunBatch:
                 directory.mkdir()
             except FileExistsError:
                 continue
-            return cls(directory, f"{day_text.replace('-', '')}_{number:02d}", description, data_dir)
+            return cls(directory, f"{day_text.replace('-', '')}_{number:02d}", description, data_dir, sha_backups)
 
     # ---- 输入 ---------------------------------------------------------------------------------
     def input(self, path: Path, name: str | None = None) -> Path:
@@ -266,7 +267,17 @@ class RunBatch:
             source = (self.data_dir.parent / item["file"]).resolve()
             item["raw_sha256"] = sha256(source)
             item["bytes"] = source.stat().st_size
-            if commit is None or source in dirty_set:
+            if self.sha_backups:
+                digest = item['raw_sha256']
+                target = REPO_ROOT / '.bak' / 'data-sha256' / digest[:2] / digest
+                target.parent.mkdir(parents=True, exist_ok=True)
+                if not target.exists():
+                    with target.open('xb') as stream:
+                        stream.write(source.read_bytes())
+                if sha256(target) != digest:
+                    raise BatchError(f'SHA备份损坏：{target}')
+                item['artifact_file'] = repo_path(target)
+            elif commit is None or source in dirty_set:
                 target = self.directory / "rules" / item["file"]
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(source, target)

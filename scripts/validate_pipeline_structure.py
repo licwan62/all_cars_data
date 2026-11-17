@@ -215,8 +215,8 @@ def main() -> int:
     governance = payload.get("governance", {})
     owner_id = governance.get("manifest_owner")
     owner_path = governance.get("manifest_owner_path")
-    if owner_id != "link-analysis" or owner_path != f"{NODES_DIR}/D2.链接分析":
-        errors.append(f"pipeline.json 必须登记由最后节点 {NODES_DIR}/D2.链接分析（link-analysis）维护")
+    if owner_id != "sku-clustering" or owner_path != f"{NODES_DIR}/Z1.链接运营":
+        errors.append(f"pipeline.json 必须登记由统一发货经营节点 {NODES_DIR}/Z1.链接运营（sku-clustering）维护")
 
     for node in nodes:
         node_id = node["id"]

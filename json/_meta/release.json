@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "released_at": "2026-11-12T02:53:30+08:00",
+  "released_at": "2026-11-16T12:11:51+08:00",
   "nodes": {
     "dimension-crawler": {
       "path": "nodes/00.自动化尺寸抓取器",
@@ -127,27 +127,36 @@
       "pending": []
     },
     "sku-clustering": {
-      "path": "nodes/D1.发货评估",
-      "version": "20261112_01",
-      "artifact": "nodes/D1.发货评估/artifacts/2026-11-12_01_json-interface-migration",
+      "path": "nodes/Z1.链接运营",
+      "version": "20261116_51",
+      "artifact": "nodes/Z1.链接运营/artifacts/2026-11-16_51_sku-clustering-release",
       "deliverables": [
         "全量车型发货评估明细.json",
         "发货评估身份映射.json",
         "W型车发货评估.json",
         "皮卡发货评估.json",
         "普通车发货评估.json",
-        "灰度匹配审核.json"
+        "灰度匹配审核.json",
+        "皮卡/链接字段审核.json",
+        "皮卡/上架链接明细.json",
+        "皮卡/发货分配核对.json",
+        "皮卡/SKU发货数量.json",
+        "皮卡/链接分析报告.json",
+        "普通车/上架链接明细.json",
+        "普通车/链接适配依据.json",
+        "普通车/尺码发货核对.json",
+        "普通车/待确认清单.json",
+        "普通车/链接分析报告.json",
+        "批次台账.json",
+        "经营汇总.json",
+        "销量明细.json",
+        "库存明细.json",
+        "差评明细.json",
+        "关键词明细.json",
+        "资料登记.json",
+        "广告活动匹配审核.json"
       ],
       "pending": []
-    },
-    "link-analysis": {
-      "path": "nodes/D2.链接分析",
-      "version": "20261019_01",
-      "artifact": "nodes/D2.链接分析/artifacts/2026-10-19_01_link-analysis-release",
-      "deliverables": [],
-      "pending": [
-        "发货单.csv"
-      ]
     },
     "dimension-iteration": {
       "path": "nodes/X1.尺寸迭代",
@@ -247,32 +256,6 @@
       ],
       "pending": []
     },
-    "link-analysis-pickup": {
-      "path": "nodes/D2.链接分析/nodes/皮卡",
-      "version": "20261112_01",
-      "artifact": "nodes/D2.链接分析/nodes/皮卡/artifacts/2026-11-12_01_json-interface-migration",
-      "deliverables": [
-        "链接字段审核.json",
-        "上架链接明细.json",
-        "发货分配核对.json",
-        "SKU发货数量.json",
-        "链接分析报告.json"
-      ],
-      "pending": []
-    },
-    "link-analysis-regular": {
-      "path": "nodes/D2.链接分析/nodes/普通",
-      "version": "20261112_01",
-      "artifact": "nodes/D2.链接分析/nodes/普通/artifacts/2026-11-12_01_json-interface-migration",
-      "deliverables": [
-        "上架链接明细.json",
-        "链接适配依据.json",
-        "尺码发货核对.json",
-        "待确认清单.json",
-        "链接分析报告.json"
-      ],
-      "pending": []
-    },
     "model-year-coverage": {
       "path": "nodes/M0.车型年覆盖",
       "version": "20261112_16",
@@ -296,8 +279,8 @@
     },
     "website-publish": {
       "path": "nodes/A2.网站发布",
-      "version": "20261112_12",
-      "artifact": "nodes/A2.网站发布/artifacts/2026-11-12_12_website-publish-release",
+      "version": "20261116_06",
+      "artifact": "nodes/A2.网站发布/artifacts/2026-11-16_06_website-publish-release",
       "deliverables": [
         "网站构建清单.json"
       ],

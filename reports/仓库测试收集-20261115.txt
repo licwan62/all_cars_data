@@ -1,0 +1,271 @@
+tests/test_advance_regional_queues_lenient.py::LenientRegionalQueueTests::test_loose_shape_keeps_existing_before_using_proxy
+tests/test_advance_regional_queues_lenient.py::LenientRegionalQueueTests::test_one_shape_accepts_only_unambiguous_value
+tests/test_archive_old_artifacts.py::test_archive_keeps_batches_still_referenced_by_current_manifests
+tests/test_archive_old_artifacts.py::test_referenced_batches_follow_retained_manifests
+tests/test_archive_old_artifacts.py::test_archive_to_dest_verifies_copy_deletes_local_and_writes_index
+tests/test_archive_old_artifacts.py::test_batches_with_uncommitted_files_are_not_archived
+tests/test_artifact_batch.py::test_published_input_is_referenced_not_copied
+tests/test_artifact_batch.py::test_unpublished_or_modified_input_is_copied_with_reason
+tests/test_artifact_batch.py::test_extra_is_gzipped_and_numbering_skips_existing_batches
+tests/test_artifact_batch.py::test_failure_is_recorded_and_output_untouched
+tests/test_artifact_batch.py::test_rules_reference_git_commit_and_copy_only_uncommitted_files
+tests/test_artifact_batch.py::test_rules_outside_git_are_all_copied
+tests/test_artifact_batch.py::test_input_published_registers_manifest_deliverables
+tests/test_audit_us_model_years.py::test_combined_rs7_error_is_reclassified_and_previous_report_preserved
+tests/test_audit_us_model_years.py::test_research_dispositions_do_not_claim_publication_or_override_coverage
+tests/test_central_layout.py::test_layout_moves_json_and_names_node_pages_without_changing_data
+tests/test_central_layout.py::test_layout_rejects_destination_collision_before_mutation
+tests/test_central_layout.py::test_split_page_and_metadata_publication_rolls_back_on_error
+tests/test_central_layout.py::test_layout_restores_config_and_working_pages_when_render_fails
+tests/test_content_reuse.py::test_cross_node_and_cross_name_reuse_keeps_current_provenance
+tests/test_content_reuse.py::test_corrupt_and_failed_sources_are_not_reused
+tests/test_content_reuse.py::test_group_publication_rolls_back_on_failure
+tests/test_content_reuse.py::test_concurrent_batches_serialize_content_finalization
+tests/test_content_reuse.py::test_batch_reference_cycles_are_reported
+tests/test_full_table_schema.py::FullTableSchemaTests::test_analysis_removes_only_size_match_columns
+tests/test_id_scheme.py::DimensionIdTests::test_append_country_code_is_idempotent
+tests/test_id_scheme.py::DimensionIdTests::test_append_country_code_rejects_conflicting_suffix
+tests/test_id_scheme.py::DimensionIdTests::test_base_dimension_id_removes_supported_country_suffix
+tests/test_id_scheme.py::DimensionIdTests::test_keeps_nonempty_version
+tests/test_id_scheme.py::DimensionIdTests::test_omits_labels_and_blank_version
+tests/test_id_scheme.py::DimensionIdTests::test_pickup_appends_cab_and_bed
+tests/test_identity_coverage.py::test_equal_mode_reports_missing_and_residual
+tests/test_identity_coverage.py::test_key_split_and_subset_mode
+tests/test_identity_coverage.py::test_validate_rules_requires_declared_upstream_and_outputs
+tests/test_identity_coverage.py::test_release_refuses_auto_node_with_identity_gap_but_releases_others
+tests/test_identity_coverage.py::test_upstream_record_uses_run_inputs_not_latest_manifest
+tests/test_identity_coverage.py::test_upstream_without_run_record_is_marked_publish_time
+tests/test_identity_coverage.py::test_copied_input_is_resolved_to_later_published_upstream_version
+tests/test_json_html_interfaces.py::test_rule_metadata_order_alone_does_not_create_a_release
+tests/test_json_html_interfaces.py::test_csv_and_tsv_with_same_stem_get_distinct_json_interfaces
+tests/test_json_html_interfaces.py::test_json_roundtrip_preserves_lexical_values
+tests/test_json_html_interfaces.py::test_migration_preserves_evidence_and_html_is_self_contained
+tests/test_json_html_interfaces.py::test_runner_uses_json_input_and_only_installs_json
+tests/test_materials.py::test_crud_revisions_and_independent_material_identity
+tests/test_materials.py::test_table_preserves_bom_crlf_codes_and_multiline
+tests/test_materials.py::test_windows_path_rejection[../output/x.csv]
+tests/test_materials.py::test_windows_path_rejection[/tmp/a]
+tests/test_materials.py::test_windows_path_rejection[a\\b]
+tests/test_materials.py::test_windows_path_rejection[a:b]
+tests/test_materials.py::test_windows_path_rejection[CON.txt]
+tests/test_materials.py::test_windows_path_rejection[x/.. /a]
+tests/test_materials.py::test_windows_path_rejection[x.]
+tests/test_materials.py::test_windows_path_rejection[.hidden]
+tests/test_materials.py::test_windows_path_rejection[x//y]
+tests/test_materials.py::test_windows_path_rejection[x/../y]
+tests/test_materials.py::test_validation_and_external_conflict_leave_files_unchanged
+tests/test_materials.py::test_text_line_endings_and_rename_restore
+tests/test_materials.py::test_interrupted_write_recovers_and_preserves_external_change
+tests/test_materials.py::test_http_token_host_conflict_and_stream_upload
+tests/test_materials.py::test_maintenance_next_steps_require_real_generation_and_active_entry
+tests/test_migrate_dimension_id_format.py::DimensionIdMigrationTests::test_migrates_pickup_suffix
+tests/test_migrate_dimension_id_format.py::DimensionIdMigrationTests::test_migrates_regular_and_atom_ids
+tests/test_model_members.py::test_rs7_alias_group_boundaries_and_independent_2026
+tests/test_model_members.py::test_year_gap_not_filled_between_combined_records
+tests/test_model_members.py::test_unknown_slash_is_not_split_or_declared_independent
+tests/test_model_members.py::test_alias_ambiguity_rejected
+tests/test_node_paths.py::test_legacy_recorded_paths_are_read_as_nodes_paths
+tests/test_node_paths.py::test_renamed_d1_recorded_paths_are_read_as_delivery_evaluation
+tests/test_node_paths.py::test_canonical_record_rewrites_nested_manifest_fields
+tests/test_node_paths.py::test_node_dir_name_strips_nodes_prefix
+tests/test_node_paths.py::test_unc_and_arbitrary_text_never_trigger_filesystem_lookup
+tests/test_node_paths.py::test_batch_of_handles_nodes_prefix_and_nested_nodes
+tests/test_pipeline_portal.py::test_overview_traces_real_pins_and_separate_site_states
+tests/test_pipeline_portal.py::test_events_retry_deduplicate_and_notes_survive_restart
+tests/test_pipeline_portal.py::test_files_preview_and_archived_provenance
+tests/test_pipeline_portal.py::test_local_http_preview_note_and_open
+tests/test_pipeline_portal.py::test_sha_search_covers_all_materials_and_uses_raw_input_digest
+tests/test_pipeline_portal.py::test_sha_search_finds_central_current_interface
+tests/test_publish_public.py::test_store_full_tables_go_to_us_full_dir
+tests/test_publish_public.py::test_us_compression_lines_go_to_compression_dir
+tests/test_publish_public.py::test_common_deliverables_are_grouped_by_responsibility
+tests/test_publish_public.py::test_regional_and_customizing_paths_keep_priority_over_common_grouping
+tests/test_publish_public.py::test_pickup_node_keeps_its_sku_cluster_location
+tests/test_publish_public.py::test_only_public_outputs_are_published
+tests/test_publish_public.py::test_public_output_must_be_released_first
+tests/test_publish_release.py::test_release_versions_artifact_files_and_publishes_stable_names
+tests/test_publish_release.py::test_rule_change_releases_lightweight_batch_referencing_previous_bytes
+tests/test_publish_release.py::test_release_references_matching_run_batch_output
+tests/test_publish_release.py::test_release_report_explains_csv_row_and_field_changes
+tests/test_publish_release.py::test_missing_declared_output_aborts_before_any_write
+tests/test_publish_release.py::test_release_writes_status_file_and_tampering_is_detected
+tests/test_publish_release.py::test_status_marks_node_stale_when_upstream_republished
+tests/test_publish_release.py::test_dry_run_does_not_touch_status_file
+tests/test_publish_release.py::test_default_release_skips_on_demand_nodes
+tests/test_publish_release.py::test_on_demand_node_is_not_stale_when_upstream_republished
+tests/test_publish_release.py::test_explicit_release_builds_only_selected_html
+tests/test_ru_pilot_delegated_review.py::DelegatedReviewTests::test_byte_count_and_unknown_decode_metadata_fail
+tests/test_ru_pilot_delegated_review.py::DelegatedReviewTests::test_changed_receipt_worker_source_and_final_bytes
+tests/test_ru_pilot_delegated_review.py::DelegatedReviewTests::test_cli_policy_opt_in_no_overwrite_and_unchanged_inputs
+tests/test_ru_pilot_delegated_review.py::DelegatedReviewTests::test_completion_and_verifier_claim_required
+tests/test_ru_pilot_delegated_review.py::DelegatedReviewTests::test_explicit_pass_front_view_observation_timestamp
+tests/test_ru_pilot_delegated_review.py::DelegatedReviewTests::test_full_get_needs_readback_and_decode_not_boolean
+tests/test_ru_pilot_delegated_review.py::DelegatedReviewTests::test_happy_path_returns_json_and_actual_binary_paths
+tests/test_ru_pilot_delegated_review.py::DelegatedReviewTests::test_mismatched_identity_or_final_binding
+tests/test_ru_pilot_delegated_review.py::DelegatedReviewTests::test_missing_one_full_get_and_legacy_container_supported
+tests/test_ru_pilot_delegated_review.py::DelegatedReviewTests::test_nonimage_cannot_pass_with_sha_only
+tests/test_ru_pilot_delegated_review.py::DelegatedReviewTests::test_output_alias_compatible
+tests/test_ru_pilot_delegated_review.py::DelegatedReviewTests::test_policy_allowlists_cannot_be_omitted
+tests/test_ru_pilot_delegated_review.py::DelegatedReviewTests::test_relative_review_and_proof_paths
+tests/test_ru_pilot_delegated_review.py::DelegatedReviewTests::test_replacement_pair_bound_to_machine_signoff
+tests/test_ru_pilot_delegated_review.py::DelegatedReviewTests::test_role_stage_allowlist_and_actor
+tests/test_ru_pilot_delegated_review.py::DelegatedReviewTests::test_root_registration_cannot_claim_visual_or_change_sha
+tests/test_ru_pilot_delegated_review.py::DelegatedReviewTests::test_snapshot_front_check_survives_removed_images_and_receipt
+tests/test_ru_pilot_delegated_review.py::DelegatedReviewTests::test_unknown_cannot_be_labeled_completed
+tests/test_ru_pilot_formal_unknown.py::FormalUnknownTests::test_both_current_unknown_records_reject_different_source_and_clearance
+tests/test_ru_pilot_formal_unknown.py::FormalUnknownTests::test_formal_registry_sha_mismatch_fails_closed
+tests/test_ru_pilot_formal_unknown.py::FormalUnknownTests::test_legacy_single_record_is_protected
+tests/test_ru_pilot_formal_unknown.py::FormalUnknownTests::test_no_register_preserves_old_different_source_retry
+tests/test_ru_pilot_formal_unknown.py::FormalUnknownTests::test_other_dimension_in_same_task_is_not_blanket_blocked
+tests/test_ru_pilot_formal_unknown.py::FormalUnknownTests::test_resolved_or_known_failed_record_does_not_block_new_source
+tests/test_ru_pilot_queue.py::QueueTests::test_concurrent_enqueue_and_claim_are_unique
+tests/test_ru_pilot_queue.py::QueueTests::test_outside_scope_rejected
+tests/test_ru_pilot_queue.py::QueueTests::test_sha_and_existing_import
+tests/test_ru_pilot_queue.py::QueueTests::test_watermark_hysteresis_and_review
+tests/test_ru_pilot_verification.py::VerificationQueueTests::test_changed_receipt_rejected
+tests/test_ru_pilot_verification.py::VerificationQueueTests::test_configure_paused_eagerly_migrates_only_ready_known_work
+tests/test_ru_pilot_verification.py::VerificationQueueTests::test_delegated_same_source_retry_needs_identity_lane_not_root
+tests/test_ru_pilot_verification.py::VerificationQueueTests::test_full_verification_and_idempotence
+tests/test_ru_pilot_verification.py::VerificationQueueTests::test_fullget_requires_actual_readback_not_true_flags
+tests/test_ru_pilot_verification.py::VerificationQueueTests::test_identity_inventory_watermark_counts_pending_and_ready
+tests/test_ru_pilot_verification.py::VerificationQueueTests::test_legacy_without_policy_stays_compatible
+tests/test_ru_pilot_verification.py::VerificationQueueTests::test_missing_evidence_completion_and_wrong_candidate_binding
+tests/test_ru_pilot_verification.py::VerificationQueueTests::test_pause_preserves_existing_lease_and_allows_completion_only
+tests/test_ru_pilot_verification.py::VerificationQueueTests::test_pending_cannot_skip_verification_or_lease
+tests/test_ru_pilot_verification.py::VerificationQueueTests::test_policy_enqueue_requires_identity_and_does_not_trust_injected_approval
+tests/test_ru_pilot_verification.py::VerificationQueueTests::test_policy_migrates_unapproved_ready_and_identity_only_can_release
+tests/test_ru_pilot_verification.py::VerificationQueueTests::test_raw_wrong_sha_owner_claim_and_identity_rejected
+tests/test_ru_pilot_verification.py::VerificationQueueTests::test_render_releases_producer_and_duplicate_is_idempotent
+tests/test_ru_pilot_verification.py::VerificationQueueTests::test_unknown_and_terminal_never_reassigned
+tests/test_ru_pilot_verification.py::VerificationQueueTests::test_v2_policy_stage_allowlists_are_enforced
+tests/test_ru_pilot_verification.py::VerificationQueueTests::test_verification_atomic_unique_and_resume
+tests/test_ru_pilot_verification.py::VerificationQueueTests::test_verification_package_cannot_be_replaced_or_rebound
+tests/test_ru_pilot_verification.py::VerificationQueueTests::test_verification_package_releases_slot_and_visual_uses_original_lease
+tests/test_rules_snapshot.py::test_snapshot_ignores_line_endings_and_scratch_files
+tests/test_rules_snapshot.py::test_release_records_rules_and_trace_flags_rule_edits
+tests/test_rules_snapshot.py::test_manifest_without_rules_is_not_stale
+tests/test_trace_pipeline.py::test_current_repo_traces_clean
+tests/test_validate_pipeline_structure.py::test_layers_must_match_longest_upstream_chain_and_prefix
+tests/test_validate_pipeline_structure.py::test_cycle_is_reported
+tests/test_validate_pipeline_structure.py::test_m0_is_an_explicit_branch_after_structure_review
+tests/test_validate_pipeline_structure.py::test_triggers_must_be_declared_and_auto_nodes_cannot_depend_on_demand_nodes
+tests/test_validate_pipeline_structure.py::test_repository_pipeline_is_valid
+tests/test_validate_pipeline_structure.py::test_pipeline_manifest_is_owned_by_last_node
+tests/test_validate_pipeline_structure.py::test_code_layout_rejects_loose_scripts_and_missing_entries
+tests/test_validate_pipeline_structure.py::test_public_outputs_must_be_explicit_registered_and_publishable
+
+=================================== ERRORS ====================================
+_____________ ERROR collecting tests/test_ru_pilot_front_gate.py ______________
+ImportError while importing test module 'D:\Home\Repo\all_cars_data\tests\test_ru_pilot_front_gate.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\hzwlc\AppData\Local\Python\pythoncore-3.14-64\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_ru_pilot_front_gate.py:16: in <module>
+    import ru_pilot_publish as publish
+scripts\ru_pilot_publish.py:23: in <module>
+    from ru_pilot_queue import DEFAULT_CHECKPOINT, load_scope
+scripts\ru_pilot_queue.py:8: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+_______________ ERROR collecting tests/test_ru_pilot_install.py _______________
+ImportError while importing test module 'D:\Home\Repo\all_cars_data\tests\test_ru_pilot_install.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\hzwlc\AppData\Local\Python\pythoncore-3.14-64\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_ru_pilot_install.py:12: in <module>
+    import ru_pilot_install as installer
+scripts\ru_pilot_install.py:9: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+__________ ERROR collecting tests/test_ru_pilot_metrics_outcomes.py ___________
+ImportError while importing test module 'D:\Home\Repo\all_cars_data\tests\test_ru_pilot_metrics_outcomes.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\hzwlc\AppData\Local\Python\pythoncore-3.14-64\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_ru_pilot_metrics_outcomes.py:5: in <module>
+    m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts\ru_pilot_metrics.py:11: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+______________ ERROR collecting tests/test_ru_pilot_preflight.py ______________
+ImportError while importing test module 'D:\Home\Repo\all_cars_data\tests\test_ru_pilot_preflight.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\hzwlc\AppData\Local\Python\pythoncore-3.14-64\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_ru_pilot_preflight.py:21: in <module>
+    import ru_pilot_queue as queue
+scripts\ru_pilot_queue.py:8: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+__________ ERROR collecting tests/test_ru_pilot_publish_delegated.py __________
+ImportError while importing test module 'D:\Home\Repo\all_cars_data\tests\test_ru_pilot_publish_delegated.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\hzwlc\AppData\Local\Python\pythoncore-3.14-64\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_ru_pilot_publish_delegated.py:11: in <module>
+    import ru_pilot_publish as publish
+scripts\ru_pilot_publish.py:23: in <module>
+    from ru_pilot_queue import DEFAULT_CHECKPOINT, load_scope
+scripts\ru_pilot_queue.py:8: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+____________ ERROR collecting tests/test_ru_pilot_requeue_held.py _____________
+ImportError while importing test module 'D:\Home\Repo\all_cars_data\tests\test_ru_pilot_requeue_held.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\hzwlc\AppData\Local\Python\pythoncore-3.14-64\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_ru_pilot_requeue_held.py:16: in <module>
+    import ru_pilot_queue as queue
+scripts\ru_pilot_queue.py:8: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+_______________ ERROR collecting tests/test_ru_pilot_retake.py ________________
+ImportError while importing test module 'D:\Home\Repo\all_cars_data\tests\test_ru_pilot_retake.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\hzwlc\AppData\Local\Python\pythoncore-3.14-64\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_ru_pilot_retake.py:19: in <module>
+    import ru_pilot_queue as queue
+scripts\ru_pilot_queue.py:8: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+___________ ERROR collecting tests/test_ru_pilot_retake_pointer.py ____________
+ImportError while importing test module 'D:\Home\Repo\all_cars_data\tests\test_ru_pilot_retake_pointer.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\hzwlc\AppData\Local\Python\pythoncore-3.14-64\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_ru_pilot_retake_pointer.py:17: in <module>
+    import ru_pilot_publish as publish
+scripts\ru_pilot_publish.py:23: in <module>
+    from ru_pilot_queue import DEFAULT_CHECKPOINT, load_scope
+scripts\ru_pilot_queue.py:8: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+=========================== short test summary info ===========================
+ERROR tests/test_ru_pilot_front_gate.py
+ERROR tests/test_ru_pilot_install.py
+ERROR tests/test_ru_pilot_metrics_outcomes.py
+ERROR tests/test_ru_pilot_preflight.py
+ERROR tests/test_ru_pilot_publish_delegated.py
+ERROR tests/test_ru_pilot_requeue_held.py
+ERROR tests/test_ru_pilot_retake.py
+ERROR tests/test_ru_pilot_retake_pointer.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 8 errors during collection !!!!!!!!!!!!!!!!!!!
+155 tests collected, 8 errors in 1.89s

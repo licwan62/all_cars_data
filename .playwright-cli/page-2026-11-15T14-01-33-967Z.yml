@@ -1,0 +1,745 @@
+- generic [ref=f1e1]:
+  - complementary [ref=f1e2]:
+    - generic [ref=f1e3]: 链接运营
+    - navigation "业务对象" [ref=f1e4]:
+      - button "经营与补货" [active] [ref=f1e5] [cursor=pointer]
+      - button "发货与未发出计划" [ref=f1e6] [cursor=pointer]
+      - button "销量趋势依据" [ref=f1e7] [cursor=pointer]
+      - button "库存与在途" [ref=f1e8] [cursor=pointer]
+      - button "差评处理" [ref=f1e9] [cursor=pointer]
+      - button "关键词表现" [ref=f1e10] [cursor=pointer]
+    - generic [ref=f1e11]: 数据版本 20261115_39
+  - main [ref=f1e12]:
+    - generic [ref=f1e13]:
+      - generic [ref=f1e14]:
+        - heading "经营与补货" [level=1] [ref=f1e2786]
+        - generic [ref=f1e16]: 短观察期降低订单权重并加入点击，五天样本按14天折减。当前库存按上一波发货量计算。
+      - button "导出当前记录" [ref=f1e17] [cursor=pointer]
+    - generic [ref=f1e18]:
+      - combobox "链接" [ref=f1e19]:
+        - option "全部"
+        - option "皮卡" [selected]
+        - option "老车"
+        - option "普通车"
+      - combobox "批次" [ref=f1e20]:
+        - option "全部批次" [selected]
+        - option "皮卡-20260820"
+      - textbox "搜索" [ref=f1e21]:
+        - /placeholder: 搜索 SKU、车型或状态
+    - generic [ref=f1e22]:
+      - generic [ref=f1e2787]:
+        - strong [ref=f1e2788]: "108"
+        - text: 当前记录
+      - generic [ref=f1e2789]:
+        - strong [ref=f1e2790]: "91"
+        - text: 可计算补货
+      - generic [ref=f1e2791]:
+        - strong [ref=f1e2792]: "2"
+        - text: 停发
+    - generic [ref=f1e29]:
+      - strong [ref=f1e30]: 本次发货计划
+      - generic [ref=f1e31]:
+        - generic [ref=f1e32]:
+          - text: 总发货量
+          - spinbutton "总发货量" [ref=f1e33]: "20"
+        - button "分配到当前记录" [ref=f1e34] [cursor=pointer]
+        - button "恢复算法建议" [ref=f1e35] [cursor=pointer]
+        - button "导出发货计划" [ref=f1e36] [cursor=pointer]
+      - generic [ref=f1e37]: 输入总量后按需求缺口分配，逐项修改最终发货量。点击记录查看计算依据。
+      - status [ref=f1e38]: 计划总量 20 件，当前分配 20 件，差额 0 件。
+    - region "业务记录" [ref=f1e39]:
+      - article "GMC Sierra 1500 2019-2026 Crew SB(5.8')" [ref=f1e2793] [cursor=pointer]:
+        - generic [ref=f1e2794]:
+          - heading "GMC Sierra 1500 2019-2026 Crew SB(5.8')" [level=3] [ref=f1e2795]
+          - generic [ref=f1e2796]: 皮卡 · TO-BK_GMC_Srr1500_CRE_B58_Y1926_PK-XL
+          - generic [ref=f1e2797]:
+            - generic [ref=f1e2798]:
+              - text: 订单
+              - generic [ref=f1e2799]: "0.0"
+            - generic [ref=f1e2800]:
+              - text: 点击
+              - generic [ref=f1e2801]: "0.0"
+            - generic [ref=f1e2802]:
+              - text: 当前库存
+              - generic [ref=f1e2803]: "3"
+            - generic [ref=f1e2804]:
+              - text: 建议发货
+              - generic [ref=f1e2805]: "0"
+          - generic [ref=f1e2806]: 可供人工决策
+        - generic [ref=f1e2807]:
+          - generic [ref=f1e2808]:
+            - text: 最终发货
+            - spinbutton "最终发货 TO-BK_GMC_Srr1500_CRE_B58_Y1926_PK-XL" [ref=f1e2809]: "0"
+          - generic [ref=f1e2810]: 已人工分配
+      - article "GMC Sierra 1500 2019-2026 Regular SB(6.6')" [ref=f1e2811] [cursor=pointer]:
+        - generic [ref=f1e2812]:
+          - heading "GMC Sierra 1500 2019-2026 Regular SB(6.6')" [level=3] [ref=f1e2813]
+          - generic [ref=f1e2814]: 皮卡 · TO-BK_GMC_Srr1500_REG_B66_Y1926_PK-M+
+          - generic [ref=f1e2815]:
+            - generic [ref=f1e2816]:
+              - text: 订单
+              - generic [ref=f1e2817]: "0.0"
+            - generic [ref=f1e2818]:
+              - text: 点击
+              - generic [ref=f1e2819]: "0.0"
+            - generic [ref=f1e2820]:
+              - text: 当前库存
+              - generic [ref=f1e2821]: "3"
+            - generic [ref=f1e2822]:
+              - text: 建议发货
+              - generic [ref=f1e2823]: "0"
+          - generic [ref=f1e2824]: 可供人工决策
+        - generic [ref=f1e2825]:
+          - generic [ref=f1e2826]:
+            - text: 最终发货
+            - spinbutton "最终发货 TO-BK_GMC_Srr1500_REG_B66_Y1926_PK-M+" [ref=f1e2827]: "0"
+          - generic [ref=f1e2828]: 已人工分配
+      - article "Chevy C/K DRW 1988-2000 Extended LB(8')" [ref=f1e2829] [cursor=pointer]:
+        - generic [ref=f1e2830]:
+          - heading "Chevy C/K DRW 1988-2000 Extended LB(8')" [level=3] [ref=f1e2831]
+          - generic [ref=f1e2832]: 皮卡 · TO-BK_CHE_C/K_DRW_EXT_B80_Y8800_PK-XL
+          - generic [ref=f1e2833]:
+            - generic [ref=f1e2834]:
+              - text: 订单
+              - generic [ref=f1e2835]: "0.0"
+            - generic [ref=f1e2836]:
+              - text: 点击
+              - generic [ref=f1e2837]: "0.0"
+            - generic [ref=f1e2838]:
+              - text: 当前库存
+              - generic [ref=f1e2839]: "3"
+            - generic [ref=f1e2840]:
+              - text: 建议发货
+              - generic [ref=f1e2841]: "0"
+          - generic [ref=f1e2842]: 可供人工决策
+        - generic [ref=f1e2843]:
+          - generic [ref=f1e2844]:
+            - text: 最终发货
+            - spinbutton "最终发货 TO-BK_CHE_C/K_DRW_EXT_B80_Y8800_PK-XL" [ref=f1e2845]: "0"
+          - generic [ref=f1e2846]: 已人工分配
+      - article "Chevy Avalanche 2002-2013 Crew SB(5.3')" [ref=f1e2847] [cursor=pointer]:
+        - generic [ref=f1e2848]:
+          - heading "Chevy Avalanche 2002-2013 Crew SB(5.3')" [level=3] [ref=f1e2849]
+          - generic [ref=f1e2850]: 皮卡 · TO-BK_CHE_vlnch_CRE_B53_Y0213_PK-M+
+          - generic [ref=f1e2851]:
+            - generic [ref=f1e2852]:
+              - text: 订单
+              - generic [ref=f1e2853]: "4.0"
+            - generic [ref=f1e2854]:
+              - text: 点击
+              - generic [ref=f1e2855]: "6.0"
+            - generic [ref=f1e2856]:
+              - text: 当前库存
+              - generic [ref=f1e2857]: "3"
+            - generic [ref=f1e2858]:
+              - text: 建议发货
+              - generic [ref=f1e2859]: "8"
+          - generic [ref=f1e2860]: 可供人工决策
+        - generic [ref=f1e2861]:
+          - generic [ref=f1e2862]:
+            - text: 最终发货
+            - spinbutton "最终发货 TO-BK_CHE_vlnch_CRE_B53_Y0213_PK-M+" [ref=f1e2863]: "20"
+          - generic [ref=f1e2864]: 已人工分配
+      - article "Chevy C/K Longhorn 1968-1972 Regular LB(8.5')" [ref=f1e2865] [cursor=pointer]:
+        - generic [ref=f1e2866]:
+          - heading "Chevy C/K Longhorn 1968-1972 Regular LB(8.5')" [level=3] [ref=f1e2867]
+          - generic [ref=f1e2868]: 皮卡 · TO-BK_CHE_C/K_REG_B85_Y6872_PK-M+
+          - generic [ref=f1e2869]:
+            - generic [ref=f1e2870]:
+              - text: 订单
+              - generic [ref=f1e2871]: "0.0"
+            - generic [ref=f1e2872]:
+              - text: 点击
+              - generic [ref=f1e2873]: "0.0"
+            - generic [ref=f1e2874]:
+              - text: 当前库存
+              - generic [ref=f1e2875]: "3"
+            - generic [ref=f1e2876]:
+              - text: 建议发货
+              - generic [ref=f1e2877]: "0"
+          - generic [ref=f1e2878]: 可供人工决策
+        - generic [ref=f1e2879]:
+          - generic [ref=f1e2880]:
+            - text: 最终发货
+            - spinbutton "最终发货 TO-BK_CHE_C/K_REG_B85_Y6872_PK-M+" [ref=f1e2881]: "0"
+          - generic [ref=f1e2882]: 已人工分配
+      - article "Ram 1500 Classic 2019-2023 Crew SB(5.6')" [ref=f1e2883] [cursor=pointer]:
+        - generic [ref=f1e2884]:
+          - heading "Ram 1500 Classic 2019-2023 Crew SB(5.6')" [level=3] [ref=f1e2885]
+          - generic [ref=f1e2886]: 皮卡 · TO-BK_RAM_1500_CRE_B56_Y1923_PK-L
+          - generic [ref=f1e2887]:
+            - generic [ref=f1e2888]:
+              - text: 订单
+              - generic [ref=f1e2889]: "0.0"
+            - generic [ref=f1e2890]:
+              - text: 点击
+              - generic [ref=f1e2891]: "0.0"
+            - generic [ref=f1e2892]:
+              - text: 当前库存
+              - generic [ref=f1e2893]: "3"
+            - generic [ref=f1e2894]:
+              - text: 建议发货
+              - generic [ref=f1e2895]: "0"
+          - generic [ref=f1e2896]: 可供人工决策
+        - generic [ref=f1e2897]:
+          - generic [ref=f1e2898]:
+            - text: 最终发货
+            - spinbutton "最终发货 TO-BK_RAM_1500_CRE_B56_Y1923_PK-L" [ref=f1e2899]: "0"
+          - generic [ref=f1e2900]: 已人工分配
+      - article "Ford F-250/F-350 SD 2001-2022 SuperCab LB(8')" [ref=f1e2901] [cursor=pointer]:
+        - generic [ref=f1e2902]:
+          - heading "Ford F-250/F-350 SD 2001-2022 SuperCab LB(8')" [level=3] [ref=f1e2903]
+          - generic [ref=f1e2904]: 皮卡 · TO-BK_FOR_F250_SCB_B80_Y0116_PK-XXL
+          - generic [ref=f1e2905]:
+            - generic [ref=f1e2906]:
+              - text: 订单
+              - generic [ref=f1e2907]: "0.0"
+            - generic [ref=f1e2908]:
+              - text: 点击
+              - generic [ref=f1e2909]: "0.0"
+            - generic [ref=f1e2910]:
+              - text: 当前库存
+              - generic [ref=f1e2911]: "15"
+            - generic [ref=f1e2912]:
+              - text: 建议发货
+              - generic [ref=f1e2913]: —
+          - generic [ref=f1e2914]: 车型配置或年份依据待核对；车型潜力/销量依据待核对
+        - generic [ref=f1e2915]:
+          - generic [ref=f1e2916]:
+            - text: 最终发货
+            - spinbutton "最终发货 TO-BK_FOR_F250_SCB_B80_Y0116_PK-XXL" [disabled] [ref=f1e2917]: "0"
+          - generic [ref=f1e2918]: 算法建议
+      - article "Toyota Tacoma 2003-2015 Double SB(5')" [ref=f1e2919] [cursor=pointer]:
+        - generic [ref=f1e2920]:
+          - heading "Toyota Tacoma 2003-2015 Double SB(5')" [level=3] [ref=f1e2921]
+          - generic [ref=f1e2922]: 皮卡 · TO-BK_TOY_Tacoma_DBL_B50_Y0315_PK-M
+          - generic [ref=f1e2923]:
+            - generic [ref=f1e2924]:
+              - text: 订单
+              - generic [ref=f1e2925]: "0.0"
+            - generic [ref=f1e2926]:
+              - text: 点击
+              - generic [ref=f1e2927]: "0.0"
+            - generic [ref=f1e2928]:
+              - text: 当前库存
+              - generic [ref=f1e2929]: "3"
+            - generic [ref=f1e2930]:
+              - text: 建议发货
+              - generic [ref=f1e2931]: —
+          - generic [ref=f1e2932]: 车型配置或年份依据待核对；车型潜力/销量依据待核对
+        - generic [ref=f1e2933]:
+          - generic [ref=f1e2934]:
+            - text: 最终发货
+            - spinbutton "最终发货 TO-BK_TOY_Tacoma_DBL_B50_Y0315_PK-M" [disabled] [ref=f1e2935]: "0"
+          - generic [ref=f1e2936]: 算法建议
+      - article "Ford F-150 21-26 SuperCrew SB(5.5') Incl.Raptor" [ref=f1e2937] [cursor=pointer]:
+        - generic [ref=f1e2938]:
+          - heading "Ford F-150 21-26 SuperCrew SB(5.5') Incl.Raptor" [level=3] [ref=f1e2939]
+          - generic [ref=f1e2940]: 皮卡 · TO-BK_FOR_F150_SCR_B55_Y2126_PK-XL
+          - generic [ref=f1e2941]:
+            - generic [ref=f1e2942]:
+              - text: 订单
+              - generic [ref=f1e2943]: "0.0"
+            - generic [ref=f1e2944]:
+              - text: 点击
+              - generic [ref=f1e2945]: "2.0"
+            - generic [ref=f1e2946]:
+              - text: 当前库存
+              - generic [ref=f1e2947]: "6"
+            - generic [ref=f1e2948]:
+              - text: 建议发货
+              - generic [ref=f1e2949]: —
+          - generic [ref=f1e2950]: 车型身份跨SKU重叠，需核对归属
+        - generic [ref=f1e2951]:
+          - generic [ref=f1e2952]:
+            - text: 最终发货
+            - spinbutton "最终发货 TO-BK_FOR_F150_SCR_B55_Y2126_PK-XL" [disabled] [ref=f1e2953]: "0"
+          - generic [ref=f1e2954]: 算法建议
+      - article "Toyota Tundra 2000-2017 Regular LB(8'-8.1')" [ref=f1e2955] [cursor=pointer]:
+        - generic [ref=f1e2956]:
+          - heading "Toyota Tundra 2000-2017 Regular LB(8'-8.1')" [level=3] [ref=f1e2957]
+          - generic [ref=f1e2958]: 皮卡 · TO-BK_TOY_Tndr_REG_B80-81_Y0017_PK-L
+          - generic [ref=f1e2959]:
+            - generic [ref=f1e2960]:
+              - text: 订单
+              - generic [ref=f1e2961]: "0.0"
+            - generic [ref=f1e2962]:
+              - text: 点击
+              - generic [ref=f1e2963]: "0.0"
+            - generic [ref=f1e2964]:
+              - text: 当前库存
+              - generic [ref=f1e2965]: "3"
+            - generic [ref=f1e2966]:
+              - text: 建议发货
+              - generic [ref=f1e2967]: "0"
+          - generic [ref=f1e2968]: 可供人工决策
+        - generic [ref=f1e2969]:
+          - generic [ref=f1e2970]:
+            - text: 最终发货
+            - spinbutton "最终发货 TO-BK_TOY_Tndr_REG_B80-81_Y0017_PK-L" [ref=f1e2971]: "0"
+          - generic [ref=f1e2972]: 已人工分配
+      - article "Ford F-150 2009-2026 SuperCrew SB(6.5')" [ref=f1e2973] [cursor=pointer]:
+        - generic [ref=f1e2974]:
+          - heading "Ford F-150 2009-2026 SuperCrew SB(6.5')" [level=3] [ref=f1e2975]
+          - generic [ref=f1e2976]: 皮卡 · TO-BK_FOR_F150_SCR_B65_Y1523_PK-XL
+          - generic [ref=f1e2977]:
+            - generic [ref=f1e2978]:
+              - text: 订单
+              - generic [ref=f1e2979]: "0.0"
+            - generic [ref=f1e2980]:
+              - text: 点击
+              - generic [ref=f1e2981]: "0.0"
+            - generic [ref=f1e2982]:
+              - text: 当前库存
+              - generic [ref=f1e2983]: "6"
+            - generic [ref=f1e2984]:
+              - text: 建议发货
+              - generic [ref=f1e2985]: —
+          - generic [ref=f1e2986]: 车型配置或年份依据待核对；车型潜力/销量依据待核对
+        - generic [ref=f1e2987]:
+          - generic [ref=f1e2988]:
+            - text: 最终发货
+            - spinbutton "最终发货 TO-BK_FOR_F150_SCR_B65_Y1523_PK-XL" [disabled] [ref=f1e2989]: "0"
+          - generic [ref=f1e2990]: 算法建议
+      - article "Ford Ranger 1998-2011 SuperCab LB(7')" [ref=f1e2991] [cursor=pointer]:
+        - generic [ref=f1e2992]:
+          - heading "Ford Ranger 1998-2011 SuperCab LB(7')" [level=3] [ref=f1e2993]
+          - generic [ref=f1e2994]: 皮卡 · TO-BK_FOR_Ranger_SCB_B70_Y9811_PK-M
+          - generic [ref=f1e2995]:
+            - generic [ref=f1e2996]:
+              - text: 订单
+              - generic [ref=f1e2997]: "0.0"
+            - generic [ref=f1e2998]:
+              - text: 点击
+              - generic [ref=f1e2999]: "0.0"
+            - generic [ref=f1e3000]:
+              - text: 当前库存
+              - generic [ref=f1e3001]: "6"
+            - generic [ref=f1e3002]:
+              - text: 建议发货
+              - generic [ref=f1e3003]: —
+          - generic [ref=f1e3004]: 车型潜力/销量依据待核对
+        - generic [ref=f1e3005]:
+          - generic [ref=f1e3006]:
+            - text: 最终发货
+            - spinbutton "最终发货 TO-BK_FOR_Ranger_SCB_B70_Y9811_PK-M" [disabled] [ref=f1e3007]: "0"
+          - generic [ref=f1e3008]: 算法建议
+      - article "Ford F-150 1992-1998 SuperCab LB(8')" [ref=f1e3009] [cursor=pointer]:
+        - generic [ref=f1e3010]:
+          - heading "Ford F-150 1992-1998 SuperCab LB(8')" [level=3] [ref=f1e3011]
+          - generic [ref=f1e3012]: 皮卡 · TO-BK_FOR_F150_SCB_B80_Y9298_PK-XL
+          - generic [ref=f1e3013]:
+            - generic [ref=f1e3014]:
+              - text: 订单
+              - generic [ref=f1e3015]: "0.0"
+            - generic [ref=f1e3016]:
+              - text: 点击
+              - generic [ref=f1e3017]: "0.0"
+            - generic [ref=f1e3018]:
+              - text: 当前库存
+              - generic [ref=f1e3019]: "6"
+            - generic [ref=f1e3020]:
+              - text: 建议发货
+              - generic [ref=f1e3021]: "0"
+          - generic [ref=f1e3022]: 可供人工决策
+        - generic [ref=f1e3023]:
+          - generic [ref=f1e3024]:
+            - text: 最终发货
+            - spinbutton "最终发货 TO-BK_FOR_F150_SCB_B80_Y9298_PK-XL" [ref=f1e3025]: "0"
+          - generic [ref=f1e3026]: 已人工分配
+      - article "Toyota Tacoma 2016-2026 Double SB(5')" [ref=f1e3027] [cursor=pointer]:
+        - generic [ref=f1e3028]:
+          - heading "Toyota Tacoma 2016-2026 Double SB(5')" [level=3] [ref=f1e3029]
+          - generic [ref=f1e3030]: 皮卡 · TO-BK_TOY_Tacoma_DBL_B50_Y1626_PK-M+
+          - generic [ref=f1e3031]:
+            - generic [ref=f1e3032]:
+              - text: 订单
+              - generic [ref=f1e3033]: "0.0"
+            - generic [ref=f1e3034]:
+              - text: 点击
+              - generic [ref=f1e3035]: "0.0"
+            - generic [ref=f1e3036]:
+              - text: 当前库存
+              - generic [ref=f1e3037]: "6"
+            - generic [ref=f1e3038]:
+              - text: 建议发货
+              - generic [ref=f1e3039]: "0"
+          - generic [ref=f1e3040]: 可供人工决策
+        - generic [ref=f1e3041]:
+          - generic [ref=f1e3042]:
+            - text: 最终发货
+            - spinbutton "最终发货 TO-BK_TOY_Tacoma_DBL_B50_Y1626_PK-M+" [ref=f1e3043]: "0"
+          - generic [ref=f1e3044]: 已人工分配
+      - article "Toyota Tacoma 2005-2015 Double LB(6')" [ref=f1e3045] [cursor=pointer]:
+        - generic [ref=f1e3046]:
+          - heading "Toyota Tacoma 2005-2015 Double LB(6')" [level=3] [ref=f1e3047]
+          - generic [ref=f1e3048]: 皮卡 · TO-BK_TOY_Tacoma_DBL_B60_Y0515_PK-M+
+          - generic [ref=f1e3049]:
+            - generic [ref=f1e3050]:
+              - text: 订单
+              - generic [ref=f1e3051]: "0.0"
+            - generic [ref=f1e3052]:
+              - text: 点击
+              - generic [ref=f1e3053]: "0.0"
+            - generic [ref=f1e3054]:
+              - text: 当前库存
+              - generic [ref=f1e3055]: "3"
+            - generic [ref=f1e3056]:
+              - text: 建议发货
+              - generic [ref=f1e3057]: "0"
+          - generic [ref=f1e3058]: 可供人工决策
+        - generic [ref=f1e3059]:
+          - generic [ref=f1e3060]:
+            - text: 最终发货
+            - spinbutton "最终发货 TO-BK_TOY_Tacoma_DBL_B60_Y0515_PK-M+" [ref=f1e3061]: "0"
+          - generic [ref=f1e3062]: 已人工分配
+      - article "Chevy C/K 1988-2000 Extended LB(8')" [ref=f1e3063] [cursor=pointer]:
+        - generic [ref=f1e3064]:
+          - heading "Chevy C/K 1988-2000 Extended LB(8')" [level=3] [ref=f1e3065]
+          - generic [ref=f1e3066]: 皮卡 · TO-BK_CHE_C/K_EXT_B80_Y8800_PK-XL
+          - generic [ref=f1e3067]:
+            - generic [ref=f1e3068]:
+              - text: 订单
+              - generic [ref=f1e3069]: "0.0"
+            - generic [ref=f1e3070]:
+              - text: 点击
+              - generic [ref=f1e3071]: "0.0"
+            - generic [ref=f1e3072]:
+              - text: 当前库存
+              - generic [ref=f1e3073]: "3"
+            - generic [ref=f1e3074]:
+              - text: 建议发货
+              - generic [ref=f1e3075]: "0"
+          - generic [ref=f1e3076]: 可供人工决策
+        - generic [ref=f1e3077]:
+          - generic [ref=f1e3078]:
+            - text: 最终发货
+            - spinbutton "最终发货 TO-BK_CHE_C/K_EXT_B80_Y8800_PK-XL" [ref=f1e3079]: "0"
+          - generic [ref=f1e3080]: 已人工分配
+      - article "Dodge Dakota 2000-2011 Club/Quad SB(5.2')" [ref=f1e3081] [cursor=pointer]:
+        - generic [ref=f1e3082]:
+          - heading "Dodge Dakota 2000-2011 Club/Quad SB(5.2')" [level=3] [ref=f1e3083]
+          - generic [ref=f1e3084]: 皮卡 · TO-BK_DOD_Dkt_CLB/QAD_B52_Y0011_PK-M+
+          - generic [ref=f1e3085]:
+            - generic [ref=f1e3086]:
+              - text: 订单
+              - generic [ref=f1e3087]: "0.0"
+            - generic [ref=f1e3088]:
+              - text: 点击
+              - generic [ref=f1e3089]: "0.0"
+            - generic [ref=f1e3090]:
+              - text: 当前库存
+              - generic [ref=f1e3091]: "3"
+            - generic [ref=f1e3092]:
+              - text: 建议发货
+              - generic [ref=f1e3093]: —
+          - generic [ref=f1e3094]: 车型潜力/销量依据待核对
+        - generic [ref=f1e3095]:
+          - generic [ref=f1e3096]:
+            - text: 最终发货
+            - spinbutton "最终发货 TO-BK_DOD_Dkt_CLB/QAD_B52_Y0011_PK-M+" [disabled] [ref=f1e3097]: "0"
+          - generic [ref=f1e3098]: 算法建议
+      - article "Ford F-150 1997-2026 SuperCab SB(6.5')" [ref=f1e3099] [cursor=pointer]:
+        - generic [ref=f1e3100]:
+          - heading "Ford F-150 1997-2026 SuperCab SB(6.5')" [level=3] [ref=f1e3101]
+          - generic [ref=f1e3102]: 皮卡 · TO-BK_FOR_F150_SCB_B65_Y9726_PK-L
+          - generic [ref=f1e3103]:
+            - generic [ref=f1e3104]:
+              - text: 订单
+              - generic [ref=f1e3105]: "0.0"
+            - generic [ref=f1e3106]:
+              - text: 点击
+              - generic [ref=f1e3107]: "0.0"
+            - generic [ref=f1e3108]:
+              - text: 当前库存
+              - generic [ref=f1e3109]: "24"
+            - generic [ref=f1e3110]:
+              - text: 建议发货
+              - generic [ref=f1e3111]: "0"
+          - generic [ref=f1e3112]: 可供人工决策
+        - generic [ref=f1e3113]:
+          - generic [ref=f1e3114]:
+            - text: 最终发货
+            - spinbutton "最终发货 TO-BK_FOR_F150_SCB_B65_Y9726_PK-L" [ref=f1e3115]: "0"
+          - generic [ref=f1e3116]: 已人工分配
+      - article "Ford F-250/F-350 SD 2011-2026 SuperCab SB(6.8')" [ref=f1e3117] [cursor=pointer]:
+        - generic [ref=f1e3118]:
+          - heading "Ford F-250/F-350 SD 2011-2026 SuperCab SB(6.8')" [level=3] [ref=f1e3119]
+          - generic [ref=f1e3120]: 皮卡 · TO-BK_FOR_F250_SCB_B68_Y1126_PK-XL
+          - generic [ref=f1e3121]:
+            - generic [ref=f1e3122]:
+              - text: 订单
+              - generic [ref=f1e3123]: "0.0"
+            - generic [ref=f1e3124]:
+              - text: 点击
+              - generic [ref=f1e3125]: "0.0"
+            - generic [ref=f1e3126]:
+              - text: 当前库存
+              - generic [ref=f1e3127]: "12"
+            - generic [ref=f1e3128]:
+              - text: 建议发货
+              - generic [ref=f1e3129]: "0"
+          - generic [ref=f1e3130]: 可供人工决策
+        - generic [ref=f1e3131]:
+          - generic [ref=f1e3132]:
+            - text: 最终发货
+            - spinbutton "最终发货 TO-BK_FOR_F250_SCB_B68_Y1126_PK-XL" [ref=f1e3133]: "0"
+          - generic [ref=f1e3134]: 已人工分配
+      - article "Chevy El Camino 1964-1972/1978-1987 Reg Bed(6.5')" [ref=f1e3135] [cursor=pointer]:
+        - generic [ref=f1e3136]:
+          - heading "Chevy El Camino 1964-1972/1978-1987 Reg Bed(6.5')" [level=3] [ref=f1e3137]
+          - generic [ref=f1e3138]: 皮卡 · TO-BK_CHE_ElCamino_REG_B65_Y6487_PK-M
+          - generic [ref=f1e3139]:
+            - generic [ref=f1e3140]:
+              - text: 订单
+              - generic [ref=f1e3141]: "0.0"
+            - generic [ref=f1e3142]:
+              - text: 点击
+              - generic [ref=f1e3143]: "0.0"
+            - generic [ref=f1e3144]:
+              - text: 当前库存
+              - generic [ref=f1e3145]: "3"
+            - generic [ref=f1e3146]:
+              - text: 建议发货
+              - generic [ref=f1e3147]: "0"
+          - generic [ref=f1e3148]: 停发：尺码不合适
+        - generic [ref=f1e3149]:
+          - generic [ref=f1e3150]:
+            - text: 最终发货
+            - spinbutton "最终发货 TO-BK_CHE_ElCamino_REG_B65_Y6487_PK-M" [disabled] [ref=f1e3151]: "0"
+          - generic [ref=f1e3152]: 算法建议
+      - article "Ford F-150 1994-1995 SuperCab SB(6.5')" [ref=f1e3153] [cursor=pointer]:
+        - generic [ref=f1e3154]:
+          - heading "Ford F-150 1994-1995 SuperCab SB(6.5')" [level=3] [ref=f1e3155]
+          - generic [ref=f1e3156]: 皮卡 · TO-BK_FOR_F150_SCB_B65_Y9495_PK-M+
+          - generic [ref=f1e3157]:
+            - generic [ref=f1e3158]:
+              - text: 订单
+              - generic [ref=f1e3159]: "0.0"
+            - generic [ref=f1e3160]:
+              - text: 点击
+              - generic [ref=f1e3161]: "0.0"
+            - generic [ref=f1e3162]:
+              - text: 当前库存
+              - generic [ref=f1e3163]: "3"
+            - generic [ref=f1e3164]:
+              - text: 建议发货
+              - generic [ref=f1e3165]: "0"
+          - generic [ref=f1e3166]: 可供人工决策
+        - generic [ref=f1e3167]:
+          - generic [ref=f1e3168]:
+            - text: 最终发货
+            - spinbutton "最终发货 TO-BK_FOR_F150_SCB_B65_Y9495_PK-M+" [ref=f1e3169]: "0"
+          - generic [ref=f1e3170]: 已人工分配
+      - article "Ford F-100 1974-1979 SuperCab LB(8')" [ref=f1e3171] [cursor=pointer]:
+        - generic [ref=f1e3172]:
+          - heading "Ford F-100 1974-1979 SuperCab LB(8')" [level=3] [ref=f1e3173]
+          - generic [ref=f1e3174]: 皮卡 · TO-BK_FOR_F100_SCB_B80_Y7479_PK-XL
+          - generic [ref=f1e3175]:
+            - generic [ref=f1e3176]:
+              - text: 订单
+              - generic [ref=f1e3177]: "0.0"
+            - generic [ref=f1e3178]:
+              - text: 点击
+              - generic [ref=f1e3179]: "0.0"
+            - generic [ref=f1e3180]:
+              - text: 当前库存
+              - generic [ref=f1e3181]: "3"
+            - generic [ref=f1e3182]:
+              - text: 建议发货
+              - generic [ref=f1e3183]: "0"
+          - generic [ref=f1e3184]: 可供人工决策
+        - generic [ref=f1e3185]:
+          - generic [ref=f1e3186]:
+            - text: 最终发货
+            - spinbutton "最终发货 TO-BK_FOR_F100_SCB_B80_Y7479_PK-XL" [ref=f1e3187]: "0"
+          - generic [ref=f1e3188]: 已人工分配
+      - article "Dodge Dakota 1987-1999 Regular LB(8')" [ref=f1e3189] [cursor=pointer]:
+        - generic [ref=f1e3190]:
+          - heading "Dodge Dakota 1987-1999 Regular LB(8')" [level=3] [ref=f1e3191]
+          - generic [ref=f1e3192]: 皮卡 · TO-BK_DOD_Dakota_REG_B80_Y9099_PK-M+
+          - generic [ref=f1e3193]:
+            - generic [ref=f1e3194]:
+              - text: 订单
+              - generic [ref=f1e3195]: "0.0"
+            - generic [ref=f1e3196]:
+              - text: 点击
+              - generic [ref=f1e3197]: "0.0"
+            - generic [ref=f1e3198]:
+              - text: 当前库存
+              - generic [ref=f1e3199]: "3"
+            - generic [ref=f1e3200]:
+              - text: 建议发货
+              - generic [ref=f1e3201]: —
+          - generic [ref=f1e3202]: 车型配置或年份依据待核对；车型潜力/销量依据待核对
+        - generic [ref=f1e3203]:
+          - generic [ref=f1e3204]:
+            - text: 最终发货
+            - spinbutton "最终发货 TO-BK_DOD_Dakota_REG_B80_Y9099_PK-M+" [disabled] [ref=f1e3205]: "0"
+          - generic [ref=f1e3206]: 算法建议
+      - article "Ford Maverick 2022-2026 SuperCrew SB(4.5')" [ref=f1e3207] [cursor=pointer]:
+        - generic [ref=f1e3208]:
+          - heading "Ford Maverick 2022-2026 SuperCrew SB(4.5')" [level=3] [ref=f1e3209]
+          - generic [ref=f1e3210]: 皮卡 · TO-BK_FOR_Maverick_SCR_B45_Y2226_PK-M
+          - generic [ref=f1e3211]:
+            - generic [ref=f1e3212]:
+              - text: 订单
+              - generic [ref=f1e3213]: "0.0"
+            - generic [ref=f1e3214]:
+              - text: 点击
+              - generic [ref=f1e3215]: "0.0"
+            - generic [ref=f1e3216]:
+              - text: 当前库存
+              - generic [ref=f1e3217]: "3"
+            - generic [ref=f1e3218]:
+              - text: 建议发货
+              - generic [ref=f1e3219]: "0"
+          - generic [ref=f1e3220]: 可供人工决策
+        - generic [ref=f1e3221]:
+          - generic [ref=f1e3222]:
+            - text: 最终发货
+            - spinbutton "最终发货 TO-BK_FOR_Maverick_SCR_B45_Y2226_PK-M" [ref=f1e3223]: "0"
+          - generic [ref=f1e3224]: 已人工分配
+      - article "Ford F-250/F-350 SD 23-26 Crew/SuperCab LB(8')" [ref=f1e3225] [cursor=pointer]:
+        - generic [ref=f1e3226]:
+          - heading "Ford F-250/F-350 SD 23-26 Crew/SuperCab LB(8')" [level=3] [ref=f1e3227]
+          - generic [ref=f1e3228]: 皮卡 · TO-BK_FOR_F_CRE/SCB_B80_Y1726_PK-XXXL
+          - generic [ref=f1e3229]:
+            - generic [ref=f1e3230]:
+              - text: 订单
+              - generic [ref=f1e3231]: "0.0"
+            - generic [ref=f1e3232]:
+              - text: 点击
+              - generic [ref=f1e3233]: "1.0"
+            - generic [ref=f1e3234]:
+              - text: 当前库存
+              - generic [ref=f1e3235]: "12"
+            - generic [ref=f1e3236]:
+              - text: 建议发货
+              - generic [ref=f1e3237]: —
+          - generic [ref=f1e3238]: 车型配置或年份依据待核对；车型潜力/销量依据待核对
+        - generic [ref=f1e3239]:
+          - generic [ref=f1e3240]:
+            - text: 最终发货
+            - spinbutton "最终发货 TO-BK_FOR_F_CRE/SCB_B80_Y1726_PK-XXXL" [disabled] [ref=f1e3241]: "0"
+          - generic [ref=f1e3242]: 算法建议
+      - article "Ram 1500 1997-2018 Regular LB(8')" [ref=f1e3243] [cursor=pointer]:
+        - generic [ref=f1e3244]:
+          - heading "Ram 1500 1997-2018 Regular LB(8')" [level=3] [ref=f1e3245]
+          - generic [ref=f1e3246]: 皮卡 · TO-BK_RAM_1500_REG_B80_Y9718_PK-L
+          - generic [ref=f1e3247]:
+            - generic [ref=f1e3248]:
+              - text: 订单
+              - generic [ref=f1e3249]: "0.0"
+            - generic [ref=f1e3250]:
+              - text: 点击
+              - generic [ref=f1e3251]: "0.0"
+            - generic [ref=f1e3252]:
+              - text: 当前库存
+              - generic [ref=f1e3253]: "12"
+            - generic [ref=f1e3254]:
+              - text: 建议发货
+              - generic [ref=f1e3255]: "0"
+          - generic [ref=f1e3256]: 可供人工决策
+        - generic [ref=f1e3257]:
+          - generic [ref=f1e3258]:
+            - text: 最终发货
+            - spinbutton "最终发货 TO-BK_RAM_1500_REG_B80_Y9718_PK-L" [ref=f1e3259]: "0"
+          - generic [ref=f1e3260]: 已人工分配
+      - article "Dodge Dakota 1990-2004 Regular SB(6.5')" [ref=f1e3261] [cursor=pointer]:
+        - generic [ref=f1e3262]:
+          - heading "Dodge Dakota 1990-2004 Regular SB(6.5')" [level=3] [ref=f1e3263]
+          - generic [ref=f1e3264]: 皮卡 · TO-BK_DOD_Dakota_REG_B65_Y9004_PK-M
+          - generic [ref=f1e3265]:
+            - generic [ref=f1e3266]:
+              - text: 订单
+              - generic [ref=f1e3267]: "1.0"
+            - generic [ref=f1e3268]:
+              - text: 点击
+              - generic [ref=f1e3269]: "2.0"
+            - generic [ref=f1e3270]:
+              - text: 当前库存
+              - generic [ref=f1e3271]: "3"
+            - generic [ref=f1e3272]:
+              - text: 建议发货
+              - generic [ref=f1e3273]: "0"
+          - generic [ref=f1e3274]: 可供人工决策
+        - generic [ref=f1e3275]:
+          - generic [ref=f1e3276]:
+            - text: 最终发货
+            - spinbutton "最终发货 TO-BK_DOD_Dakota_REG_B65_Y9004_PK-M" [ref=f1e3277]: "0"
+          - generic [ref=f1e3278]: 已人工分配
+      - article "Chevy C/K 1973-1998 Regular SB(6.5')" [ref=f1e3279] [cursor=pointer]:
+        - generic [ref=f1e3280]:
+          - heading "Chevy C/K 1973-1998 Regular SB(6.5')" [level=3] [ref=f1e3281]
+          - generic [ref=f1e3282]: 皮卡 · TO-BK_CHE_C/K_REG_B65_Y7398_PK-M
+          - generic [ref=f1e3283]:
+            - generic [ref=f1e3284]:
+              - text: 订单
+              - generic [ref=f1e3285]: "0.0"
+            - generic [ref=f1e3286]:
+              - text: 点击
+              - generic [ref=f1e3287]: "1.0"
+            - generic [ref=f1e3288]:
+              - text: 当前库存
+              - generic [ref=f1e3289]: "15"
+            - generic [ref=f1e3290]:
+              - text: 建议发货
+              - generic [ref=f1e3291]: "0"
+          - generic [ref=f1e3292]: 可供人工决策
+        - generic [ref=f1e3293]:
+          - generic [ref=f1e3294]:
+            - text: 最终发货
+            - spinbutton "最终发货 TO-BK_CHE_C/K_REG_B65_Y7398_PK-M" [ref=f1e3295]: "0"
+          - generic [ref=f1e3296]: 已人工分配
+      - article "Ford F-250/F-350 SD 1999-2026 Crew SB(6.8')" [ref=f1e3297] [cursor=pointer]:
+        - generic [ref=f1e3298]:
+          - heading "Ford F-250/F-350 SD 1999-2026 Crew SB(6.8')" [level=3] [ref=f1e3299]
+          - generic [ref=f1e3300]: 皮卡 · TO-BK_FOR_F250_CRE_B68_Y9926_PK-XXL
+          - generic [ref=f1e3301]:
+            - generic [ref=f1e3302]:
+              - text: 订单
+              - generic [ref=f1e3303]: "0.0"
+            - generic [ref=f1e3304]:
+              - text: 点击
+              - generic [ref=f1e3305]: "0.0"
+            - generic [ref=f1e3306]:
+              - text: 当前库存
+              - generic [ref=f1e3307]: "24"
+            - generic [ref=f1e3308]:
+              - text: 建议发货
+              - generic [ref=f1e3309]: "0"
+          - generic [ref=f1e3310]: 可供人工决策
+        - generic [ref=f1e3311]:
+          - generic [ref=f1e3312]:
+            - text: 最终发货
+            - spinbutton "最终发货 TO-BK_FOR_F250_CRE_B68_Y9926_PK-XXL" [ref=f1e3313]: "0"
+          - generic [ref=f1e3314]: 已人工分配
+      - article "Ford F-150 1997-2026 Regular LB(8')" [ref=f1e3315] [cursor=pointer]:
+        - generic [ref=f1e3316]:
+          - heading "Ford F-150 1997-2026 Regular LB(8')" [level=3] [ref=f1e3317]
+          - generic [ref=f1e3318]: 皮卡 · TO-BK_FOR_F150_REG_B80_Y9726_PK-L
+          - generic [ref=f1e3319]:
+            - generic [ref=f1e3320]:
+              - text: 订单
+              - generic [ref=f1e3321]: "0.0"
+            - generic [ref=f1e3322]:
+              - text: 点击
+              - generic [ref=f1e3323]: "2.0"
+            - generic [ref=f1e3324]:
+              - text: 当前库存
+              - generic [ref=f1e3325]: "27"
+            - generic [ref=f1e3326]:
+              - text: 建议发货
+              - generic [ref=f1e3327]: "0"
+          - generic [ref=f1e3328]: 可供人工决策
+        - generic [ref=f1e3329]:
+          - generic [ref=f1e3330]:
+            - text: 最终发货
+            - spinbutton "最终发货 TO-BK_FOR_F150_REG_B80_Y9726_PK-L" [ref=f1e3331]: "0"
+          - generic [ref=f1e3332]: 已人工分配
+    - generic [ref=f1e580]:
+      - generic [ref=f1e581]: 108 条记录
+      - button "上一页" [disabled] [ref=f1e582]
+      - generic [ref=f1e583]: 1 / 4
+      - button "下一页" [ref=f1e584] [cursor=pointer]

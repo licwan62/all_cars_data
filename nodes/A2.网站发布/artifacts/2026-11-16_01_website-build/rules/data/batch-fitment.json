@@ -1,0 +1,8 @@
+{
+  "fields": {"车厂": ["MAKE", "品牌"], "车型": ["MODEL"], "结构": ["TYPE", "CONST"], "年份": ["YEAR"], "尺码": ["SIZE"]},
+  "makes": {"宝马": "BMW", "福特": "Ford", "丰田": "Toyota", "特斯拉": "Tesla", "大众": "Volkswagen", "奔驰": "Mercedes-Benz", "雪佛兰": "Chevrolet", "奥迪": "Audi"},
+  "structure": {"皮卡": "Pickup", "三厢车": "Sedan", "两厢车": "Hatchback", "旅行车": "Wagon", "敞篷车": "Convertible", "双排": "Double", "单排": "Single"},
+  "zones": [{"label":"超限","max":-50,"inclusive":false},{"label":"灰度","max":0,"inclusive":false},{"label":"最佳","max":200,"inclusive":true},{"label":"警戒","max":400,"inclusive":true},{"label":"大余量","max":null}],
+  "riskOrder": ["超限", "灰度", "大余量", "警戒", "最佳"],
+  "maxRows": 5000
+}

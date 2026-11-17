@@ -1,9 +1,9 @@
 {
   "schema_version": 4,
   "governance": {
-    "manifest_owner": "link-analysis",
-    "manifest_owner_path": "nodes/D2.链接分析",
-    "policy": "根pipeline.json由D2链接分析业务容器维护。"
+    "manifest_owner": "sku-clustering",
+    "manifest_owner_path": "nodes/Z1.链接运营",
+    "policy": "统一发货与经营追踪节点维护根pipeline.json。"
   },
   "directory_contract": {
     "data": "人工提供和维护的规则、映射与参考资料，以CSV为主；复杂配置可保留JSON/YAML；不写机器生成结果",
@@ -28,9 +28,10 @@
     "E": "on_demand",
     "X": "on_demand",
     "F": "on_demand",
-    "M": "on_demand"
+    "M": "on_demand",
+    "Z": "on_demand"
   },
-  "publication_contract": "public_outputs显式登记可导出的JSON表格；NAS发布时转换为CSV，其他JSON及HTML保持内部；本次迁移不发布NAS。 website-publish以专用scripts/website.py发布静态网站到NAS与ECS，不经CSV交换通道，普通节点运行不上线。",
+  "publication_contract": "public_outputs显式登记可导出的JSON表格；NAS发布时转换为CSV，其他JSON及HTML保持内部；本次迁移不发布NAS。 website-publish以专用scripts/website.py发布静态网站到阿里云ECS，不经CSV交换通道，普通节点运行不上线。",
   "identity_contract": "节点 identity_coverage 声明交付物必须承接的上游身份（默认主键 DIMENSION-ID；mode=equal 要求集合相同，subset 只要求不残留上游已撤销的身份）。scripts/trace_pipeline.py 按上游当前 output 核对：auto 节点未承接即过期，按需节点记为按需待刷新；scripts/publish_release.py 发布 auto 节点前同样核对，未承接时拒绝发布（--accept-identity-gaps 显式接受并把缺口写入 manifest checks）。manifest 的 upstream 优先取运行批次 run.json 实际读取的输入（basis=run），没有运行记录时才记发布时上游版本（basis=publish-time，表示未经运行记录核实）。",
   "nodes": [
     {
@@ -1551,200 +1552,6 @@
       }
     },
     {
-      "id": "sku-clustering",
-      "path": "nodes/D1.发货评估",
-      "code_dir": "code",
-      "run": [
-        "python ../../scripts/run_json_node.py --node sku-clustering"
-      ],
-      "tests": "tests",
-      "layer": 5,
-      "line": "D",
-      "index": 1,
-      "role": "upstream",
-      "upstream": [
-        "size-calculation",
-        "negative-review-analysis",
-        "sales-estimation"
-      ],
-      "outputs": [
-        "全量车型发货评估明细.json",
-        "发货评估身份映射.json",
-        "W型车发货评估.json",
-        "皮卡发货评估.json",
-        "普通车发货评估.json",
-        "灰度匹配审核.json"
-      ],
-      "pending": [],
-      "public_outputs": [],
-      "identity_coverage": [
-        {
-          "output": "发货评估身份映射.json",
-          "upstream": "size-calculation",
-          "file": "US/全量/全量表.json"
-        }
-      ],
-      "release_notes": [
-        "2026-09-27 W型车 聚类代码由 artifacts/W型车/run_cluster.py 移至 src/w_cluster.py，读 A0 US 全量表、写本节点 artifacts；目标尺码移至 data/W型车目标尺码.json。现值为旧尺码命名，按现行 A0 新命名命中 0 行（仅 Bel Air 专用规则命中），待确认新旧尺码对应后登记 run 与 output/W型车",
-        "2026-10-23 节点标题由 D1.聚类SKU 改为 D1.发货评估；正式运行覆盖 A0 US 全量表全部 DIMENSION-ID，按自动尺码 4* 的 W型车、皮卡、普通车分别灰度聚合并做市场潜力排序，不计算发货量；接入 B0 差评分析，输出精确/模糊匹配、差评数、原因和备注",
-        "2026-10-23 精简业务输出字段：移除 DIMENSION-ID，差评模糊与推理依据合并进差评备注，非皮卡分类表移除 CAB/BED；新增内部身份映射表承接上游身份",
-        "2026-10-23 正式业务输出改为 SKU 粒度：以 MAKE+MODEL+连续 YEAR 年份区间+供货尺码为组合主键，版本、结构、CAB、BED仅作汇总核对字段；全量车型发货评估明细改为全类别 SKU 主表",
-        "2026-10-23 参考 global/定制预定车型.csv 在本节点 data/ 维护正式清单，按规范化 MAKE+MODEL 为 SKU 增加定制标记；清单尾部的门数、代际等作为细分说明",
-        "2026-10-23 精简差评备注：移除上游匹配与语义归并流水账，保留业务分析；模糊原因改为短标签，推理只保留结论与来源 SKU",
-        "2026-10-23 按业务查看顺序重排 SKU 输出字段，并移除未列入交付口径的 SHAPE；非皮卡分类表继续省略 CAB/BED",
-        "2026-10-23 移除业务表和身份映射中的自生成哈希 SKU 字段，改用 MAKE+MODEL+YEAR+供货尺码自然主键；差评标记改为尺寸、质量、无三类，尺寸类原因优先",
-        "2026-10-23 调整业务表前置字段顺序为 MAKE、MODEL、版本、CAB、BED、YEAR、结构、评估类别、定制标记"
-      ],
-      "kind": "node",
-      "lifecycle": "active",
-      "naming_basis": "D线按最终交付职责分组，序号1；线内顺序大于同线上游",
-      "inputs": [
-        {
-          "node": "size-calculation",
-          "file": "US/全量/全量表.json",
-          "required": true
-        },
-        {
-          "node": "size-calculation",
-          "file": "US/尺码规则.json",
-          "required": true
-        },
-        {
-          "node": "negative-review-analysis",
-          "file": "差评分析表.json",
-          "required": true
-        },
-        {
-          "node": "sales-estimation",
-          "file": "积加销量.json",
-          "required": true
-        }
-      ],
-      "interface_files": {
-        "全量车型发货评估明细.csv": "全量车型发货评估明细.json",
-        "发货评估身份映射.csv": "发货评估身份映射.json",
-        "W型车发货评估.csv": "W型车发货评估.json",
-        "皮卡发货评估.csv": "皮卡发货评估.json",
-        "普通车发货评估.csv": "普通车发货评估.json",
-        "灰度匹配审核.csv": "灰度匹配审核.json"
-      },
-      "html_output": "车型发货评估.html",
-      "engine_run": [
-        "python code/build_delivery_evaluation.py"
-      ],
-      "output_dir": "json/sku-clustering",
-      "html_at_root": true,
-      "presentation": {
-        "title": "车型发货评估",
-        "icon": "truck"
-      }
-    },
-    {
-      "id": "link-analysis-pickup",
-      "path": "nodes/D2.链接分析/nodes/皮卡",
-      "code_dir": "scripts",
-      "run": [
-        "python ../../../../scripts/run_json_node.py --node link-analysis-pickup"
-      ],
-      "tests": "tests",
-      "layer": 5,
-      "line": "D",
-      "index": 2,
-      "role": "final",
-      "upstream": [
-        "size-calculation"
-      ],
-      "outputs": [
-        "链接字段审核.json",
-        "上架链接明细.json",
-        "发货分配核对.json",
-        "SKU发货数量.json",
-        "链接分析报告.json"
-      ],
-      "pending": [],
-      "public_outputs": [
-        "链接字段审核.json",
-        "上架链接明细.json",
-        "发货分配核对.json",
-        "SKU发货数量.json"
-      ],
-      "release_notes": [
-        "2026-10-11 皮卡作为 D2 下的独立业务子项目：审核 发货单明细.xlsx 的既成发货事实，逐行验证 CUSUMER_NAME、SIZE_NAME、适配车型并反查工作簿内嵌 ref_cluster_detail；输出字段审核、上架链接明细、发货分配核对和报告",
-        "2026-10-11 SKU发货数量.csv 以确认 SKU 为既成发货唯一键，合计 801，不向 108 条展示链接重新摊分",
-        "2026-10-19 在 pipeline.json 正式登记为节点（原 D2.链接分析 根节点 0 交付、子项目自带 manifest 不在总登记内）：run.py 移入 scripts/，发货单明细.xlsx 由 D2.链接分析/data/ 移入本节点 data/；manifest 改由 publish_release.py 生成，NAS sku_cluster/皮卡 改由 publish_public.py 按 public_outputs 发布；灰区研究脚本移入 research/（读取 D1 历史 artifacts，不属于正式运行）",
-        "2026-10-28 同步实际子项目目录为 nodes/D2.链接分析/nodes/皮卡；标题年份与事实年份分离，TITLE_YEAR 对不超过 3 年且无同车型/CAB/货斗事实占用的空档做合理扩张"
-      ],
-      "kind": "node",
-      "lifecycle": "active",
-      "naming_basis": "D2链接分析业务容器下的独立车型分支；使用容器D2前缀，实际层数由自身输入计算",
-      "parent": "link-analysis",
-      "inputs": [
-        {
-          "node": "size-calculation",
-          "file": "US/全量/全量表.json",
-          "required": true
-        }
-      ],
-      "interface_files": {
-        "链接字段审核.csv": "链接字段审核.json",
-        "上架链接明细.csv": "上架链接明细.json",
-        "发货分配核对.csv": "发货分配核对.json",
-        "SKU发货数量.csv": "SKU发货数量.json",
-        "链接分析报告.md": "链接分析报告.json"
-      },
-      "html_output": "皮卡链接与发货核对.html",
-      "engine_run": [
-        "python scripts/run.py"
-      ],
-      "output_dir": "json/link-analysis-pickup",
-      "html_at_root": true,
-      "presentation": {
-        "title": "皮卡链接与发货核对",
-        "icon": "link"
-      }
-    },
-    {
-      "id": "link-analysis",
-      "path": "nodes/D2.链接分析",
-      "code_dir": [
-        "sku_shipment_analysis"
-      ],
-      "run": [],
-      "tests": [
-        "sku_shipment_analysis/tests"
-      ],
-      "layer": 0,
-      "line": "D",
-      "index": 2,
-      "role": "final",
-      "upstream": [],
-      "outputs": [],
-      "pending": [],
-      "public_outputs": [],
-      "release_notes": [
-        "2026-09-27 W型车/run.py 改为只读 D1.聚类SKU/output/W型车，不再调用 D1 代码或写入 D1 artifacts；皮卡/run.py（依赖从未入库的 D1 皮卡代码并读 NAS）归档至 archive/皮卡/",
-        "2026-10-11 皮卡/run.py 改为审核 data/发货单明细.xlsx 的既成发货事实：逐行验证 CUSUMER_NAME、SIZE_NAME、适配车型并反查工作簿内嵌 ref_cluster_detail；输出字段审核、发货分配核对和报告。",
-        "2026-10-11 链接字段规则改为适配车型不含年份，年份单独写入适配年份；皮卡新增上架链接明细.csv，共享引擎 listing_detail.csv 同步拆分。",
-        "2026-10-11 皮卡作为 D2 下的独立业务子项目：运行批次、规则和稳定输出分别归入 皮卡/artifacts、皮卡/data、皮卡/output；CSV 发布到 NAS public/sku_cluster/皮卡。",
-        "2026-10-11 新增 SKU发货数量.csv：以 CLUSTER_ID 为既成发货 SKU 唯一键，保留 102 条正向分配及合计 801，不向 108 条展示链接重新摊分。",
-        "2026-10-19 皮卡子项目登记为独立节点 link-analysis-pickup（目录 D2.链接分析/皮卡）：其运行、测试、交付与对外发布不再由本节点承载；发货单明细.xlsx 移入 皮卡/data/。本节点作为 D2 业务容器保留 W型车、通用发货分析（sku_shipment_analysis）及待接入的 发货单.csv，并继续维护 pipeline.json",
-        "2026-10-21 全部节点目录迁入仓库 nodes/（含历史目录 B2.定制分析）：pipeline.json 各节点 path 改为 nodes/<节点>；节点代码的仓库根改为 nodes/ 上一级，引用兄弟节点经 nodes/；历史 manifest/run.json 旧路径由 lib/node_paths.py 读取时规范，不回写"
-      ],
-      "kind": "container",
-      "lifecycle": "active",
-      "naming_basis": "D线按最终交付职责分组，序号2；线内顺序大于同线上游",
-      "inputs": [],
-      "interface_files": {},
-      "html_output": "链接分析总览.html",
-      "engine_run": [],
-      "output_dir": "json/link-analysis",
-      "html_at_root": true,
-      "presentation": {
-        "title": "链接分析总览",
-        "icon": "link"
-      }
-    },
-    {
       "id": "size-analysis",
       "path": "nodes/E0.尺寸分析",
       "code_dir": "src",
@@ -2077,110 +1884,6 @@
       }
     },
     {
-      "id": "link-analysis-regular",
-      "path": "nodes/D2.链接分析/nodes/普通",
-      "code_dir": "scripts",
-      "run": [
-        "python ../../../../scripts/run_json_node.py --node link-analysis-regular"
-      ],
-      "tests": "tests",
-      "layer": 6,
-      "line": "D",
-      "index": 2,
-      "role": "final",
-      "upstream": [
-        "size-calculation",
-        "sku-clustering"
-      ],
-      "outputs": [
-        "上架链接明细.json",
-        "链接适配依据.json",
-        "尺码发货核对.json",
-        "待确认清单.json",
-        "链接分析报告.json"
-      ],
-      "pending": [],
-      "public_outputs": [],
-      "release_notes": [
-        "2026-10-23 普通车第一批既成发货分析，保留1000件配额，按D1身份映射核对A0，定制尺码缺失列为待确认，未对外发布。"
-      ],
-      "kind": "node",
-      "lifecycle": "active",
-      "naming_basis": "D2链接分析业务容器下的独立车型分支；使用容器D2前缀，实际层数由自身输入计算",
-      "parent": "link-analysis",
-      "inputs": [
-        {
-          "node": "size-calculation",
-          "file": "US/全量/全量表.json",
-          "required": true
-        },
-        {
-          "node": "sku-clustering",
-          "file": "发货评估身份映射.json",
-          "required": true
-        }
-      ],
-      "interface_files": {
-        "上架链接明细.csv": "上架链接明细.json",
-        "链接适配依据.csv": "链接适配依据.json",
-        "尺码发货核对.csv": "尺码发货核对.json",
-        "待确认清单.csv": "待确认清单.json",
-        "链接分析报告.md": "链接分析报告.json"
-      },
-      "html_output": "普通车链接与发货核对.html",
-      "engine_run": [
-        "python scripts/run.py"
-      ],
-      "output_dir": "json/link-analysis-regular",
-      "html_at_root": true,
-      "presentation": {
-        "title": "普通车链接与发货核对",
-        "icon": "link"
-      }
-    },
-    {
-      "id": "link-analysis-w",
-      "path": "nodes/D2.链接分析/nodes/W型车",
-      "kind": "node",
-      "lifecycle": "planned",
-      "parent": "link-analysis",
-      "line": "D",
-      "index": 2,
-      "layer": 6,
-      "role": "support",
-      "code_dir": "src",
-      "run": [],
-      "tests": "tests",
-      "upstream": [
-        "sku-clustering"
-      ],
-      "outputs": [],
-      "public_outputs": [],
-      "pending": [
-        "W型车链接与发货核对"
-      ],
-      "blockers": [
-        "D1当前只交付发货评估，未提供旧W型车流程要求的聚类接口"
-      ],
-      "naming_basis": "D2链接分析下W型车分支；待接入，未视为已打通",
-      "inputs": [
-        {
-          "node": "sku-clustering",
-          "file": "W型车/聚类主表.json",
-          "required": true
-        }
-      ],
-      "interface_files": {},
-      "html_output": "W型车链接工作台.html",
-      "engine_run": [],
-      "output_dir": "json/link-analysis-w",
-      "html_at_root": true,
-      "presentation": {
-        "title": "W型车链接工作台",
-        "icon": "link"
-      }
-    },
-    {
       "id": "model-year-coverage",
       "path": "nodes/M0.车型年覆盖",
       "kind": "node",
@@ -2290,7 +1993,7 @@
       "pending": [],
       "public_outputs": [],
       "release_notes": [
-        "网站最终构建节点；独立支持 NAS 与阿里云双端发布，普通运行不自动上线。"
+        "网站最终构建节点；独立发布到阿里云 ECS，普通运行不自动上线。"
       ],
       "kind": "node",
       "lifecycle": "active",
@@ -2427,6 +2130,162 @@
         "title": "网站构建与发布",
         "icon": "globe"
       }
+    },
+    {
+      "id": "sku-clustering",
+      "path": "nodes/Z1.链接运营",
+      "code_dir": [
+        "code",
+        "src/operations_runtime",
+        "src/link_engines"
+      ],
+      "run": [
+        "python src/operations_runtime/run_operations.py"
+      ],
+      "tests": "tests",
+      "layer": 5,
+      "line": "Z",
+      "index": 1,
+      "role": "final",
+      "upstream": [
+        "size-calculation",
+        "negative-review-analysis",
+        "sales-estimation"
+      ],
+      "outputs": [
+        "全量车型发货评估明细.json",
+        "发货评估身份映射.json",
+        "W型车发货评估.json",
+        "皮卡发货评估.json",
+        "普通车发货评估.json",
+        "灰度匹配审核.json",
+        "皮卡/链接字段审核.json",
+        "皮卡/上架链接明细.json",
+        "皮卡/发货分配核对.json",
+        "皮卡/SKU发货数量.json",
+        "皮卡/链接分析报告.json",
+        "普通车/上架链接明细.json",
+        "普通车/链接适配依据.json",
+        "普通车/尺码发货核对.json",
+        "普通车/待确认清单.json",
+        "普通车/链接分析报告.json",
+        "批次台账.json",
+        "经营汇总.json",
+        "销量明细.json",
+        "库存明细.json",
+        "差评明细.json",
+        "关键词明细.json",
+        "资料登记.json",
+        "广告活动匹配审核.json"
+      ],
+      "pending": [],
+      "public_outputs": [],
+      "identity_coverage": [
+        {
+          "output": "发货评估身份映射.json",
+          "upstream": "size-calculation",
+          "file": "US/全量/全量表.json"
+        }
+      ],
+      "release_notes": [
+        "2026-09-27 W型车 聚类代码由 artifacts/W型车/run_cluster.py 移至 src/w_cluster.py，读 A0 US 全量表、写本节点 artifacts；目标尺码移至 data/W型车目标尺码.json。现值为旧尺码命名，按现行 A0 新命名命中 0 行（仅 Bel Air 专用规则命中），待确认新旧尺码对应后登记 run 与 output/W型车",
+        "2026-10-23 节点标题由 D1.聚类SKU 改为 D1.发货评估；正式运行覆盖 A0 US 全量表全部 DIMENSION-ID，按自动尺码 4* 的 W型车、皮卡、普通车分别灰度聚合并做市场潜力排序，不计算发货量；接入 B0 差评分析，输出精确/模糊匹配、差评数、原因和备注",
+        "2026-10-23 精简业务输出字段：移除 DIMENSION-ID，差评模糊与推理依据合并进差评备注，非皮卡分类表移除 CAB/BED；新增内部身份映射表承接上游身份",
+        "2026-10-23 正式业务输出改为 SKU 粒度：以 MAKE+MODEL+连续 YEAR 年份区间+供货尺码为组合主键，版本、结构、CAB、BED仅作汇总核对字段；全量车型发货评估明细改为全类别 SKU 主表",
+        "2026-10-23 参考 global/定制预定车型.csv 在本节点 data/ 维护正式清单，按规范化 MAKE+MODEL 为 SKU 增加定制标记；清单尾部的门数、代际等作为细分说明",
+        "2026-10-23 精简差评备注：移除上游匹配与语义归并流水账，保留业务分析；模糊原因改为短标签，推理只保留结论与来源 SKU",
+        "2026-10-23 按业务查看顺序重排 SKU 输出字段，并移除未列入交付口径的 SHAPE；非皮卡分类表继续省略 CAB/BED",
+        "2026-10-23 移除业务表和身份映射中的自生成哈希 SKU 字段，改用 MAKE+MODEL+YEAR+供货尺码自然主键；差评标记改为尺寸、质量、无三类，尺寸类原因优先",
+        "2026-10-23 调整业务表前置字段顺序为 MAKE、MODEL、版本、CAB、BED、YEAR、结构、评估类别、定制标记",
+        "2026-11-15 合并D1、D2为单一经营节点；旧D2不再登记生产节点，保留原目录与不可变历史。按人工时间批次管理皮卡、老车、普通车；普通车原发货单未含日期，暂记待确认。",
+        "2026-11-15 更名Z1链接运营；人工资料按链接和用途组织，普通车第二批明确未发出；页面仅显示固定业务分析。",
+        "2026-11-15 登记普通车首批实发单，第二批进入待确认，按首批实发身份标记补货和新发货。"
+      ],
+      "kind": "node",
+      "lifecycle": "active",
+      "naming_basis": "Z线链接运营最终交付，序号1",
+      "inputs": [
+        {
+          "node": "size-calculation",
+          "file": "US/全量/全量表.json",
+          "required": true
+        },
+        {
+          "node": "size-calculation",
+          "file": "US/尺码规则.json",
+          "required": true
+        },
+        {
+          "node": "negative-review-analysis",
+          "file": "差评分析表.json",
+          "required": true
+        },
+        {
+          "node": "sales-estimation",
+          "file": "积加销量.json",
+          "required": true
+        }
+      ],
+      "interface_files": {
+        "全量车型发货评估明细.csv": "全量车型发货评估明细.json",
+        "发货评估身份映射.csv": "发货评估身份映射.json",
+        "W型车发货评估.csv": "W型车发货评估.json",
+        "皮卡发货评估.csv": "皮卡发货评估.json",
+        "普通车发货评估.csv": "普通车发货评估.json",
+        "灰度匹配审核.csv": "灰度匹配审核.json",
+        "皮卡/链接字段审核.csv": "皮卡/链接字段审核.json",
+        "皮卡/上架链接明细.csv": "皮卡/上架链接明细.json",
+        "皮卡/发货分配核对.csv": "皮卡/发货分配核对.json",
+        "皮卡/SKU发货数量.csv": "皮卡/SKU发货数量.json",
+        "普通车/上架链接明细.csv": "普通车/上架链接明细.json",
+        "普通车/链接适配依据.csv": "普通车/链接适配依据.json",
+        "普通车/尺码发货核对.csv": "普通车/尺码发货核对.json",
+        "普通车/待确认清单.csv": "普通车/待确认清单.json",
+        "皮卡/链接分析报告.md": "皮卡/链接分析报告.json",
+        "普通车/链接分析报告.md": "普通车/链接分析报告.json"
+      },
+      "html_output": "链接运营.html",
+      "engine_run": [],
+      "output_dir": "json/sku-clustering",
+      "html_at_root": true,
+      "presentation": {
+        "title": "链接运营",
+        "icon": "truck",
+        "tables": [
+          {
+            "file": "经营汇总.json",
+            "label": "经营与补货",
+            "description": "目标库存至少覆盖45天销量，取实际日均与趋势模型日均的较大值计算保障下限。当前库存按上一波发货量计算。"
+          },
+          {
+            "file": "批次台账.json",
+            "label": "发货与待确认计划",
+            "description": "已有 SKU 放在首列，缺 SKU 的发货单由同事确认后补录。已确认表示 SKU 齐备，实际发货按实发单登记。"
+          },
+          {
+            "file": "销量明细.json",
+            "label": "销量趋势依据",
+            "description": "广告活动匹配车型与实际SKU；广告与直接订单、销售额分别相加。区间报表保留起止日，缺资料不补零。"
+          },
+          {
+            "file": "库存明细.json",
+            "label": "库存与在途",
+            "description": "保留库存快照，经营汇总只取最新快照。"
+          },
+          {
+            "file": "差评明细.json",
+            "label": "差评处理",
+            "description": "跟踪评论与处理状态，未解决差评暂停补货建议。"
+          },
+          {
+            "file": "关键词明细.json",
+            "label": "关键词表现",
+            "description": "按广告关键词计算CTR、CPC、CVR、ACOS和ROAS。"
+          }
+        ]
+      },
+      "html_template": "src/operations_runtime/operations.html",
+      "native_json": true
     }
   ],
   "final_products": [
@@ -2520,22 +2379,32 @@
       "pending": []
     },
     {
-      "name": "发货单",
-      "node": "link-analysis",
-      "files": [],
-      "pending": [
-        "发货单.csv"
-      ]
-    },
-    {
-      "name": "皮卡链接与发货核对",
-      "node": "link-analysis-pickup",
+      "name": "发货与经营追踪",
+      "node": "sku-clustering",
       "files": [
-        "链接字段审核.json",
-        "上架链接明细.json",
-        "发货分配核对.json",
-        "SKU发货数量.json",
-        "链接分析报告.json"
+        "全量车型发货评估明细.json",
+        "发货评估身份映射.json",
+        "W型车发货评估.json",
+        "皮卡发货评估.json",
+        "普通车发货评估.json",
+        "灰度匹配审核.json",
+        "皮卡/链接字段审核.json",
+        "皮卡/上架链接明细.json",
+        "皮卡/发货分配核对.json",
+        "皮卡/SKU发货数量.json",
+        "皮卡/链接分析报告.json",
+        "普通车/上架链接明细.json",
+        "普通车/链接适配依据.json",
+        "普通车/尺码发货核对.json",
+        "普通车/待确认清单.json",
+        "普通车/链接分析报告.json",
+        "批次台账.json",
+        "经营汇总.json",
+        "销量明细.json",
+        "库存明细.json",
+        "差评明细.json",
+        "关键词明细.json",
+        "资料登记.json"
       ],
       "pending": []
     }
@@ -2558,7 +2427,7 @@
   "verification_contract": {
     "engine_tests": "在隔离兼容工作区从当前JSON物化原计算引擎测试输入；不写正式output。",
     "historical_test_fixtures": [
-      "nodes/D1.发货评估/artifacts/皮卡/output/pickup_cluster_detail.csv"
+      "nodes/Z1.链接运营/artifacts/皮卡/output/pickup_cluster_detail.csv"
     ]
   }
 }

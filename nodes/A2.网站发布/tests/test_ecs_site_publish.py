@@ -87,7 +87,7 @@ def test_bundle_checks_nas_bytes_and_excludes_unowned_files(deployment, tmp_path
         assert bundle.read(MANIFEST) == raw
 
     (nas / "index.html").write_bytes(b"out-of-band change")
-    with pytest.raises(ValueError, match="NAS file SHA-256"):
+    with pytest.raises(ValueError, match="Source file SHA-256"):
         publish_ecs_site.make_bundle(nas, tmp_path / "bad.zip", raw, release)
     assert publish_site_copy.publish_owned(source, nas, verify_existing=True)["copied"] == 1
 
@@ -122,5 +122,43 @@ def test_ecs_activates_only_a_complete_verified_release(tmp_path):
     assert (live / "index.html").read_bytes() == b"second"
     assert (first_site / "index.html").read_bytes() == b"first"
     assert install_release(second, sha256_file(second), live, releases)["action"] == "unchanged"
-    with pytest.raises(ValueError, match="newer NAS release"):
+    with pytest.raises(ValueError, match="newer site release"):
         install_release(first, sha256_file(first), live, releases)
+
+
+def test_direct_publish_packages_validated_files_without_nas(tmp_path, monkeypatch):
+    source = tmp_path / "candidate"
+    source.mkdir()
+    payloads = {"index.html": b"index", "size-match.html": b"size match"}
+    for name, payload in payloads.items():
+        (source / name).write_bytes(payload)
+    files = [{"path": name, "sha256": hashlib.sha256(body).hexdigest()}
+             for name, body in payloads.items()]
+    target = {"instance_id": "test-ecs", "region": "test-region", "url": "https://example.com/car/"}
+    uploaded = {}
+
+    def upload(action, destination, *, timeout):
+        assert action[0] == "upload" and destination == target
+        with ZipFile(action[1]) as bundle:
+            manifest = bundle.read(MANIFEST)
+            assert json.loads(manifest)["files"] == {entry["path"]: entry["sha256"] for entry in files}
+            assert {name: bundle.read("car/" + name) for name in payloads} == payloads
+            uploaded.update(manifest_sha256=hashlib.sha256(manifest).hexdigest(), files=len(files))
+
+    def remote(command, destination, *, timeout=20):
+        assert destination == target
+        return json.dumps(uploaded) if command.startswith("printf ") else ""
+
+    def check(url):
+        assert url == target["url"]
+        return 2
+
+    monkeypatch.setattr(publish_ecs_site, "workbench", upload)
+    monkeypatch.setattr(publish_ecs_site, "remote_exec", remote)
+    monkeypatch.setattr(publish_ecs_site, "check_protected_site", check)
+    result = publish_ecs_site.publish_candidate(source, target, files)
+    assert result == {**uploaded, "https_auth_checks": 2}
+
+    (source / "size-match.html").write_bytes(b"changed after validation")
+    with pytest.raises(ValueError, match="Source file SHA-256"):
+        publish_ecs_site.publish_candidate(source, target, files)

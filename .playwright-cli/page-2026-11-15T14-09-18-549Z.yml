@@ -1,0 +1,748 @@
+- generic [active] [ref=e1]:
+  - complementary [ref=e2]:
+    - generic [ref=e3]: 链接运营
+    - navigation "业务对象" [ref=e4]:
+      - button "经营与补货" [ref=e5] [cursor=pointer]
+      - button "发货与未发出计划" [ref=e6] [cursor=pointer]
+      - button "销量趋势依据" [ref=e7] [cursor=pointer]
+      - button "库存与在途" [ref=e8] [cursor=pointer]
+      - button "差评处理" [ref=e9] [cursor=pointer]
+      - button "关键词表现" [ref=e10] [cursor=pointer]
+    - generic [ref=e11]: 数据版本 20261115_42
+  - main [ref=e12]:
+    - generic [ref=e13]:
+      - generic [ref=e14]:
+        - heading "经营与补货" [level=1] [ref=e15]
+        - generic [ref=e16]: 短观察期降低订单权重并加入点击，五天样本按14天折减。当前库存按上一波发货量计算。
+      - button "导出当前记录" [ref=e17] [cursor=pointer]
+    - generic [ref=e18]:
+      - combobox "链接" [ref=e19]:
+        - option "全部" [selected]
+        - option "皮卡"
+        - option "老车"
+        - option "普通车"
+      - combobox "批次" [ref=e20]:
+        - option "全部批次" [selected]
+        - option "皮卡-20260820"
+        - option "老车-20260924"
+        - option "普通车-20261023-01"
+        - option "普通车-20261023-02"
+      - textbox "搜索" [ref=e21]:
+        - /placeholder: 搜索 SKU、车型或状态
+    - generic [ref=e22]:
+      - generic [ref=e23]:
+        - strong [ref=e24]: "374"
+        - text: 当前记录
+      - generic [ref=e25]:
+        - strong [ref=e26]: "91"
+        - text: 可计算补货
+      - generic [ref=e27]:
+        - strong [ref=e28]: "2"
+        - text: 停发
+    - generic [ref=e29]:
+      - strong [ref=e30]: 本次发货计划
+      - generic [ref=e31]:
+        - generic [ref=e32]:
+          - text: 总发货量
+          - spinbutton "总发货量" [ref=e33]
+        - button "分配到当前记录" [ref=e34] [cursor=pointer]
+        - button "恢复算法建议" [ref=e35] [cursor=pointer]
+        - button "导出发货计划" [ref=e36] [cursor=pointer]
+      - generic [ref=e37]: 输入总量后按需求缺口分配，逐项修改最终发货量。点击记录查看计算依据。
+      - status [ref=e38]: 当前范围最终发货 8 件，草稿仅保存在本浏览器。
+    - region "业务记录" [ref=e39]:
+      - article "TYZZOBPEU08-L3-05005985-03" [ref=e40] [cursor=pointer]:
+        - generic [ref=e41]:
+          - heading "TYZZOBPEU08-L3-05005985-03" [level=3] [ref=e42]
+          - generic [ref=e43]: 老车 · TYZZOBPEU08-L3-05005985-03
+          - generic [ref=e44]:
+            - generic [ref=e45]:
+              - text: 订单
+              - generic [ref=e46]: —
+            - generic [ref=e47]:
+              - text: 点击
+              - generic [ref=e48]: —
+            - generic [ref=e49]:
+              - text: 当前库存
+              - generic [ref=e50]: "18"
+            - generic [ref=e51]:
+              - text: 建议发货
+              - generic [ref=e52]: —
+          - generic [ref=e53]: 销量观察不完整（零销量日也需填0）
+        - generic [ref=e54]:
+          - generic [ref=e55]:
+            - text: 最终发货
+            - spinbutton "最终发货 TYZZOBPEU08-L3-05005985-03" [disabled] [ref=e56]: "0"
+          - generic [ref=e57]: 算法建议
+      - article "TYZZOBPEU08-L2-05006105-04" [ref=e58] [cursor=pointer]:
+        - generic [ref=e59]:
+          - heading "TYZZOBPEU08-L2-05006105-04" [level=3] [ref=e60]
+          - generic [ref=e61]: 老车 · TYZZOBPEU08-L2-05006105-04
+          - generic [ref=e62]:
+            - generic [ref=e63]:
+              - text: 订单
+              - generic [ref=e64]: —
+            - generic [ref=e65]:
+              - text: 点击
+              - generic [ref=e66]: —
+            - generic [ref=e67]:
+              - text: 当前库存
+              - generic [ref=e68]: "18"
+            - generic [ref=e69]:
+              - text: 建议发货
+              - generic [ref=e70]: —
+          - generic [ref=e71]: 销量观察不完整（零销量日也需填0）
+        - generic [ref=e72]:
+          - generic [ref=e73]:
+            - text: 最终发货
+            - spinbutton "最终发货 TYZZOBPEU08-L2-05006105-04" [disabled] [ref=e74]: "0"
+          - generic [ref=e75]: 算法建议
+      - article "TYZZOBPEU08-L4-05007476-05" [ref=e76] [cursor=pointer]:
+        - generic [ref=e77]:
+          - heading "TYZZOBPEU08-L4-05007476-05" [level=3] [ref=e78]
+          - generic [ref=e79]: 老车 · TYZZOBPEU08-L4-05007476-05
+          - generic [ref=e80]:
+            - generic [ref=e81]:
+              - text: 订单
+              - generic [ref=e82]: —
+            - generic [ref=e83]:
+              - text: 点击
+              - generic [ref=e84]: —
+            - generic [ref=e85]:
+              - text: 当前库存
+              - generic [ref=e86]: "3"
+            - generic [ref=e87]:
+              - text: 建议发货
+              - generic [ref=e88]: —
+          - generic [ref=e89]: 销量观察不完整（零销量日也需填0）
+        - generic [ref=e90]:
+          - generic [ref=e91]:
+            - text: 最终发货
+            - spinbutton "最终发货 TYZZOBPEU08-L4-05007476-05" [disabled] [ref=e92]: "0"
+          - generic [ref=e93]: 算法建议
+      - article "TYZZOBPEU08-L1-05008691-06" [ref=e94] [cursor=pointer]:
+        - generic [ref=e95]:
+          - heading "TYZZOBPEU08-L1-05008691-06" [level=3] [ref=e96]
+          - generic [ref=e97]: 老车 · TYZZOBPEU08-L1-05008691-06
+          - generic [ref=e98]:
+            - generic [ref=e99]:
+              - text: 订单
+              - generic [ref=e100]: —
+            - generic [ref=e101]:
+              - text: 点击
+              - generic [ref=e102]: —
+            - generic [ref=e103]:
+              - text: 当前库存
+              - generic [ref=e104]: "6"
+            - generic [ref=e105]:
+              - text: 建议发货
+              - generic [ref=e106]: —
+          - generic [ref=e107]: 销量观察不完整（零销量日也需填0）
+        - generic [ref=e108]:
+          - generic [ref=e109]:
+            - text: 最终发货
+            - spinbutton "最终发货 TYZZOBPEU08-L1-05008691-06" [disabled] [ref=e110]: "0"
+          - generic [ref=e111]: 算法建议
+      - article "TYZZOBPEU08-L2-05027387-08" [ref=e112] [cursor=pointer]:
+        - generic [ref=e113]:
+          - heading "TYZZOBPEU08-L2-05027387-08" [level=3] [ref=e114]
+          - generic [ref=e115]: 老车 · TYZZOBPEU08-L2-05027387-08
+          - generic [ref=e116]:
+            - generic [ref=e117]:
+              - text: 订单
+              - generic [ref=e118]: —
+            - generic [ref=e119]:
+              - text: 点击
+              - generic [ref=e120]: —
+            - generic [ref=e121]:
+              - text: 当前库存
+              - generic [ref=e122]: "21"
+            - generic [ref=e123]:
+              - text: 建议发货
+              - generic [ref=e124]: —
+          - generic [ref=e125]: 销量观察不完整（零销量日也需填0）
+        - generic [ref=e126]:
+          - generic [ref=e127]:
+            - text: 最终发货
+            - spinbutton "最终发货 TYZZOBPEU08-L2-05027387-08" [disabled] [ref=e128]: "0"
+          - generic [ref=e129]: 算法建议
+      - article "TYZZOBPEU08-L1-05028804-09" [ref=e130] [cursor=pointer]:
+        - generic [ref=e131]:
+          - heading "TYZZOBPEU08-L1-05028804-09" [level=3] [ref=e132]
+          - generic [ref=e133]: 老车 · TYZZOBPEU08-L1-05028804-09
+          - generic [ref=e134]:
+            - generic [ref=e135]:
+              - text: 订单
+              - generic [ref=e136]: —
+            - generic [ref=e137]:
+              - text: 点击
+              - generic [ref=e138]: —
+            - generic [ref=e139]:
+              - text: 当前库存
+              - generic [ref=e140]: "12"
+            - generic [ref=e141]:
+              - text: 建议发货
+              - generic [ref=e142]: —
+          - generic [ref=e143]: 销量观察不完整（零销量日也需填0）
+        - generic [ref=e144]:
+          - generic [ref=e145]:
+            - text: 最终发货
+            - spinbutton "最终发货 TYZZOBPEU08-L1-05028804-09" [disabled] [ref=e146]: "0"
+          - generic [ref=e147]: 算法建议
+      - article "TYZZOBPEU08-L2-05046399-10" [ref=e148] [cursor=pointer]:
+        - generic [ref=e149]:
+          - heading "TYZZOBPEU08-L2-05046399-10" [level=3] [ref=e150]
+          - generic [ref=e151]: 老车 · TYZZOBPEU08-L2-05046399-10
+          - generic [ref=e152]:
+            - generic [ref=e153]:
+              - text: 订单
+              - generic [ref=e154]: —
+            - generic [ref=e155]:
+              - text: 点击
+              - generic [ref=e156]: —
+            - generic [ref=e157]:
+              - text: 当前库存
+              - generic [ref=e158]: "6"
+            - generic [ref=e159]:
+              - text: 建议发货
+              - generic [ref=e160]: —
+          - generic [ref=e161]: 销量观察不完整（零销量日也需填0）
+        - generic [ref=e162]:
+          - generic [ref=e163]:
+            - text: 最终发货
+            - spinbutton "最终发货 TYZZOBPEU08-L2-05046399-10" [disabled] [ref=e164]: "0"
+          - generic [ref=e165]: 算法建议
+      - article "TYZZOBPEU08-L3-05047178-11" [ref=e166] [cursor=pointer]:
+        - generic [ref=e167]:
+          - heading "TYZZOBPEU08-L3-05047178-11" [level=3] [ref=e168]
+          - generic [ref=e169]: 老车 · TYZZOBPEU08-L3-05047178-11
+          - generic [ref=e170]:
+            - generic [ref=e171]:
+              - text: 订单
+              - generic [ref=e172]: —
+            - generic [ref=e173]:
+              - text: 点击
+              - generic [ref=e174]: —
+            - generic [ref=e175]:
+              - text: 当前库存
+              - generic [ref=e176]: "3"
+            - generic [ref=e177]:
+              - text: 建议发货
+              - generic [ref=e178]: —
+          - generic [ref=e179]: 销量观察不完整（零销量日也需填0）
+        - generic [ref=e180]:
+          - generic [ref=e181]:
+            - text: 最终发货
+            - spinbutton "最终发货 TYZZOBPEU08-L3-05047178-11" [disabled] [ref=e182]: "0"
+          - generic [ref=e183]: 算法建议
+      - article "TYZZOBPEU08-L2-05053696-12" [ref=e184] [cursor=pointer]:
+        - generic [ref=e185]:
+          - heading "TYZZOBPEU08-L2-05053696-12" [level=3] [ref=e186]
+          - generic [ref=e187]: 老车 · TYZZOBPEU08-L2-05053696-12
+          - generic [ref=e188]:
+            - generic [ref=e189]:
+              - text: 订单
+              - generic [ref=e190]: —
+            - generic [ref=e191]:
+              - text: 点击
+              - generic [ref=e192]: —
+            - generic [ref=e193]:
+              - text: 当前库存
+              - generic [ref=e194]: "6"
+            - generic [ref=e195]:
+              - text: 建议发货
+              - generic [ref=e196]: —
+          - generic [ref=e197]: 销量观察不完整（零销量日也需填0）
+        - generic [ref=e198]:
+          - generic [ref=e199]:
+            - text: 最终发货
+            - spinbutton "最终发货 TYZZOBPEU08-L2-05053696-12" [disabled] [ref=e200]: "0"
+          - generic [ref=e201]: 算法建议
+      - article "TYZZOBPEU08-L3-05054258-13" [ref=e202] [cursor=pointer]:
+        - generic [ref=e203]:
+          - heading "TYZZOBPEU08-L3-05054258-13" [level=3] [ref=e204]
+          - generic [ref=e205]: 老车 · TYZZOBPEU08-L3-05054258-13
+          - generic [ref=e206]:
+            - generic [ref=e207]:
+              - text: 订单
+              - generic [ref=e208]: —
+            - generic [ref=e209]:
+              - text: 点击
+              - generic [ref=e210]: —
+            - generic [ref=e211]:
+              - text: 当前库存
+              - generic [ref=e212]: "3"
+            - generic [ref=e213]:
+              - text: 建议发货
+              - generic [ref=e214]: —
+          - generic [ref=e215]: 销量观察不完整（零销量日也需填0）
+        - generic [ref=e216]:
+          - generic [ref=e217]:
+            - text: 最终发货
+            - spinbutton "最终发货 TYZZOBPEU08-L3-05054258-13" [disabled] [ref=e218]: "0"
+          - generic [ref=e219]: 算法建议
+      - article "TYZZOBPEU08-L2-05036579-14" [ref=e220] [cursor=pointer]:
+        - generic [ref=e221]:
+          - heading "TYZZOBPEU08-L2-05036579-14" [level=3] [ref=e222]
+          - generic [ref=e223]: 老车 · TYZZOBPEU08-L2-05036579-14
+          - generic [ref=e224]:
+            - generic [ref=e225]:
+              - text: 订单
+              - generic [ref=e226]: —
+            - generic [ref=e227]:
+              - text: 点击
+              - generic [ref=e228]: —
+            - generic [ref=e229]:
+              - text: 当前库存
+              - generic [ref=e230]: "6"
+            - generic [ref=e231]:
+              - text: 建议发货
+              - generic [ref=e232]: —
+          - generic [ref=e233]: 销量观察不完整（零销量日也需填0）
+        - generic [ref=e234]:
+          - generic [ref=e235]:
+            - text: 最终发货
+            - spinbutton "最终发货 TYZZOBPEU08-L2-05036579-14" [disabled] [ref=e236]: "0"
+          - generic [ref=e237]: 算法建议
+      - article "TYZZOBPEU08-L0-05038085-15" [ref=e238] [cursor=pointer]:
+        - generic [ref=e239]:
+          - heading "TYZZOBPEU08-L0-05038085-15" [level=3] [ref=e240]
+          - generic [ref=e241]: 老车 · TYZZOBPEU08-L0-05038085-15
+          - generic [ref=e242]:
+            - generic [ref=e243]:
+              - text: 订单
+              - generic [ref=e244]: —
+            - generic [ref=e245]:
+              - text: 点击
+              - generic [ref=e246]: —
+            - generic [ref=e247]:
+              - text: 当前库存
+              - generic [ref=e248]: "9"
+            - generic [ref=e249]:
+              - text: 建议发货
+              - generic [ref=e250]: —
+          - generic [ref=e251]: 销量观察不完整（零销量日也需填0）
+        - generic [ref=e252]:
+          - generic [ref=e253]:
+            - text: 最终发货
+            - spinbutton "最终发货 TYZZOBPEU08-L0-05038085-15" [disabled] [ref=e254]: "0"
+          - generic [ref=e255]: 算法建议
+      - article "TYZZOBPEU08-L2-14004905-16" [ref=e256] [cursor=pointer]:
+        - generic [ref=e257]:
+          - heading "TYZZOBPEU08-L2-14004905-16" [level=3] [ref=e258]
+          - generic [ref=e259]: 老车 · TYZZOBPEU08-L2-14004905-16
+          - generic [ref=e260]:
+            - generic [ref=e261]:
+              - text: 订单
+              - generic [ref=e262]: —
+            - generic [ref=e263]:
+              - text: 点击
+              - generic [ref=e264]: —
+            - generic [ref=e265]:
+              - text: 当前库存
+              - generic [ref=e266]: "15"
+            - generic [ref=e267]:
+              - text: 建议发货
+              - generic [ref=e268]: —
+          - generic [ref=e269]: 销量观察不完整（零销量日也需填0）
+        - generic [ref=e270]:
+          - generic [ref=e271]:
+            - text: 最终发货
+            - spinbutton "最终发货 TYZZOBPEU08-L2-14004905-16" [disabled] [ref=e272]: "0"
+          - generic [ref=e273]: 算法建议
+      - article "TYZZOBPEU08-L3-14005184-17" [ref=e274] [cursor=pointer]:
+        - generic [ref=e275]:
+          - heading "TYZZOBPEU08-L3-14005184-17" [level=3] [ref=e276]
+          - generic [ref=e277]: 老车 · TYZZOBPEU08-L3-14005184-17
+          - generic [ref=e278]:
+            - generic [ref=e279]:
+              - text: 订单
+              - generic [ref=e280]: —
+            - generic [ref=e281]:
+              - text: 点击
+              - generic [ref=e282]: —
+            - generic [ref=e283]:
+              - text: 当前库存
+              - generic [ref=e284]: "24"
+            - generic [ref=e285]:
+              - text: 建议发货
+              - generic [ref=e286]: —
+          - generic [ref=e287]: 销量观察不完整（零销量日也需填0）
+        - generic [ref=e288]:
+          - generic [ref=e289]:
+            - text: 最终发货
+            - spinbutton "最终发货 TYZZOBPEU08-L3-14005184-17" [disabled] [ref=e290]: "0"
+          - generic [ref=e291]: 算法建议
+      - article "TYZZOBPEU08-L4-14005876-18" [ref=e292] [cursor=pointer]:
+        - generic [ref=e293]:
+          - heading "TYZZOBPEU08-L4-14005876-18" [level=3] [ref=e294]
+          - generic [ref=e295]: 老车 · TYZZOBPEU08-L4-14005876-18
+          - generic [ref=e296]:
+            - generic [ref=e297]:
+              - text: 订单
+              - generic [ref=e298]: —
+            - generic [ref=e299]:
+              - text: 点击
+              - generic [ref=e300]: —
+            - generic [ref=e301]:
+              - text: 当前库存
+              - generic [ref=e302]: "15"
+            - generic [ref=e303]:
+              - text: 建议发货
+              - generic [ref=e304]: —
+          - generic [ref=e305]: 销量观察不完整（零销量日也需填0）
+        - generic [ref=e306]:
+          - generic [ref=e307]:
+            - text: 最终发货
+            - spinbutton "最终发货 TYZZOBPEU08-L4-14005876-18" [disabled] [ref=e308]: "0"
+          - generic [ref=e309]: 算法建议
+      - article "TYZZOBPEU08-L1-14008588-19" [ref=e310] [cursor=pointer]:
+        - generic [ref=e311]:
+          - heading "TYZZOBPEU08-L1-14008588-19" [level=3] [ref=e312]
+          - generic [ref=e313]: 老车 · TYZZOBPEU08-L1-14008588-19
+          - generic [ref=e314]:
+            - generic [ref=e315]:
+              - text: 订单
+              - generic [ref=e316]: —
+            - generic [ref=e317]:
+              - text: 点击
+              - generic [ref=e318]: —
+            - generic [ref=e319]:
+              - text: 当前库存
+              - generic [ref=e320]: "6"
+            - generic [ref=e321]:
+              - text: 建议发货
+              - generic [ref=e322]: —
+          - generic [ref=e323]: 销量观察不完整（零销量日也需填0）
+        - generic [ref=e324]:
+          - generic [ref=e325]:
+            - text: 最终发货
+            - spinbutton "最终发货 TYZZOBPEU08-L1-14008588-19" [disabled] [ref=e326]: "0"
+          - generic [ref=e327]: 算法建议
+      - article "TYZZOBPEU08-L3-14015378-20" [ref=e328] [cursor=pointer]:
+        - generic [ref=e329]:
+          - heading "TYZZOBPEU08-L3-14015378-20" [level=3] [ref=e330]
+          - generic [ref=e331]: 老车 · TYZZOBPEU08-L3-14015378-20
+          - generic [ref=e332]:
+            - generic [ref=e333]:
+              - text: 订单
+              - generic [ref=e334]: —
+            - generic [ref=e335]:
+              - text: 点击
+              - generic [ref=e336]: —
+            - generic [ref=e337]:
+              - text: 当前库存
+              - generic [ref=e338]: "6"
+            - generic [ref=e339]:
+              - text: 建议发货
+              - generic [ref=e340]: —
+          - generic [ref=e341]: 销量观察不完整（零销量日也需填0）
+        - generic [ref=e342]:
+          - generic [ref=e343]:
+            - text: 最终发货
+            - spinbutton "最终发货 TYZZOBPEU08-L3-14015378-20" [disabled] [ref=e344]: "0"
+          - generic [ref=e345]: 算法建议
+      - article "TYZZOBPEU08-L2-14015502-21" [ref=e346] [cursor=pointer]:
+        - generic [ref=e347]:
+          - heading "TYZZOBPEU08-L2-14015502-21" [level=3] [ref=e348]
+          - generic [ref=e349]: 老车 · TYZZOBPEU08-L2-14015502-21
+          - generic [ref=e350]:
+            - generic [ref=e351]:
+              - text: 订单
+              - generic [ref=e352]: —
+            - generic [ref=e353]:
+              - text: 点击
+              - generic [ref=e354]: —
+            - generic [ref=e355]:
+              - text: 当前库存
+              - generic [ref=e356]: "6"
+            - generic [ref=e357]:
+              - text: 建议发货
+              - generic [ref=e358]: —
+          - generic [ref=e359]: 销量观察不完整（零销量日也需填0）
+        - generic [ref=e360]:
+          - generic [ref=e361]:
+            - text: 最终发货
+            - spinbutton "最终发货 TYZZOBPEU08-L2-14015502-21" [disabled] [ref=e362]: "0"
+          - generic [ref=e363]: 算法建议
+      - article "TYZZOBPEU08-L2-14037604-22" [ref=e364] [cursor=pointer]:
+        - generic [ref=e365]:
+          - heading "TYZZOBPEU08-L2-14037604-22" [level=3] [ref=e366]
+          - generic [ref=e367]: 老车 · TYZZOBPEU08-L2-14037604-22
+          - generic [ref=e368]:
+            - generic [ref=e369]:
+              - text: 订单
+              - generic [ref=e370]: —
+            - generic [ref=e371]:
+              - text: 点击
+              - generic [ref=e372]: —
+            - generic [ref=e373]:
+              - text: 当前库存
+              - generic [ref=e374]: "6"
+            - generic [ref=e375]:
+              - text: 建议发货
+              - generic [ref=e376]: —
+          - generic [ref=e377]: 销量观察不完整（零销量日也需填0）
+        - generic [ref=e378]:
+          - generic [ref=e379]:
+            - text: 最终发货
+            - spinbutton "最终发货 TYZZOBPEU08-L2-14037604-22" [disabled] [ref=e380]: "0"
+          - generic [ref=e381]: 算法建议
+      - article "TYZZOBPEU08--00035357-23" [ref=e382] [cursor=pointer]:
+        - generic [ref=e383]:
+          - heading "TYZZOBPEU08--00035357-23" [level=3] [ref=e384]
+          - generic [ref=e385]: 老车 · TYZZOBPEU08--00035357-23
+          - generic [ref=e386]:
+            - generic [ref=e387]:
+              - text: 订单
+              - generic [ref=e388]: —
+            - generic [ref=e389]:
+              - text: 点击
+              - generic [ref=e390]: —
+            - generic [ref=e391]:
+              - text: 当前库存
+              - generic [ref=e392]: "21"
+            - generic [ref=e393]:
+              - text: 建议发货
+              - generic [ref=e394]: —
+          - generic [ref=e395]: 销量观察不完整（零销量日也需填0）
+        - generic [ref=e396]:
+          - generic [ref=e397]:
+            - text: 最终发货
+            - spinbutton "最终发货 TYZZOBPEU08--00035357-23" [disabled] [ref=e398]: "0"
+          - generic [ref=e399]: 算法建议
+      - article "TYZZOBPEU08-L2-00035870-24" [ref=e400] [cursor=pointer]:
+        - generic [ref=e401]:
+          - heading "TYZZOBPEU08-L2-00035870-24" [level=3] [ref=e402]
+          - generic [ref=e403]: 老车 · TYZZOBPEU08-L2-00035870-24
+          - generic [ref=e404]:
+            - generic [ref=e405]:
+              - text: 订单
+              - generic [ref=e406]: —
+            - generic [ref=e407]:
+              - text: 点击
+              - generic [ref=e408]: —
+            - generic [ref=e409]:
+              - text: 当前库存
+              - generic [ref=e410]: "21"
+            - generic [ref=e411]:
+              - text: 建议发货
+              - generic [ref=e412]: —
+          - generic [ref=e413]: 销量观察不完整（零销量日也需填0）
+        - generic [ref=e414]:
+          - generic [ref=e415]:
+            - text: 最终发货
+            - spinbutton "最终发货 TYZZOBPEU08-L2-00035870-24" [disabled] [ref=e416]: "0"
+          - generic [ref=e417]: 算法建议
+      - article "TYZZOBPEU08-L3-00036775-25" [ref=e418] [cursor=pointer]:
+        - generic [ref=e419]:
+          - heading "TYZZOBPEU08-L3-00036775-25" [level=3] [ref=e420]
+          - generic [ref=e421]: 老车 · TYZZOBPEU08-L3-00036775-25
+          - generic [ref=e422]:
+            - generic [ref=e423]:
+              - text: 订单
+              - generic [ref=e424]: —
+            - generic [ref=e425]:
+              - text: 点击
+              - generic [ref=e426]: —
+            - generic [ref=e427]:
+              - text: 当前库存
+              - generic [ref=e428]: "6"
+            - generic [ref=e429]:
+              - text: 建议发货
+              - generic [ref=e430]: —
+          - generic [ref=e431]: 销量观察不完整（零销量日也需填0）
+        - generic [ref=e432]:
+          - generic [ref=e433]:
+            - text: 最终发货
+            - spinbutton "最终发货 TYZZOBPEU08-L3-00036775-25" [disabled] [ref=e434]: "0"
+          - generic [ref=e435]: 算法建议
+      - article "TYZZOBPEU08-L2-00186670-26" [ref=e436] [cursor=pointer]:
+        - generic [ref=e437]:
+          - heading "TYZZOBPEU08-L2-00186670-26" [level=3] [ref=e438]
+          - generic [ref=e439]: 老车 · TYZZOBPEU08-L2-00186670-26
+          - generic [ref=e440]:
+            - generic [ref=e441]:
+              - text: 订单
+              - generic [ref=e442]: —
+            - generic [ref=e443]:
+              - text: 点击
+              - generic [ref=e444]: —
+            - generic [ref=e445]:
+              - text: 当前库存
+              - generic [ref=e446]: "6"
+            - generic [ref=e447]:
+              - text: 建议发货
+              - generic [ref=e448]: —
+          - generic [ref=e449]: 销量观察不完整（零销量日也需填0）
+        - generic [ref=e450]:
+          - generic [ref=e451]:
+            - text: 最终发货
+            - spinbutton "最终发货 TYZZOBPEU08-L2-00186670-26" [disabled] [ref=e452]: "0"
+          - generic [ref=e453]: 算法建议
+      - article "TYZZOBPEU08-L3-00187176-27" [ref=e454] [cursor=pointer]:
+        - generic [ref=e455]:
+          - heading "TYZZOBPEU08-L3-00187176-27" [level=3] [ref=e456]
+          - generic [ref=e457]: 老车 · TYZZOBPEU08-L3-00187176-27
+          - generic [ref=e458]:
+            - generic [ref=e459]:
+              - text: 订单
+              - generic [ref=e460]: —
+            - generic [ref=e461]:
+              - text: 点击
+              - generic [ref=e462]: —
+            - generic [ref=e463]:
+              - text: 当前库存
+              - generic [ref=e464]: "9"
+            - generic [ref=e465]:
+              - text: 建议发货
+              - generic [ref=e466]: —
+          - generic [ref=e467]: 销量观察不完整（零销量日也需填0）
+        - generic [ref=e468]:
+          - generic [ref=e469]:
+            - text: 最终发货
+            - spinbutton "最终发货 TYZZOBPEU08-L3-00187176-27" [disabled] [ref=e470]: "0"
+          - generic [ref=e471]: 算法建议
+      - article "TYZZOBPEU08-L2-00076477-28" [ref=e472] [cursor=pointer]:
+        - generic [ref=e473]:
+          - heading "TYZZOBPEU08-L2-00076477-28" [level=3] [ref=e474]
+          - generic [ref=e475]: 老车 · TYZZOBPEU08-L2-00076477-28
+          - generic [ref=e476]:
+            - generic [ref=e477]:
+              - text: 订单
+              - generic [ref=e478]: —
+            - generic [ref=e479]:
+              - text: 点击
+              - generic [ref=e480]: —
+            - generic [ref=e481]:
+              - text: 当前库存
+              - generic [ref=e482]: "30"
+            - generic [ref=e483]:
+              - text: 建议发货
+              - generic [ref=e484]: —
+          - generic [ref=e485]: 销量观察不完整（零销量日也需填0）
+        - generic [ref=e486]:
+          - generic [ref=e487]:
+            - text: 最终发货
+            - spinbutton "最终发货 TYZZOBPEU08-L2-00076477-28" [disabled] [ref=e488]: "0"
+          - generic [ref=e489]: 算法建议
+      - article "TYZZOBPEU08-L3-00057396-29" [ref=e490] [cursor=pointer]:
+        - generic [ref=e491]:
+          - heading "TYZZOBPEU08-L3-00057396-29" [level=3] [ref=e492]
+          - generic [ref=e493]: 老车 · TYZZOBPEU08-L3-00057396-29
+          - generic [ref=e494]:
+            - generic [ref=e495]:
+              - text: 订单
+              - generic [ref=e496]: —
+            - generic [ref=e497]:
+              - text: 点击
+              - generic [ref=e498]: —
+            - generic [ref=e499]:
+              - text: 当前库存
+              - generic [ref=e500]: "12"
+            - generic [ref=e501]:
+              - text: 建议发货
+              - generic [ref=e502]: —
+          - generic [ref=e503]: 销量观察不完整（零销量日也需填0）
+        - generic [ref=e504]:
+          - generic [ref=e505]:
+            - text: 最终发货
+            - spinbutton "最终发货 TYZZOBPEU08-L3-00057396-29" [disabled] [ref=e506]: "0"
+          - generic [ref=e507]: 算法建议
+      - article "TYZZOBPEU08-L1-00026483-30" [ref=e508] [cursor=pointer]:
+        - generic [ref=e509]:
+          - heading "TYZZOBPEU08-L1-00026483-30" [level=3] [ref=e510]
+          - generic [ref=e511]: 老车 · TYZZOBPEU08-L1-00026483-30
+          - generic [ref=e512]:
+            - generic [ref=e513]:
+              - text: 订单
+              - generic [ref=e514]: —
+            - generic [ref=e515]:
+              - text: 点击
+              - generic [ref=e516]: —
+            - generic [ref=e517]:
+              - text: 当前库存
+              - generic [ref=e518]: "21"
+            - generic [ref=e519]:
+              - text: 建议发货
+              - generic [ref=e520]: —
+          - generic [ref=e521]: 销量观察不完整（零销量日也需填0）
+        - generic [ref=e522]:
+          - generic [ref=e523]:
+            - text: 最终发货
+            - spinbutton "最终发货 TYZZOBPEU08-L1-00026483-30" [disabled] [ref=e524]: "0"
+          - generic [ref=e525]: 算法建议
+      - article "TYZZOBPEU08-L2-00027577-31" [ref=e526] [cursor=pointer]:
+        - generic [ref=e527]:
+          - heading "TYZZOBPEU08-L2-00027577-31" [level=3] [ref=e528]
+          - generic [ref=e529]: 老车 · TYZZOBPEU08-L2-00027577-31
+          - generic [ref=e530]:
+            - generic [ref=e531]:
+              - text: 订单
+              - generic [ref=e532]: —
+            - generic [ref=e533]:
+              - text: 点击
+              - generic [ref=e534]: —
+            - generic [ref=e535]:
+              - text: 当前库存
+              - generic [ref=e536]: "3"
+            - generic [ref=e537]:
+              - text: 建议发货
+              - generic [ref=e538]: —
+          - generic [ref=e539]: 销量观察不完整（零销量日也需填0）
+        - generic [ref=e540]:
+          - generic [ref=e541]:
+            - text: 最终发货
+            - spinbutton "最终发货 TYZZOBPEU08-L2-00027577-31" [disabled] [ref=e542]: "0"
+          - generic [ref=e543]: 算法建议
+      - article "TYZZOBPEU08-L2-00117088-32" [ref=e544] [cursor=pointer]:
+        - generic [ref=e545]:
+          - heading "TYZZOBPEU08-L2-00117088-32" [level=3] [ref=e546]
+          - generic [ref=e547]: 老车 · TYZZOBPEU08-L2-00117088-32
+          - generic [ref=e548]:
+            - generic [ref=e549]:
+              - text: 订单
+              - generic [ref=e550]: —
+            - generic [ref=e551]:
+              - text: 点击
+              - generic [ref=e552]: —
+            - generic [ref=e553]:
+              - text: 当前库存
+              - generic [ref=e554]: "30"
+            - generic [ref=e555]:
+              - text: 建议发货
+              - generic [ref=e556]: —
+          - generic [ref=e557]: 销量观察不完整（零销量日也需填0）
+        - generic [ref=e558]:
+          - generic [ref=e559]:
+            - text: 最终发货
+            - spinbutton "最终发货 TYZZOBPEU08-L2-00117088-32" [disabled] [ref=e560]: "0"
+          - generic [ref=e561]: 算法建议
+      - article "TYZZOBPEU08-L0-00096272-33" [ref=e562] [cursor=pointer]:
+        - generic [ref=e563]:
+          - heading "TYZZOBPEU08-L0-00096272-33" [level=3] [ref=e564]
+          - generic [ref=e565]: 老车 · TYZZOBPEU08-L0-00096272-33
+          - generic [ref=e566]:
+            - generic [ref=e567]:
+              - text: 订单
+              - generic [ref=e568]: —
+            - generic [ref=e569]:
+              - text: 点击
+              - generic [ref=e570]: —
+            - generic [ref=e571]:
+              - text: 当前库存
+              - generic [ref=e572]: "15"
+            - generic [ref=e573]:
+              - text: 建议发货
+              - generic [ref=e574]: —
+          - generic [ref=e575]: 销量观察不完整（零销量日也需填0）
+        - generic [ref=e576]:
+          - generic [ref=e577]:
+            - text: 最终发货
+            - spinbutton "最终发货 TYZZOBPEU08-L0-00096272-33" [disabled] [ref=e578]: "0"
+          - generic [ref=e579]: 算法建议
+    - generic [ref=e580]:
+      - generic [ref=e581]: 374 条记录
+      - button "上一页" [disabled] [ref=e582]
+      - generic [ref=e583]: 1 / 13
+      - button "下一页" [ref=e584] [cursor=pointer]

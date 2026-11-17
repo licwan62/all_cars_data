@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 from node_paths import node_output, node_page
 from json_interface import materialize, legacy_name
 from artifact_batch import sha256
+from content_store import resolve_source
 
 
 def prepare(root, destination):
@@ -74,7 +75,7 @@ def prepare(root, destination):
             item["file"] = legacy_name(by_id[item["node"]], item["file"])
     (destination / "pipeline.json").write_text(json.dumps(native, ensure_ascii=False), encoding="utf-8")
     for relative in payload.get("verification_contract", {}).get("historical_test_fixtures", []):
-        source = (root / relative).resolve()
+        source = resolve_source(root, relative).resolve()
         source.relative_to(root.resolve())
         target = destination / relative
         target.resolve().relative_to(destination.resolve())

@@ -200,25 +200,27 @@ def verified_candidate(destination):
     return result
 
 
-def publish(ecs_only=False):
-    from tools.publish_site_copy import main as publish_main
+def publish():
+    from datetime import datetime
+    from tools.materialize_input_sources import load_config
+    from tools.publish_ecs_site import publish_candidate
+
     report = ROOT / "reports" / "website"
     report.mkdir(parents=True, exist_ok=True)
-    from datetime import datetime
     status = report / (datetime.now().strftime("%Y%m%d-%H%M%S-%f") + "-publish.json")
-    args = ["--config", str(PROJECT / "data/pipeline.yaml"), "--status-file", str(status)]
-    if ecs_only:
-        code = publish_main([*args, "--ecs-only"])
-    else:
+    target = load_config(PROJECT / "data/pipeline.yaml")["ecs_publish"]
+    record = {"destination": target["url"], "instance_id": target["instance_id"]}
+    try:
         with tempfile.TemporaryDirectory(prefix="website-release-") as temp:
-            verified_candidate(Path(temp))
-            code = publish_main([*args, "--source", temp])
-    if code:
-        raise RuntimeError(f"Publication failed; see {status}")
-    result = json.loads(status.read_text(encoding="utf-8"))
-    if result.get("ecs", {}).get("status") != "published" or (not ecs_only and result.get("status") != "published"):
-        raise RuntimeError(f"Dual publication incomplete; see {status}")
-    print(f"Dual publication verified: {status}")
+            source = Path(temp)
+            candidate = verified_candidate(source)
+            record.update(status="published", result=publish_candidate(source, target, candidate["files"]))
+    except Exception as error:
+        record.update(status="failed", error=str(error))
+        raise RuntimeError(f"ECS publication failed; see {status}") from error
+    finally:
+        status.write_text(json.dumps({"ecs": record}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"ECS publication verified: {status}")
 
 
 if __name__ == "__main__":
@@ -228,4 +230,4 @@ if __name__ == "__main__":
     if args.action == "build":
         build()
     else:
-        publish(ecs_only=args.action == "ecs-only")
+        publish()

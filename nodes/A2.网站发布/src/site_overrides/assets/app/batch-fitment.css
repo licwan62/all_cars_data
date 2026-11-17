@@ -1,0 +1,51 @@
+.bf-launch { padding: .45rem .9rem; border: 1px solid #315eaa; border-radius: 6px; background: #edf4ff; color: #234979; cursor: pointer; font-weight: 650; }
+.bf-dialog, .bf-offline { color: #192a40; background: #fbfcfe; font: 15px/1.55 system-ui, sans-serif; }
+.bf-dialog *, .bf-offline * { box-sizing: border-box; }
+.bf-dialog { position: fixed; inset: 0 0 0 auto; margin: 0; max-width: none; max-height: none; width: min(79vw, 1510px); height: 100dvh; border: 0; padding: 0; box-shadow: 0 0 36px #172b4255; }
+.bf-dialog[open] { display: flex; flex-direction: column; }
+.bf-dialog.bf-full { width: 100vw; }
+.bf-dialog::backdrop { background: #12233b70; }
+.bf-dialog .bf-header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .7rem 1.2rem; border-bottom: 1px solid #d9e2ef; background: #f2f6fc; }
+.bf-dialog h2, .bf-window h1 { margin: 0; font-size: 1.35rem; }
+.bf-steps { display: grid; flex: 0 0 auto; grid-template-columns: repeat(5, 1fr); list-style: none; gap: .35rem; margin: .65rem 1.2rem 0; padding: 0; }
+.bf-steps li { text-align: center; padding: .35rem .15rem; border-bottom: 3px solid #dde5ef; color: #43536a; white-space: nowrap; }
+.bf-steps li[aria-current] { font-weight: 700; border-color: #245399; color: #1c4488; }
+.bf-status { padding: 0 1.2rem; min-height: 1.5rem; color: #88462a; overflow-wrap: anywhere; }
+.bf-content { flex: 1 1 auto; overflow: auto; padding: .1rem 1.2rem 1.25rem; }
+.bf-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .75rem; margin: .6rem 0; }
+.bf-header .bf-actions { margin: 0; }
+.bf-dialog button, .bf-window button, .bf-dialog select, .bf-window select, .bf-dialog input, .bf-window input, .bf-dialog textarea {
+  font: inherit; max-width: 100%; border-radius: 5px; border: 1px solid #a5b5cb; color: #213754; background: white; padding: .28rem .52rem;
+}
+.bf-dialog button, .bf-window button, .bf-window summary, .bf-dialog summary { cursor: pointer; }
+.bf-dialog button:hover, .bf-window button:hover, .bf-dialog button[aria-pressed=true], .bf-window button[aria-pressed=true] { border-color: #275bad; background: #e9f1ff; }
+.bf-dialog button.bf-primary { background: #235399; border-color: #235399; color: white; }
+.bf-dialog button:disabled, .bf-window button:disabled { opacity: .45; cursor: default; }
+.bf-dialog :focus-visible, .bf-window :focus-visible { outline: 2px solid #275bad; outline-offset: 2px; }
+.bf-paste { display: block; max-width: 100%; }
+.bf-paste textarea { display: block; width: 100%; }
+.bf-table { overflow-x: auto; width: 100%; margin: .5rem 0; border: 1px solid #dce5f0; border-radius: 6px; background: #fff; }
+.bf-table table { width: 100%; border-collapse: collapse; color: #192a40; font-size: .92em; }
+.bf-table th, .bf-table td { border-bottom: 1px solid #e5ecf5; padding: .46rem .65rem; text-align: left; white-space: nowrap; vertical-align: top; }
+.bf-table th { background: #edf3fb; font-weight: 650; }
+.bf-row-edit, .bf-car { border: 1px solid #dce5f0; border-radius: 7px; background: #fff; margin: .7rem 0; padding: .55rem .85rem; }
+.bf-candidates { max-height: 16rem; overflow: auto; }
+.bf-candidates > div { display: flex; justify-content: space-between; gap: .5rem; padding: .3rem 0; border-bottom: 1px solid #e5ecf5; }
+.bf-muted { color: #51647e; }
+.bf-dialog pre, .bf-window pre { white-space: pre-wrap; overflow-wrap: anywhere; color: #203752; }
+.bf-metrics { display: grid; grid-template-columns: repeat(auto-fit,minmax(112px,1fr)); gap: .55rem; }
+.bf-metrics > div { display: grid; gap: .2rem; border: 1px solid #dce5f0; background: #fff; padding: .55rem .7rem; border-radius: 7px; }
+.bf-metrics strong { font-size: 1.32rem; }
+.bf-bar-row { display: grid; grid-template-columns: minmax(70px,1fr) 7fr; align-items: center; gap: .4rem; margin: .35rem 0; }
+.bf-bar { display: flex; overflow: auto; }
+.bf-bar button { color: white; min-width: max-content; border-color: transparent; border-radius: 0; }
+.bf-range { width: 16rem; height: 1rem; position: relative; border-radius: 4px; background: linear-gradient(to right,#f4cccc 0 7.14%,#e4dbe9 7.14% 14.28%,#cceadd 14.28% 42.85%,#f7e7b0 42.85% 71.42%,#cde6fa 71.42%); }
+.bf-range span { height: .28rem; position: absolute; top: .36rem; background: #182e49; }
+.bf-car canvas { display: block; width: 100%; height: 172px; }
+.bf-window { max-width: 1500px; margin: 0 auto; padding: 1.5rem; }
+@media (max-width: 720px) {
+  .bf-dialog { width: 100vw; }
+  .bf-content, .bf-dialog .bf-header, .bf-status, .bf-window { padding-inline: .7rem; }
+  .bf-steps { margin-inline: .7rem; }
+  .bf-dialog h2 { font-size: 1.1rem; }
+}

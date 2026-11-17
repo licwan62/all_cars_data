@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "batch": "nodes/Z1.链接运营/artifacts/2026-11-16_37_shipment-operations",
+  "version": "20261116_37",
+  "description": "shipment-operations",
+  "created_at": "2026-11-16T09:43:14+08:00",
+  "inputs": [
+    {
+      "node": "size-calculation",
+      "path": "nodes/A0.尺码计算",
+      "version": "20261112_07",
+      "file": "US/全量/全量表.json",
+      "versioned_file": "US/全量/全量表-20261112_06.json",
+      "artifact_file": "nodes/A0.尺码计算/artifacts/2026-11-12_06_json-node/output/US/全量/全量表-20261112_06.json",
+      "sha256": "c029aa2b809e637b5246543b33f1c89517a29216ad31a16cd9c1cd97227c4147"
+    },
+    {
+      "node": "size-calculation",
+      "path": "nodes/A0.尺码计算",
+      "version": "20261112_07",
+      "file": "US/尺码规则.json",
+      "versioned_file": "US/尺码规则-20261112_01.json",
+      "artifact_file": "nodes/A0.尺码计算/artifacts/2026-10-15_01_match-report-shape/output/US/尺码规则-20261015_01.json",
+      "sha256": "7f7d6dd05a750c1a9369738034b91eb75d179229e211ac871f54e5a4449c38eb"
+    },
+    {
+      "node": "negative-review-analysis",
+      "path": "nodes/B0.差评分析",
+      "version": "20261112_01",
+      "file": "差评分析表.json",
+      "versioned_file": "差评分析表-20261112_01.json",
+      "artifact_file": "nodes/B0.差评分析/artifacts/2026-11-12_01_json-interface-migration/output/差评分析表-20261112_01.json",
+      "sha256": "2ae470c594f4ec3d6d74e3474bc4c8a86c1d01c4a14b80b39509579a01b339b1"
+    },
+    {
+      "node": "sales-estimation",
+      "path": "nodes/02.销量评估",
+      "version": "20261112_01",
+      "file": "积加销量.json",
+      "versioned_file": "积加销量-20261112_01.json",
+      "artifact_file": "nodes/02.销量评估/artifacts/2026-11-12_01_json-interface-migration/output/积加销量-20261112_01.json",
+      "sha256": "97bb8f8ea26813246cff27f11fddbf632175c6b1dcb1cf9d9a17811385109ebe"
+    }
+  ],
+  "status": {
+    "status": "failed",
+    "error": "ValueError: D:\\Home\\Repo\\all_cars_data\\nodes\\Z1.链接运营\\data\\链接\\皮卡\\销量\\26.11.14-sales.csv:2字段必须与模板一致"
+  }
+}

@@ -142,7 +142,7 @@ MATCH_PAGE_OVERRIDE = f"""      matchDataPath: "{MATCH_DATA_PATH}",
 
 
 # 前端资源版本：改动 viewer.js/css、site-common.js、size-evolution*、vendor 资源后递增，构建时统一写入所有页面，避免浏览器沿用旧缓存。
-ASSET_VERSION = "20261112-1"
+ASSET_VERSION = "20261117-1"
 # assets/app/*.js|css 与 assets/vendor/<库>/*.js|css（ECharts 由页面配置 evolution.echartsPath 懒加载，路径同样带 ?v=）
 ASSET_REFERENCE = re.compile(r"(assets/(?:app|vendor/[\w.-]+)/[\w.-]+\.(?:js|css))\?v=[\w-]+")
 
@@ -293,6 +293,12 @@ def apply_site_overrides(site_output: Path, a0_dir: Path | None = None, compress
     add_viewer_module_scripts(site_output)
     add_size_evolution(site_output)
     add_model_dashboard(site_output)
+    copy_file(Path(__file__).resolve().parents[2] / "data" / "batch-fitment.json", generated / "batch-fitment.json")
+    text = match_page.read_text(encoding="utf-8")
+    assets = ("batch-fitment-data.js", "batch-fitment-report.js", "batch-fitment.js")
+    tags = "".join(f'<script defer src="assets/app/{asset}?v={ASSET_VERSION}"></script>\n' for asset in assets)
+    style = f'<link rel="stylesheet" href="assets/app/batch-fitment.css?v={ASSET_VERSION}">\n'
+    match_page.write_text(text.replace("</head>", style + tags + "</head>", 1), encoding="utf-8")
     stamp_asset_versions(site_output)
 
 
@@ -379,15 +385,19 @@ def run_size_match_acceptance(site: Path, compressed_dir: Path | None = None) ->
     report_dir.mkdir(parents=True, exist_ok=True)
     server, url = serve(site)
     try:
-        for script in ("size_match_browser.cjs", "market_potential_browser.cjs", "model_compare_browser.cjs", "fitment_scatter_browser.cjs", "compact_detail_browser.cjs"):
+        for script in ("batch_fitment_browser.cjs", "size_match_browser.cjs", "market_potential_browser.cjs",
+                       "model_compare_browser.cjs", "fitment_scatter_browser.cjs", "compact_detail_browser.cjs"):
+            target = report_dir / script.replace(".cjs", ".json")
+            if script == "batch_fitment_browser.cjs":
+                target = report_dir.parents[1] / "batch-fitment" / report_dir.name / "verification.json"
             result = subprocess.run(
                 [node, str(SIZE_MATCH_ACCEPTANCE.with_name(script)), "--url", url,
-                 "--site", str(site), "--out", str(report_dir / script.replace(".cjs", ".json"))],
+                 "--site", str(site), "--out", str(target)],
                 capture_output=True, text=True, encoding="utf-8", errors="replace",
             )
             print((result.stdout + result.stderr).encode(encoding, errors="replace").decode(encoding), end="", flush=True)
             if result.returncode:
-                raise RuntimeError(f"浏览器验收 {script} 未通过，报告 {report_dir}")
+                raise RuntimeError(f"浏览器验收 {script} 未通过，报告 {target.parent}")
     finally:
         server.shutdown()
         server.server_close()

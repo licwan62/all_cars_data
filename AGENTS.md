@@ -27,7 +27,7 @@
 9. 对外发布目录固定为 `\\NAS8824B4\Public\PQData\pub_all_cars_data`，不纳入 Git，也不是 agent 间数据总线；仅发布 CSV 数据表，JSON 等辅助小文件留在节点 `output/` 和 `artifacts/`。发布说明写入该目录的 `README.md`。发布范围只取各节点 `pipeline.json` 中显式登记的 `public_outputs`（`outputs` 的子集）；资料采用清单、结果依据、待处理清单等内部追溯接口即使是 CSV 也不列入，新增交付物默认不公开。
 10. 身份承接：节点在 `pipeline.json` 的 `identity_coverage` 声明交付物必须承接的上游身份（默认 `DIMENSION-ID`）。追踪按上游当前 output 核对，auto 节点未承接即过期；`publish_release.py` 对未承接的 auto 节点拒绝发布（其他节点照常发布），确需带缺口发布用 `--accept-identity-gaps`，缺口写入 manifest `checks`。
 
-`pipeline.json` 由流水线最后节点 `D2.链接分析` 维护。
+`pipeline.json` 由统一发货与经营追踪节点 `nodes/Z1.链接运营`（ID `sku-clustering`）维护。2026-11-15起原D2及三个分支只保留历史资料；Z线唯一当前HTML为 `链接运营.html`。
 
 发布：`python scripts/publish_release.py` 自上游到下游生成带后缀的 artifact，再去掉后缀发布到 `output/`。目录命名规则见 `pipeline.json` 的 `naming_contract`（00–03 数字层号；A0 起按最终产物分线 A/B/C/D/E/F/X），触发方式见 `trigger_contract`。
 
@@ -103,7 +103,7 @@ python scripts/material_catalog.py
 ## A2 网站最终节点（2026-11-12）
 
 - `website-publish` / `nodes/A2.网站发布` 为 A 线最终网站交付节点，承接 A0、A1 与销量评估的集中 JSON。其静态模板与前端源码位于自身 `src/`，人工规则位于 `data/`。
-- 使用 `python scripts/website.py build` 本地构建、校验和登记交付；`publish` 发布已验证候选；`release` 构建并发布 NAS + ECS；`ecs-only` 只补同步当前 NAS 版本。普通节点运行不隐式上线。
+- 使用 `python scripts/website.py build` 本地构建、校验和登记交付；`publish` 发布已验证候选；`release` 构建并发布到阿里云 ECS；`ecs-only` 是 `publish` 的兼容别名。普通节点运行不隐式上线。
 - 网站静态包保存在 RunBatch 的不可变批次中，当前 JSON 清单登记包路径、SHA、文件清单及来源。`work/website/public` 仅为可重建预览；不得作为正式数据输入。
-- 网站使用独立部署协议，`public_outputs=[]` 不经 CSV 外部交换通道；保留既有 NAS 发布方 `pipeline_carstable_to_webapp`，以维持归属与 ECS 发布历史。不要用全目录镜像覆盖共享 NAS。
+- 网站使用独立部署协议，`public_outputs=[]` 不经 CSV 外部交换通道；阿里云 ECS 是网站唯一发布目标，保留发布方 `pipeline_carstable_to_webapp` 以维持归属与 ECS 发布历史。
 - 旧网站与外部制图项目已退役为追溯资料，新代码不得添加对这些仓库的运行依赖。

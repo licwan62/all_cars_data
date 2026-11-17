@@ -347,7 +347,6 @@
             </button>
           </div>
           <nav class="sidebar-nav" aria-label="Pages">
-            <a href="index.html" title="首页"><span class="nav-icon">首</span><span class="nav-label">首页</span></a>
             <a class="${!isSearchPage ? "is-active" : ""}" href="size-chart.html" title="Size Chart"><span class="nav-icon">S</span><span class="nav-label">Size Chart</span></a>
             <a href="size-ref.html" title="尺码参考"><span class="nav-icon">参</span><span class="nav-label">尺码参考</span></a>
             <a class="${navKey === "match" || navKey === "code" ? "is-active" : ""}" href="size-match.html" title="尺码配对（含压缩代号）"><span class="nav-icon">尺</span><span class="nav-label">尺码配对</span></a>
@@ -409,6 +408,7 @@
           </div>
           </div><div class="search-result-toolbar">
             <div class="search-summary" role="status"></div>
+            ${window.BatchFitmentData ? '<button type="button" class="bf-launch" data-batch-fitment>批量分析</button>' : ""}
             ${evolutionOn() ? '<div class="model-dashboard-picker" data-model-picker hidden></div>' : ""}
             <div class="result-view-toggle" role="group" aria-label="结果视图">
               ${[

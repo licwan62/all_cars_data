@@ -1,0 +1,188 @@
+- generic [ref=e1]:
+  - banner [ref=e2]:
+    - generic [ref=e3]:
+      - heading "链接运营" [level=1] [ref=e4]
+      - generic [ref=e5]: 数据版本 20261115_18
+    - paragraph [ref=e6]: 按发货批次串联销量、库存、差评与关键词投放。皮卡、老车、普通车共用一个入口，原始记录始终保留。
+  - main [ref=e7]:
+    - generic [ref=e8]:
+      - button "全部" [ref=e9] [cursor=pointer]
+      - button "皮卡" [ref=e10] [cursor=pointer]
+      - button "老车" [ref=e11] [cursor=pointer]
+      - button "普通车" [ref=e12] [cursor=pointer]
+    - generic [ref=e13]: 普通车首批日期待确认，第二批未发出；经营实绩未提供时暂停补货建议。
+    - generic [ref=e14]:
+      - generic [ref=e15]:
+        - generic [ref=e16]: 登记批次
+        - strong [ref=e17]: "0"
+      - generic [ref=e18]:
+        - generic [ref=e19]: 已确认发货 / 件
+        - strong [ref=e20]: "0"
+      - generic [ref=e21]:
+        - generic [ref=e22]: 未发出或待确认 / 件
+        - strong [ref=e23]: "0"
+      - generic [ref=e24]:
+        - generic [ref=e25]: 可计算补货的批次 SKU
+        - strong [ref=e26]: "2"
+    - generic [ref=e27]:
+      - generic [ref=e28]:
+        - generic [ref=e2198]: 皮卡 · 0 件
+        - generic [ref=e2200]: 老车 · 0 件
+        - generic [ref=e2202]: 普通车 · 0 件
+      - paragraph [ref=e37]: 图表显示已确认发货件数，随链接、批次及搜索条件筛选。未录入经营数据不代表零销量、零库存或没有差评。
+    - generic [ref=e38]:
+      - generic [ref=e39]:
+        - combobox "查看内容" [ref=e40]:
+          - option "经营与补货" [selected]
+          - option "发货与未发出计划"
+          - option "销量趋势依据"
+          - option "库存与在途"
+          - option "差评处理"
+          - option "关键词表现"
+        - combobox "发货批次" [ref=e41]:
+          - option "全部批次" [selected]
+          - option "皮卡-20260820"
+          - option "老车-20260924"
+          - option "普通车-20261023-01"
+          - option "普通车-20261023-02"
+        - textbox "搜索" [ref=e42]:
+          - /placeholder: 搜索 SKU、车型、关键词或原因
+          - text: El Camino
+        - button "导出筛选 CSV" [active] [ref=e43] [cursor=pointer]
+      - generic [ref=e44]: 实际订单65%、车型潜力25%、车型销量8%、销售额2%；停发优先。首次11月15日，后续周五；缺库存仅展示目标库存。
+      - table [ref=e2204]:
+        - rowgroup [ref=e2205]:
+          - row [ref=e2206]:
+            - columnheader "链接" [ref=e2207]
+            - columnheader "SKU" [ref=e2208]
+            - columnheader "广告活动" [ref=e2209]
+            - columnheader "状态" [ref=e2210]
+            - columnheader "停发原因" [ref=e2211]
+            - columnheader "补货日" [ref=e2212]
+            - columnheader "订单量" [ref=e2213]
+            - columnheader "销售额" [ref=e2214]
+            - columnheader "目标库存" [ref=e2215]
+            - columnheader "可用库存" [ref=e2216]
+            - columnheader "在途库存" [ref=e2217]
+            - columnheader "建议发货量" [ref=e2218]
+            - columnheader "观察天数" [ref=e2219]
+            - columnheader "趋势系数" [ref=e2220]
+            - columnheader "趋势状态" [ref=e2221]
+            - columnheader "批次" [ref=e2222]
+            - columnheader "截至日期" [ref=e2223]
+            - columnheader "批次状态" [ref=e2224]
+            - columnheader "发货数量" [ref=e2225]
+            - columnheader "观察起日" [ref=e2226]
+            - columnheader "应有天数" [ref=e2227]
+            - columnheader "窗口销量" [ref=e2228]
+            - columnheader "窗口退货" [ref=e2229]
+            - columnheader "日均净销量" [ref=e2230]
+            - columnheader "库存日期" [ref=e2231]
+            - columnheader "差评数" [ref=e2232]
+            - columnheader "未解决差评" [ref=e2233]
+            - columnheader "差评数据状态" [ref=e2234]
+            - columnheader "关键词记录数" [ref=e2235]
+            - columnheader "计算口径" [ref=e2236]
+            - columnheader "市场潜力" [ref=e2237]
+            - columnheader "车型销量" [ref=e2238]
+            - columnheader "7日日均" [ref=e2239]
+            - columnheader "30日日均" [ref=e2240]
+            - columnheader "综合权重" [ref=e2241]
+            - columnheader "基础日均需求" [ref=e2242]
+            - columnheader "观察说明" [ref=e2243]
+            - columnheader "订单贡献" [ref=e2244]
+            - columnheader "潜力贡献" [ref=e2245]
+            - columnheader "车型销量贡献" [ref=e2246]
+            - columnheader "销售额贡献" [ref=e2247]
+        - rowgroup [ref=e2248]:
+          - row [ref=e2249]:
+            - cell "皮卡" [ref=e2250]
+            - cell "TO-BK_CHE_ElCamino_REG_B65_Y6487_PK-M" [ref=e2251]
+            - cell "Chevy El Camino 1964-1972/1978-1987 Reg Bed(6.5')" [ref=e2252]
+            - cell "停发：尺码不合适" [ref=e2253]
+            - cell "尺码不合适" [ref=e2254]
+            - cell "2026-11-15" [ref=e2255]
+            - cell "0.0" [ref=e2256]
+            - cell "0.0" [ref=e2257]
+            - cell [ref=e2258]
+            - cell [ref=e2259]
+            - cell [ref=e2260]
+            - cell "0" [ref=e2261]
+            - cell "5" [ref=e2262]
+            - cell "1.0" [ref=e2263]
+            - cell "趋势待积累" [ref=e2264]
+            - cell "SKU汇总（不重复按批次补货）" [ref=e2265]
+            - cell "2026-11-14" [ref=e2266]
+            - cell [ref=e2267]
+            - cell [ref=e2268]
+            - cell "2026-11-10" [ref=e2269]
+            - cell [ref=e2270]
+            - cell [ref=e2271]
+            - cell [ref=e2272]
+            - cell [ref=e2273]
+            - cell [ref=e2274]
+            - cell [ref=e2275]
+            - cell [ref=e2276]
+            - cell [ref=e2277]
+            - cell [ref=e2278]
+            - cell "广告与直接互不重叠相加；暂按一单一件；市场按身份去重" [ref=e2279]
+            - cell "32.416266" [ref=e2280]
+            - cell "7853672.0" [ref=e2281]
+            - cell [ref=e2282]
+            - cell [ref=e2283]
+            - cell [ref=e2284]
+            - cell [ref=e2285]
+            - cell "短观察期" [ref=e2286]
+            - cell [ref=e2287]
+            - cell [ref=e2288]
+            - cell [ref=e2289]
+            - cell [ref=e2290]
+          - row [ref=e2291]:
+            - cell "皮卡" [ref=e2292]
+            - cell "TO-BK_CHE_lCmn_REG_B65_Y5977_PK-M+" [ref=e2293]
+            - cell "Chevy El Camino 1959-1960/1973-1977 Reg Bed(6.5')" [ref=e2294]
+            - cell "停发：尺码不合适" [ref=e2295]
+            - cell "尺码不合适" [ref=e2296]
+            - cell "2026-11-15" [ref=e2297]
+            - cell "0.0" [ref=e2298]
+            - cell "0.0" [ref=e2299]
+            - cell [ref=e2300]
+            - cell [ref=e2301]
+            - cell [ref=e2302]
+            - cell "0" [ref=e2303]
+            - cell "5" [ref=e2304]
+            - cell "1.0" [ref=e2305]
+            - cell "趋势待积累" [ref=e2306]
+            - cell "SKU汇总（不重复按批次补货）" [ref=e2307]
+            - cell "2026-11-14" [ref=e2308]
+            - cell [ref=e2309]
+            - cell [ref=e2310]
+            - cell "2026-11-10" [ref=e2311]
+            - cell [ref=e2312]
+            - cell [ref=e2313]
+            - cell [ref=e2314]
+            - cell [ref=e2315]
+            - cell [ref=e2316]
+            - cell [ref=e2317]
+            - cell [ref=e2318]
+            - cell [ref=e2319]
+            - cell [ref=e2320]
+            - cell "广告与直接互不重叠相加；暂按一单一件；市场按身份去重" [ref=e2321]
+            - cell "10.780085999999999" [ref=e2322]
+            - cell "5890254.0" [ref=e2323]
+            - cell [ref=e2324]
+            - cell [ref=e2325]
+            - cell [ref=e2326]
+            - cell [ref=e2327]
+            - cell "短观察期" [ref=e2328]
+            - cell [ref=e2329]
+            - cell [ref=e2330]
+            - cell [ref=e2331]
+            - cell [ref=e2332]
+      - generic [ref=e2191]:
+        - generic [ref=e2192]: 2 行
+        - button "上一页" [disabled] [ref=e2193]
+        - generic [ref=e2194]: 1 / 1
+        - button "下一页" [disabled] [ref=e2195]
+    - group [ref=e2196]:
+      - generic "如何归档数据与理解建议" [ref=e2197] [cursor=pointer]

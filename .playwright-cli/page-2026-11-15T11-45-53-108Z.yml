@@ -1,0 +1,286 @@
+- generic [ref=e1]:
+  - banner [ref=e2]:
+    - generic [ref=e3]:
+      - heading "发货与经营追踪" [level=1] [ref=e4]
+      - generic [ref=e5]: 数据版本 20261115_05
+    - paragraph [ref=e6]: 按发货批次串联销量、库存、差评与关键词投放。皮卡、老车、普通车共用一个入口，原始记录始终保留。
+  - main [ref=e7]:
+    - generic [ref=e8]:
+      - button "全部" [ref=e9] [cursor=pointer]
+      - button "皮卡" [ref=e10] [cursor=pointer]
+      - button "老车" [ref=e11] [cursor=pointer]
+      - button "普通车" [ref=e12] [cursor=pointer]
+    - generic [ref=e13]: 普通车两批发货日期待确认；经营实绩未提供时暂停补货建议。
+    - generic [ref=e14]:
+      - generic [ref=e15]:
+        - generic [ref=e16]: 登记批次
+        - strong [ref=e17]: "1"
+      - generic [ref=e18]:
+        - generic [ref=e19]: 已确认发货 / 件
+        - strong [ref=e20]: "0"
+      - generic [ref=e21]:
+        - generic [ref=e22]: 计划或待确认 / 件
+        - strong [ref=e23]: "82"
+      - generic [ref=e24]:
+        - generic [ref=e25]: 可计算补货的批次 SKU
+        - strong [ref=e26]: "0"
+    - generic [ref=e27]:
+      - generic [ref=e28]:
+        - generic [ref=e3746]: 皮卡 · 0 件
+        - generic [ref=e3748]: 老车 · 0 件
+        - generic [ref=e3750]: 普通车 · 0 件
+      - paragraph [ref=e37]: 图表显示已确认发货件数，随链接、批次及搜索条件筛选。未录入经营数据不代表零销量、零库存或没有差评。
+    - generic [ref=e38]:
+      - generic [ref=e39]:
+        - combobox "查看内容" [ref=e40]:
+          - option "经营汇总" [selected]
+          - option "批次台账"
+          - option "销量明细"
+          - option "库存明细"
+          - option "差评明细"
+          - option "关键词明细"
+          - option "全量车型发货评估明细"
+          - option "发货评估身份映射"
+          - option "普通车发货评估"
+          - option "灰度匹配审核"
+          - option "普通车/上架链接明细"
+          - option "普通车/链接适配依据"
+          - option "普通车/尺码发货核对"
+          - option "普通车/待确认清单"
+          - option "普通车/链接分析报告"
+          - option "资料登记"
+        - combobox "发货批次" [ref=e41]:
+          - option "全部批次"
+          - option "普通车-20261023-01"
+          - option "普通车-20261023-02" [selected]
+        - textbox "搜索" [ref=e42]:
+          - /placeholder: 搜索 SKU、车型、关键词或原因
+          - text: Toyota
+        - button "导出筛选 CSV" [active] [ref=e43] [cursor=pointer]
+      - generic [ref=e44]: 按所选链接、批次与搜索条件展示。
+      - table [ref=e3752]:
+        - rowgroup [ref=e3753]:
+          - row [ref=e3754]:
+            - columnheader "链接" [ref=e3755]
+            - columnheader "批次" [ref=e3756]
+            - columnheader "SKU" [ref=e3757]
+            - columnheader "截至日期" [ref=e3758]
+            - columnheader "批次状态" [ref=e3759]
+            - columnheader "发货数量" [ref=e3760]
+            - columnheader "观察起日" [ref=e3761]
+            - columnheader "观察天数" [ref=e3762]
+            - columnheader "应有天数" [ref=e3763]
+            - columnheader "窗口销量" [ref=e3764]
+            - columnheader "窗口退货" [ref=e3765]
+            - columnheader "日均净销量" [ref=e3766]
+            - columnheader "库存日期" [ref=e3767]
+            - columnheader "可用库存" [ref=e3768]
+            - columnheader "在途库存" [ref=e3769]
+            - columnheader "目标库存" [ref=e3770]
+            - columnheader "建议发货量" [ref=e3771]
+            - columnheader "差评数" [ref=e3772]
+            - columnheader "未解决差评" [ref=e3773]
+            - columnheader "差评数据状态" [ref=e3774]
+            - columnheader "关键词记录数" [ref=e3775]
+            - columnheader "状态" [ref=e3776]
+            - columnheader "计算口径" [ref=e3777]
+        - rowgroup [ref=e3778]:
+          - row [ref=e3779]:
+            - cell "普通车" [ref=e3780]
+            - cell "普通车-20261023-02" [ref=e3781]
+            - cell "Toyota | Corolla | 未确认 | Sedan | 2014-2026 | 3L" [ref=e3782]
+            - cell "2026-11-15" [ref=e3783]
+            - cell "待确认" [ref=e3784]
+            - cell "8" [ref=e3785]
+            - cell "2026-10-17" [ref=e3786]
+            - cell "0" [ref=e3787]
+            - cell "30" [ref=e3788]
+            - cell [ref=e3789]
+            - cell [ref=e3790]
+            - cell [ref=e3791]
+            - cell [ref=e3792]
+            - cell [ref=e3793]
+            - cell [ref=e3794]
+            - cell [ref=e3795]
+            - cell [ref=e3796]
+            - cell "0" [ref=e3797]
+            - cell "0" [ref=e3798]
+            - cell "未提供（不代表没有差评）" [ref=e3799]
+            - cell "0" [ref=e3800]
+            - cell "发货事实待确认；销量观察不完整（零销量日也需填0）；缺库存快照" [ref=e3801]
+            - cell "批次库存独立归属；市场潜力不代替实际销量" [ref=e3802]
+          - row [ref=e3803]:
+            - cell "普通车" [ref=e3804]
+            - cell "普通车-20261023-02" [ref=e3805]
+            - cell "Toyota | Highlander | 未确认 | SUV | 2014-2026 | YXL" [ref=e3806]
+            - cell "2026-11-15" [ref=e3807]
+            - cell "待确认" [ref=e3808]
+            - cell "9" [ref=e3809]
+            - cell "2026-10-17" [ref=e3810]
+            - cell "0" [ref=e3811]
+            - cell "30" [ref=e3812]
+            - cell [ref=e3813]
+            - cell [ref=e3814]
+            - cell [ref=e3815]
+            - cell [ref=e3816]
+            - cell [ref=e3817]
+            - cell [ref=e3818]
+            - cell [ref=e3819]
+            - cell [ref=e3820]
+            - cell "0" [ref=e3821]
+            - cell "0" [ref=e3822]
+            - cell "未提供（不代表没有差评）" [ref=e3823]
+            - cell "0" [ref=e3824]
+            - cell "发货事实待确认；销量观察不完整（零销量日也需填0）；缺库存快照" [ref=e3825]
+            - cell "批次库存独立归属；市场潜力不代替实际销量" [ref=e3826]
+          - row [ref=e3827]:
+            - cell "普通车" [ref=e3828]
+            - cell "普通车-20261023-02" [ref=e3829]
+            - cell "Toyota | Corolla | 未确认 | Sedan | 1980-2013 | 3M" [ref=e3830]
+            - cell "2026-11-15" [ref=e3831]
+            - cell "待确认" [ref=e3832]
+            - cell "10" [ref=e3833]
+            - cell "2026-10-17" [ref=e3834]
+            - cell "0" [ref=e3835]
+            - cell "30" [ref=e3836]
+            - cell [ref=e3837]
+            - cell [ref=e3838]
+            - cell [ref=e3839]
+            - cell [ref=e3840]
+            - cell [ref=e3841]
+            - cell [ref=e3842]
+            - cell [ref=e3843]
+            - cell [ref=e3844]
+            - cell "0" [ref=e3845]
+            - cell "0" [ref=e3846]
+            - cell "未提供（不代表没有差评）" [ref=e3847]
+            - cell "0" [ref=e3848]
+            - cell "发货事实待确认；销量观察不完整（零销量日也需填0）；缺库存快照" [ref=e3849]
+            - cell "批次库存独立归属；市场潜力不代替实际销量" [ref=e3850]
+          - row [ref=e3851]:
+            - cell "普通车" [ref=e3852]
+            - cell "普通车-20261023-02" [ref=e3853]
+            - cell "Toyota | Sienna | 未确认 | MPV | 2007-2026 | 5XL" [ref=e3854]
+            - cell "2026-11-15" [ref=e3855]
+            - cell "待确认" [ref=e3856]
+            - cell "13" [ref=e3857]
+            - cell "2026-10-17" [ref=e3858]
+            - cell "0" [ref=e3859]
+            - cell "30" [ref=e3860]
+            - cell [ref=e3861]
+            - cell [ref=e3862]
+            - cell [ref=e3863]
+            - cell [ref=e3864]
+            - cell [ref=e3865]
+            - cell [ref=e3866]
+            - cell [ref=e3867]
+            - cell [ref=e3868]
+            - cell "0" [ref=e3869]
+            - cell "0" [ref=e3870]
+            - cell "未提供（不代表没有差评）" [ref=e3871]
+            - cell "0" [ref=e3872]
+            - cell "发货事实待确认；销量观察不完整（零销量日也需填0）；缺库存快照" [ref=e3873]
+            - cell "批次库存独立归属；市场潜力不代替实际销量" [ref=e3874]
+          - row [ref=e3875]:
+            - cell "普通车" [ref=e3876]
+            - cell "普通车-20261023-02" [ref=e3877]
+            - cell "Toyota | 4Runner | 未确认 | SUV | 2014-2026 | YXL" [ref=e3878]
+            - cell "2026-11-15" [ref=e3879]
+            - cell "待确认" [ref=e3880]
+            - cell "14" [ref=e3881]
+            - cell "2026-10-17" [ref=e3882]
+            - cell "0" [ref=e3883]
+            - cell "30" [ref=e3884]
+            - cell [ref=e3885]
+            - cell [ref=e3886]
+            - cell [ref=e3887]
+            - cell [ref=e3888]
+            - cell [ref=e3889]
+            - cell [ref=e3890]
+            - cell [ref=e3891]
+            - cell [ref=e3892]
+            - cell "0" [ref=e3893]
+            - cell "0" [ref=e3894]
+            - cell "未提供（不代表没有差评）" [ref=e3895]
+            - cell "0" [ref=e3896]
+            - cell "发货事实待确认；销量观察不完整（零销量日也需填0）；缺库存快照" [ref=e3897]
+            - cell "批次库存独立归属；市场潜力不代替实际销量" [ref=e3898]
+          - row [ref=e3899]:
+            - cell "普通车" [ref=e3900]
+            - cell "普通车-20261023-02" [ref=e3901]
+            - cell "Toyota | Corolla | GR Corolla；标准版 | Hatchback | 2019-2026 | 2XL" [ref=e3902]
+            - cell "2026-11-15" [ref=e3903]
+            - cell "待确认" [ref=e3904]
+            - cell "14" [ref=e3905]
+            - cell "2026-10-17" [ref=e3906]
+            - cell "0" [ref=e3907]
+            - cell "30" [ref=e3908]
+            - cell [ref=e3909]
+            - cell [ref=e3910]
+            - cell [ref=e3911]
+            - cell [ref=e3912]
+            - cell [ref=e3913]
+            - cell [ref=e3914]
+            - cell [ref=e3915]
+            - cell [ref=e3916]
+            - cell "0" [ref=e3917]
+            - cell "0" [ref=e3918]
+            - cell "未提供（不代表没有差评）" [ref=e3919]
+            - cell "0" [ref=e3920]
+            - cell "发货事实待确认；销量观察不完整（零销量日也需填0）；缺库存快照" [ref=e3921]
+            - cell "批次库存独立归属；市场潜力不代替实际销量" [ref=e3922]
+          - row [ref=e3923]:
+            - cell "普通车" [ref=e3924]
+            - cell "普通车-20261023-02" [ref=e3925]
+            - cell "Toyota | Prius | 未确认 | Hatchback | 2016-2026 | 未确认" [ref=e3926]
+            - cell "2026-11-15" [ref=e3927]
+            - cell "待确认" [ref=e3928]
+            - cell "8" [ref=e3929]
+            - cell "2026-10-17" [ref=e3930]
+            - cell "0" [ref=e3931]
+            - cell "30" [ref=e3932]
+            - cell [ref=e3933]
+            - cell [ref=e3934]
+            - cell [ref=e3935]
+            - cell [ref=e3936]
+            - cell [ref=e3937]
+            - cell [ref=e3938]
+            - cell [ref=e3939]
+            - cell [ref=e3940]
+            - cell "0" [ref=e3941]
+            - cell "0" [ref=e3942]
+            - cell "未提供（不代表没有差评）" [ref=e3943]
+            - cell "0" [ref=e3944]
+            - cell "发货事实待确认；销量观察不完整（零销量日也需填0）；缺库存快照" [ref=e3945]
+            - cell "批次库存独立归属；市场潜力不代替实际销量" [ref=e3946]
+          - row [ref=e3947]:
+            - cell "普通车" [ref=e3948]
+            - cell "普通车-20261023-02" [ref=e3949]
+            - cell "Toyota | 4Runner | 未确认 | SUV | 1999-2013 | YL" [ref=e3950]
+            - cell "2026-11-15" [ref=e3951]
+            - cell "待确认" [ref=e3952]
+            - cell "6" [ref=e3953]
+            - cell "2026-10-17" [ref=e3954]
+            - cell "0" [ref=e3955]
+            - cell "30" [ref=e3956]
+            - cell [ref=e3957]
+            - cell [ref=e3958]
+            - cell [ref=e3959]
+            - cell [ref=e3960]
+            - cell [ref=e3961]
+            - cell [ref=e3962]
+            - cell [ref=e3963]
+            - cell [ref=e3964]
+            - cell "0" [ref=e3965]
+            - cell "0" [ref=e3966]
+            - cell "未提供（不代表没有差评）" [ref=e3967]
+            - cell "0" [ref=e3968]
+            - cell "发货事实待确认；销量观察不完整（零销量日也需填0）；缺库存快照" [ref=e3969]
+            - cell "批次库存独立归属；市场潜力不代替实际销量" [ref=e3970]
+      - generic [ref=e1273]:
+        - generic [ref=e1274]: 8 行
+        - button "上一页" [disabled] [ref=e1275]
+        - generic [ref=e1276]: 1 / 1
+        - button "下一页" [disabled] [ref=e1277]
+    - group [ref=e1278]:
+      - generic "如何归档数据与理解建议" [ref=e1279] [cursor=pointer]

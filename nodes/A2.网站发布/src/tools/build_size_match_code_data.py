@@ -19,6 +19,7 @@ CODE = 02.代码映射 MAKE_CODE + MODEL_CODE + YEARCODE（由 A1 生成，只�
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -205,6 +206,7 @@ def write_line_shards(
                 "compressed_columns": COLUMNS, "compressed": items,
             })
             groups.append({"make": make, "kind": kind, "records_path": file_name,
+                           "sha256": hashlib.sha256((out_dir / file_name).read_bytes()).hexdigest(),
                            "record_count": len(indexes), "compressed_count": len(items)})
     return groups
 

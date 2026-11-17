@@ -13,6 +13,7 @@ import hashlib
 import io
 import json
 import os
+import runpy
 from pathlib import Path
 
 from artifact_batch import RunBatch, sha256, versioned_name
@@ -23,6 +24,10 @@ from json_interface import SCHEMA, TEXT_SCHEMA, WORKBOOK_SCHEMA, legacy_name
 HTML_FILE = "结果.html"
 HTML_MANIFEST = "html_manifest.json"
 TEMPLATE = Path(__file__).with_name("node_html_template.html")
+
+
+def pattern_board_module(root):
+    return runpy.run_path(str(root / 'nodes/F0.定制分析/src/pattern_board.py'))
 
 
 def template_for(root, node):
@@ -78,13 +83,16 @@ def context(root, node, nodes):
     rules = rules_snapshot(root / node["path"])
     if manifest and manifest.get("rules") != rules:
         warnings.append("本节点 data 规则与数据发布版本不一致，数据尚未刷新。")
-    return {
+    info = {
         "node": node, "state": state, "warnings": warnings,
         "template_sha256": sha256(template_for(root, node)),
         "manifest": manifest, "sources": sources, "rules": rules,
         "children": [{"id": n["id"], "path": n["path"], "lifecycle": n.get("lifecycle", "active")}
                      for n in nodes if n.get("parent") == node["id"]],
     }
+    if node['id'] == 'custom-analysis':
+        info['pattern_board'] = pattern_board_module(root)['inspect_board'](root)
+    return info
 
 
 def fingerprint(info):
@@ -163,6 +171,11 @@ def build_node(root, node, nodes):
                                   "archive": Path(os.path.relpath(root / "流水线状态.html", html_path.parent)).as_posix()}}
         serialized = json.dumps(display, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c").replace("&", "\\u0026")
         html = template_for(root, node).read_text(encoding="utf-8").replace("__REPORT_DATA__", serialized)
+        if 'pattern_board' in info:
+            for item in info['pattern_board']['sources']:
+                batch.input(root / item['file'], 'pattern-board/' + Path(item['file']).name)
+            board = pattern_board_module(root)['render_board'](root, info['pattern_board'])
+            html = html.replace('<section class="charts">', board + '\n<section class="charts">', 1)
         html_path.write_text(html, encoding="utf-8", newline="\n")
         artifact = batch.directory.relative_to(root).as_posix()
         metadata = {
@@ -200,6 +213,7 @@ def build_reports(root, only=None):
 
 def check_reports(root, nodes):
     errors = []
+    all_nodes = json.loads((Path(root) / 'pipeline.json').read_text(encoding='utf-8'))['nodes']
     from content_store import resolve_source
     for node in nodes:
         if not node.get("html_output"):
@@ -212,7 +226,7 @@ def check_reports(root, nodes):
                 errors.append(f"{node['id']}: HTML 当前页哈希不一致")
             if sha256(resolve_source(root, entry["artifact_file"])) != entry["sha256"]:
                 errors.append(f"{node['id']}: HTML 版本存档哈希不一致")
-            if metadata.get("fingerprint") != fingerprint(context(root, node, nodes)):
+            if metadata.get("fingerprint") != fingerprint(context(root, node, all_nodes)):
                 errors.append(f"{node['id']}: HTML 展示待刷新（运行 build_node_html.py）")
         except (OSError, ValueError, KeyError, IndexError) as error:
             errors.append(f"{node['id']}: HTML 交付缺失或损坏：{error}")

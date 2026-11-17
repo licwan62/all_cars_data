@@ -156,11 +156,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dest", type=Path, help="归档根目录（默认 <仓库>/.bak/artifacts），如 NAS 的 PQData/bak/all_cars_data/artifacts")
     parser.add_argument("--include-dirty", action="store_true", help="也归档含未提交文件的批次（默认跳过）")
     parser.add_argument("--dry-run", action="store_true", help="只打印计划，不实际移动")
+    parser.add_argument("--nodes", help="只归档指定节点（逗号分隔的ID），不触及其他节点")
     args = parser.parse_args(argv)
 
     root = args.root.resolve()
     dest_root = args.dest or root / ".bak" / "artifacts"
     moves = plan_moves(root, args.keep, dest_root, tracked_only=not args.include_dirty)
+    if args.nodes:
+        nodes = json.loads((root / 'pipeline.json').read_text(encoding='utf-8'))['nodes']
+        selected = set(args.nodes.split(','))
+        if selected - {n['id'] for n in nodes}:
+            parser.error('未知节点ID')
+        allowed = {(root / n['path'] / 'artifacts').resolve() for n in nodes if n['id'] in selected}
+        moves = [(src, dest) for src, dest in moves if src.parent.resolve() in allowed]
     if not moves:
         print("没有需要归档的批次。")
         return 0

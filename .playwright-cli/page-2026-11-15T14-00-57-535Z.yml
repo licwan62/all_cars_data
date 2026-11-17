@@ -1,0 +1,614 @@
+- generic [ref=f1e1]:
+  - complementary [ref=f1e2]:
+    - generic [ref=f1e3]: 链接运营
+    - navigation "业务对象" [ref=f1e4]:
+      - button "经营与补货" [ref=f1e5] [cursor=pointer]
+      - button "发货与未发出计划" [ref=f1e6] [cursor=pointer]
+      - button "销量趋势依据" [ref=f1e7] [cursor=pointer]
+      - button "库存与在途" [active] [ref=f1e8] [cursor=pointer]
+      - button "差评处理" [ref=f1e9] [cursor=pointer]
+      - button "关键词表现" [ref=f1e10] [cursor=pointer]
+    - generic [ref=f1e11]: 数据版本 20261115_39
+  - main [ref=f1e12]:
+    - generic [ref=f1e13]:
+      - generic [ref=f1e14]:
+        - heading "库存与在途" [level=1] [ref=f1e2299]
+        - generic [ref=f1e16]: 保留库存快照，经营汇总只取最新快照。
+      - button "导出当前记录" [ref=f1e17] [cursor=pointer]
+    - generic [ref=f1e18]:
+      - combobox "链接" [ref=f1e19]:
+        - option "全部"
+        - option "皮卡" [selected]
+        - option "老车"
+        - option "普通车"
+      - combobox "批次" [ref=f1e20]:
+        - option "全部批次" [selected]
+        - option "皮卡-20260820"
+      - textbox "搜索" [ref=f1e21]:
+        - /placeholder: 搜索 SKU、车型或状态
+    - generic [ref=f1e22]:
+      - generic [ref=f1e2300]:
+        - strong [ref=f1e2301]: "108"
+        - text: 当前记录
+      - generic [ref=f1e2302]:
+        - strong [ref=f1e2303]: "0"
+        - text: 可计算补货
+      - generic [ref=f1e2304]:
+        - strong [ref=f1e2305]: "0"
+        - text: 停发
+    - region "业务记录" [ref=f1e39]:
+      - article "TO-BK_FOR_F150_REG_B80_Y9726_PK-L" [ref=f1e2306] [cursor=pointer]:
+        - generic [ref=f1e2307]:
+          - heading "TO-BK_FOR_F150_REG_B80_Y9726_PK-L" [level=3] [ref=f1e2308]
+          - generic [ref=f1e2309]: 皮卡 · TO-BK_FOR_F150_REG_B80_Y9726_PK-L
+          - generic [ref=f1e2310]:
+            - generic [ref=f1e2311]:
+              - text: 批次
+              - generic [ref=f1e2312]: 皮卡-20260820
+            - generic [ref=f1e2313]:
+              - text: 日期
+              - generic [ref=f1e2314]: 2026-11-15
+            - generic [ref=f1e2315]:
+              - text: 现货库存
+              - generic [ref=f1e2316]: "27"
+            - generic [ref=f1e2317]:
+              - text: 预留库存
+              - generic [ref=f1e2318]: "0"
+          - generic [ref=f1e2319]: 2026-11-15
+        - generic [ref=f1e2320]: 查看详情 →
+      - article "TO-BK_CHE_Slvrd150_REG_B80_Y9926_PK-L" [ref=f1e2322] [cursor=pointer]:
+        - generic [ref=f1e2323]:
+          - heading "TO-BK_CHE_Slvrd150_REG_B80_Y9926_PK-L" [level=3] [ref=f1e2324]
+          - generic [ref=f1e2325]: 皮卡 · TO-BK_CHE_Slvrd150_REG_B80_Y9926_PK-L
+          - generic [ref=f1e2326]:
+            - generic [ref=f1e2327]:
+              - text: 批次
+              - generic [ref=f1e2328]: 皮卡-20260820
+            - generic [ref=f1e2329]:
+              - text: 日期
+              - generic [ref=f1e2330]: 2026-11-15
+            - generic [ref=f1e2331]:
+              - text: 现货库存
+              - generic [ref=f1e2332]: "24"
+            - generic [ref=f1e2333]:
+              - text: 预留库存
+              - generic [ref=f1e2334]: "0"
+          - generic [ref=f1e2335]: 2026-11-15
+        - generic [ref=f1e2336]: 查看详情 →
+      - article "TO-BK_FOR_F150_SCB_B65_Y9726_PK-L" [ref=f1e2338] [cursor=pointer]:
+        - generic [ref=f1e2339]:
+          - heading "TO-BK_FOR_F150_SCB_B65_Y9726_PK-L" [level=3] [ref=f1e2340]
+          - generic [ref=f1e2341]: 皮卡 · TO-BK_FOR_F150_SCB_B65_Y9726_PK-L
+          - generic [ref=f1e2342]:
+            - generic [ref=f1e2343]:
+              - text: 批次
+              - generic [ref=f1e2344]: 皮卡-20260820
+            - generic [ref=f1e2345]:
+              - text: 日期
+              - generic [ref=f1e2346]: 2026-11-15
+            - generic [ref=f1e2347]:
+              - text: 现货库存
+              - generic [ref=f1e2348]: "24"
+            - generic [ref=f1e2349]:
+              - text: 预留库存
+              - generic [ref=f1e2350]: "0"
+          - generic [ref=f1e2351]: 2026-11-15
+        - generic [ref=f1e2352]: 查看详情 →
+      - article "TO-BK_FOR_F250_CRE_B68_Y9926_PK-XXL" [ref=f1e2354] [cursor=pointer]:
+        - generic [ref=f1e2355]:
+          - heading "TO-BK_FOR_F250_CRE_B68_Y9926_PK-XXL" [level=3] [ref=f1e2356]
+          - generic [ref=f1e2357]: 皮卡 · TO-BK_FOR_F250_CRE_B68_Y9926_PK-XXL
+          - generic [ref=f1e2358]:
+            - generic [ref=f1e2359]:
+              - text: 批次
+              - generic [ref=f1e2360]: 皮卡-20260820
+            - generic [ref=f1e2361]:
+              - text: 日期
+              - generic [ref=f1e2362]: 2026-11-15
+            - generic [ref=f1e2363]:
+              - text: 现货库存
+              - generic [ref=f1e2364]: "24"
+            - generic [ref=f1e2365]:
+              - text: 预留库存
+              - generic [ref=f1e2366]: "0"
+          - generic [ref=f1e2367]: 2026-11-15
+        - generic [ref=f1e2368]: 查看详情 →
+      - article "TO-BK_FOR_F250_REG_B80_Y9926_PK-L" [ref=f1e2370] [cursor=pointer]:
+        - generic [ref=f1e2371]:
+          - heading "TO-BK_FOR_F250_REG_B80_Y9926_PK-L" [level=3] [ref=f1e2372]
+          - generic [ref=f1e2373]: 皮卡 · TO-BK_FOR_F250_REG_B80_Y9926_PK-L
+          - generic [ref=f1e2374]:
+            - generic [ref=f1e2375]:
+              - text: 批次
+              - generic [ref=f1e2376]: 皮卡-20260820
+            - generic [ref=f1e2377]:
+              - text: 日期
+              - generic [ref=f1e2378]: 2026-11-15
+            - generic [ref=f1e2379]:
+              - text: 现货库存
+              - generic [ref=f1e2380]: "24"
+            - generic [ref=f1e2381]:
+              - text: 预留库存
+              - generic [ref=f1e2382]: "0"
+          - generic [ref=f1e2383]: 2026-11-15
+        - generic [ref=f1e2384]: 查看详情 →
+      - article "TO-BK_FOR_F250_CRE_B80_Y9922_PK-XXXL" [ref=f1e2386] [cursor=pointer]:
+        - generic [ref=f1e2387]:
+          - heading "TO-BK_FOR_F250_CRE_B80_Y9922_PK-XXXL" [level=3] [ref=f1e2388]
+          - generic [ref=f1e2389]: 皮卡 · TO-BK_FOR_F250_CRE_B80_Y9922_PK-XXXL
+          - generic [ref=f1e2390]:
+            - generic [ref=f1e2391]:
+              - text: 批次
+              - generic [ref=f1e2392]: 皮卡-20260820
+            - generic [ref=f1e2393]:
+              - text: 日期
+              - generic [ref=f1e2394]: 2026-11-15
+            - generic [ref=f1e2395]:
+              - text: 现货库存
+              - generic [ref=f1e2396]: "21"
+            - generic [ref=f1e2397]:
+              - text: 预留库存
+              - generic [ref=f1e2398]: "0"
+          - generic [ref=f1e2399]: 2026-11-15
+        - generic [ref=f1e2400]: 查看详情 →
+      - article "TO-BK_RAM_1500_CLB/QAD_B64_Y9426_PK-L" [ref=f1e2402] [cursor=pointer]:
+        - generic [ref=f1e2403]:
+          - heading "TO-BK_RAM_1500_CLB/QAD_B64_Y9426_PK-L" [level=3] [ref=f1e2404]
+          - generic [ref=f1e2405]: 皮卡 · TO-BK_RAM_1500_CLB/QAD_B64_Y9426_PK-L
+          - generic [ref=f1e2406]:
+            - generic [ref=f1e2407]:
+              - text: 批次
+              - generic [ref=f1e2408]: 皮卡-20260820
+            - generic [ref=f1e2409]:
+              - text: 日期
+              - generic [ref=f1e2410]: 2026-11-15
+            - generic [ref=f1e2411]:
+              - text: 现货库存
+              - generic [ref=f1e2412]: "21"
+            - generic [ref=f1e2413]:
+              - text: 预留库存
+              - generic [ref=f1e2414]: "0"
+          - generic [ref=f1e2415]: 2026-11-15
+        - generic [ref=f1e2416]: 查看详情 →
+      - article "TO-BK_CHE_Slvrd150_CRE_B58_Y0426_PK-L" [ref=f1e2418] [cursor=pointer]:
+        - generic [ref=f1e2419]:
+          - heading "TO-BK_CHE_Slvrd150_CRE_B58_Y0426_PK-L" [level=3] [ref=f1e2420]
+          - generic [ref=f1e2421]: 皮卡 · TO-BK_CHE_Slvrd150_CRE_B58_Y0426_PK-L
+          - generic [ref=f1e2422]:
+            - generic [ref=f1e2423]:
+              - text: 批次
+              - generic [ref=f1e2424]: 皮卡-20260820
+            - generic [ref=f1e2425]:
+              - text: 日期
+              - generic [ref=f1e2426]: 2026-11-15
+            - generic [ref=f1e2427]:
+              - text: 现货库存
+              - generic [ref=f1e2428]: "18"
+            - generic [ref=f1e2429]:
+              - text: 预留库存
+              - generic [ref=f1e2430]: "0"
+          - generic [ref=f1e2431]: 2026-11-15
+        - generic [ref=f1e2432]: 查看详情 →
+      - article "TO-BK_FOR_F150_SCR_B55_Y0120_PK-L" [ref=f1e2434] [cursor=pointer]:
+        - generic [ref=f1e2435]:
+          - heading "TO-BK_FOR_F150_SCR_B55_Y0120_PK-L" [level=3] [ref=f1e2436]
+          - generic [ref=f1e2437]: 皮卡 · TO-BK_FOR_F150_SCR_B55_Y0120_PK-L
+          - generic [ref=f1e2438]:
+            - generic [ref=f1e2439]:
+              - text: 批次
+              - generic [ref=f1e2440]: 皮卡-20260820
+            - generic [ref=f1e2441]:
+              - text: 日期
+              - generic [ref=f1e2442]: 2026-11-15
+            - generic [ref=f1e2443]:
+              - text: 现货库存
+              - generic [ref=f1e2444]: "18"
+            - generic [ref=f1e2445]:
+              - text: 预留库存
+              - generic [ref=f1e2446]: "0"
+          - generic [ref=f1e2447]: 2026-11-15
+        - generic [ref=f1e2448]: 查看详情 →
+      - article "TO-BK_CHE_C/K_CRE_B80_Y7300_PK-XXL" [ref=f1e2450] [cursor=pointer]:
+        - generic [ref=f1e2451]:
+          - heading "TO-BK_CHE_C/K_CRE_B80_Y7300_PK-XXL" [level=3] [ref=f1e2452]
+          - generic [ref=f1e2453]: 皮卡 · TO-BK_CHE_C/K_CRE_B80_Y7300_PK-XXL
+          - generic [ref=f1e2454]:
+            - generic [ref=f1e2455]:
+              - text: 批次
+              - generic [ref=f1e2456]: 皮卡-20260820
+            - generic [ref=f1e2457]:
+              - text: 日期
+              - generic [ref=f1e2458]: 2026-11-15
+            - generic [ref=f1e2459]:
+              - text: 现货库存
+              - generic [ref=f1e2460]: "15"
+            - generic [ref=f1e2461]:
+              - text: 预留库存
+              - generic [ref=f1e2462]: "0"
+          - generic [ref=f1e2463]: 2026-11-15
+        - generic [ref=f1e2464]: 查看详情 →
+      - article "TO-BK_CHE_C/K_DRW_REG_B80_Y7300_PK-M+" [ref=f1e2466] [cursor=pointer]:
+        - generic [ref=f1e2467]:
+          - heading "TO-BK_CHE_C/K_DRW_REG_B80_Y7300_PK-M+" [level=3] [ref=f1e2468]
+          - generic [ref=f1e2469]: 皮卡 · TO-BK_CHE_C/K_DRW_REG_B80_Y7300_PK-M+
+          - generic [ref=f1e2470]:
+            - generic [ref=f1e2471]:
+              - text: 批次
+              - generic [ref=f1e2472]: 皮卡-20260820
+            - generic [ref=f1e2473]:
+              - text: 日期
+              - generic [ref=f1e2474]: 2026-11-15
+            - generic [ref=f1e2475]:
+              - text: 现货库存
+              - generic [ref=f1e2476]: "15"
+            - generic [ref=f1e2477]:
+              - text: 预留库存
+              - generic [ref=f1e2478]: "0"
+          - generic [ref=f1e2479]: 2026-11-15
+        - generic [ref=f1e2480]: 查看详情 →
+      - article "TO-BK_CHE_C/K_REG_B65_Y7398_PK-M" [ref=f1e2482] [cursor=pointer]:
+        - generic [ref=f1e2483]:
+          - heading "TO-BK_CHE_C/K_REG_B65_Y7398_PK-M" [level=3] [ref=f1e2484]
+          - generic [ref=f1e2485]: 皮卡 · TO-BK_CHE_C/K_REG_B65_Y7398_PK-M
+          - generic [ref=f1e2486]:
+            - generic [ref=f1e2487]:
+              - text: 批次
+              - generic [ref=f1e2488]: 皮卡-20260820
+            - generic [ref=f1e2489]:
+              - text: 日期
+              - generic [ref=f1e2490]: 2026-11-15
+            - generic [ref=f1e2491]:
+              - text: 现货库存
+              - generic [ref=f1e2492]: "15"
+            - generic [ref=f1e2493]:
+              - text: 预留库存
+              - generic [ref=f1e2494]: "0"
+          - generic [ref=f1e2495]: 2026-11-15
+        - generic [ref=f1e2496]: 查看详情 →
+      - article "TO-BK_CHE_C/K_REG_B80_Y7300_PK-M+" [ref=f1e2498] [cursor=pointer]:
+        - generic [ref=f1e2499]:
+          - heading "TO-BK_CHE_C/K_REG_B80_Y7300_PK-M+" [level=3] [ref=f1e2500]
+          - generic [ref=f1e2501]: 皮卡 · TO-BK_CHE_C/K_REG_B80_Y7300_PK-M+
+          - generic [ref=f1e2502]:
+            - generic [ref=f1e2503]:
+              - text: 批次
+              - generic [ref=f1e2504]: 皮卡-20260820
+            - generic [ref=f1e2505]:
+              - text: 日期
+              - generic [ref=f1e2506]: 2026-11-15
+            - generic [ref=f1e2507]:
+              - text: 现货库存
+              - generic [ref=f1e2508]: "15"
+            - generic [ref=f1e2509]:
+              - text: 预留库存
+              - generic [ref=f1e2510]: "0"
+          - generic [ref=f1e2511]: 2026-11-15
+        - generic [ref=f1e2512]: 查看详情 →
+      - article "TO-BK_CHE_Slvrd1_EXT_B80_Y9913_PK-XXL" [ref=f1e2514] [cursor=pointer]:
+        - generic [ref=f1e2515]:
+          - heading "TO-BK_CHE_Slvrd1_EXT_B80_Y9913_PK-XXL" [level=3] [ref=f1e2516]
+          - generic [ref=f1e2517]: 皮卡 · TO-BK_CHE_Slvrd1_EXT_B80_Y9913_PK-XXL
+          - generic [ref=f1e2518]:
+            - generic [ref=f1e2519]:
+              - text: 批次
+              - generic [ref=f1e2520]: 皮卡-20260820
+            - generic [ref=f1e2521]:
+              - text: 日期
+              - generic [ref=f1e2522]: 2026-11-15
+            - generic [ref=f1e2523]:
+              - text: 现货库存
+              - generic [ref=f1e2524]: "15"
+            - generic [ref=f1e2525]:
+              - text: 预留库存
+              - generic [ref=f1e2526]: "0"
+          - generic [ref=f1e2527]: 2026-11-15
+        - generic [ref=f1e2528]: 查看详情 →
+      - article "TO-BK_FOR_F100_REG_B65-80_Y5683_PK-M" [ref=f1e2530] [cursor=pointer]:
+        - generic [ref=f1e2531]:
+          - heading "TO-BK_FOR_F100_REG_B65-80_Y5683_PK-M" [level=3] [ref=f1e2532]
+          - generic [ref=f1e2533]: 皮卡 · TO-BK_FOR_F100_REG_B65-80_Y5683_PK-M
+          - generic [ref=f1e2534]:
+            - generic [ref=f1e2535]:
+              - text: 批次
+              - generic [ref=f1e2536]: 皮卡-20260820
+            - generic [ref=f1e2537]:
+              - text: 日期
+              - generic [ref=f1e2538]: 2026-11-15
+            - generic [ref=f1e2539]:
+              - text: 现货库存
+              - generic [ref=f1e2540]: "15"
+            - generic [ref=f1e2541]:
+              - text: 预留库存
+              - generic [ref=f1e2542]: "0"
+          - generic [ref=f1e2543]: 2026-11-15
+        - generic [ref=f1e2544]: 查看详情 →
+      - article "TO-BK_FOR_F150_REG_B65_Y0426_PK-M+" [ref=f1e2546] [cursor=pointer]:
+        - generic [ref=f1e2547]:
+          - heading "TO-BK_FOR_F150_REG_B65_Y0426_PK-M+" [level=3] [ref=f1e2548]
+          - generic [ref=f1e2549]: 皮卡 · TO-BK_FOR_F150_REG_B65_Y0426_PK-M+
+          - generic [ref=f1e2550]:
+            - generic [ref=f1e2551]:
+              - text: 批次
+              - generic [ref=f1e2552]: 皮卡-20260820
+            - generic [ref=f1e2553]:
+              - text: 日期
+              - generic [ref=f1e2554]: 2026-11-15
+            - generic [ref=f1e2555]:
+              - text: 现货库存
+              - generic [ref=f1e2556]: "15"
+            - generic [ref=f1e2557]:
+              - text: 预留库存
+              - generic [ref=f1e2558]: "0"
+          - generic [ref=f1e2559]: 2026-11-15
+        - generic [ref=f1e2560]: 查看详情 →
+      - article "TO-BK_FOR_F150_REG_B65_Y9203_PK-M" [ref=f1e2562] [cursor=pointer]:
+        - generic [ref=f1e2563]:
+          - heading "TO-BK_FOR_F150_REG_B65_Y9203_PK-M" [level=3] [ref=f1e2564]
+          - generic [ref=f1e2565]: 皮卡 · TO-BK_FOR_F150_REG_B65_Y9203_PK-M
+          - generic [ref=f1e2566]:
+            - generic [ref=f1e2567]:
+              - text: 批次
+              - generic [ref=f1e2568]: 皮卡-20260820
+            - generic [ref=f1e2569]:
+              - text: 日期
+              - generic [ref=f1e2570]: 2026-11-15
+            - generic [ref=f1e2571]:
+              - text: 现货库存
+              - generic [ref=f1e2572]: "15"
+            - generic [ref=f1e2573]:
+              - text: 预留库存
+              - generic [ref=f1e2574]: "0"
+          - generic [ref=f1e2575]: 2026-11-15
+        - generic [ref=f1e2576]: 查看详情 →
+      - article "TO-BK_FOR_F250_SCB_B80_Y0116_PK-XXL" [ref=f1e2578] [cursor=pointer]:
+        - generic [ref=f1e2579]:
+          - heading "TO-BK_FOR_F250_SCB_B80_Y0116_PK-XXL" [level=3] [ref=f1e2580]
+          - generic [ref=f1e2581]: 皮卡 · TO-BK_FOR_F250_SCB_B80_Y0116_PK-XXL
+          - generic [ref=f1e2582]:
+            - generic [ref=f1e2583]:
+              - text: 批次
+              - generic [ref=f1e2584]: 皮卡-20260820
+            - generic [ref=f1e2585]:
+              - text: 日期
+              - generic [ref=f1e2586]: 2026-11-15
+            - generic [ref=f1e2587]:
+              - text: 现货库存
+              - generic [ref=f1e2588]: "15"
+            - generic [ref=f1e2589]:
+              - text: 预留库存
+              - generic [ref=f1e2590]: "0"
+          - generic [ref=f1e2591]: 2026-11-15
+        - generic [ref=f1e2592]: 查看详情 →
+      - article "TO-BK_FOR_Rngr_REG/SCB_B60_Y9311_PK-M" [ref=f1e2594] [cursor=pointer]:
+        - generic [ref=f1e2595]:
+          - heading "TO-BK_FOR_Rngr_REG/SCB_B60_Y9311_PK-M" [level=3] [ref=f1e2596]
+          - generic [ref=f1e2597]: 皮卡 · TO-BK_FOR_Rngr_REG/SCB_B60_Y9311_PK-M
+          - generic [ref=f1e2598]:
+            - generic [ref=f1e2599]:
+              - text: 批次
+              - generic [ref=f1e2600]: 皮卡-20260820
+            - generic [ref=f1e2601]:
+              - text: 日期
+              - generic [ref=f1e2602]: 2026-11-15
+            - generic [ref=f1e2603]:
+              - text: 现货库存
+              - generic [ref=f1e2604]: "15"
+            - generic [ref=f1e2605]:
+              - text: 预留库存
+              - generic [ref=f1e2606]: "0"
+          - generic [ref=f1e2607]: 2026-11-15
+        - generic [ref=f1e2608]: 查看详情 →
+      - article "TO-BK_RAM_1500_REG_B64_Y9408_PK-M" [ref=f1e2610] [cursor=pointer]:
+        - generic [ref=f1e2611]:
+          - heading "TO-BK_RAM_1500_REG_B64_Y9408_PK-M" [level=3] [ref=f1e2612]
+          - generic [ref=f1e2613]: 皮卡 · TO-BK_RAM_1500_REG_B64_Y9408_PK-M
+          - generic [ref=f1e2614]:
+            - generic [ref=f1e2615]:
+              - text: 批次
+              - generic [ref=f1e2616]: 皮卡-20260820
+            - generic [ref=f1e2617]:
+              - text: 日期
+              - generic [ref=f1e2618]: 2026-11-15
+            - generic [ref=f1e2619]:
+              - text: 现货库存
+              - generic [ref=f1e2620]: "15"
+            - generic [ref=f1e2621]:
+              - text: 预留库存
+              - generic [ref=f1e2622]: "0"
+          - generic [ref=f1e2623]: 2026-11-15
+        - generic [ref=f1e2624]: 查看详情 →
+      - article "TO-BK_CHE_C/K_DRW_CRE_B80_Y7391_PK-XXL" [ref=f1e2626] [cursor=pointer]:
+        - generic [ref=f1e2627]:
+          - heading "TO-BK_CHE_C/K_DRW_CRE_B80_Y7391_PK-XXL" [level=3] [ref=f1e2628]
+          - generic [ref=f1e2629]: 皮卡 · TO-BK_CHE_C/K_DRW_CRE_B80_Y7391_PK-XXL
+          - generic [ref=f1e2630]:
+            - generic [ref=f1e2631]:
+              - text: 批次
+              - generic [ref=f1e2632]: 皮卡-20260820
+            - generic [ref=f1e2633]:
+              - text: 日期
+              - generic [ref=f1e2634]: 2026-11-15
+            - generic [ref=f1e2635]:
+              - text: 现货库存
+              - generic [ref=f1e2636]: "12"
+            - generic [ref=f1e2637]:
+              - text: 预留库存
+              - generic [ref=f1e2638]: "0"
+          - generic [ref=f1e2639]: 2026-11-15
+        - generic [ref=f1e2640]: 查看详情 →
+      - article "TO-BK_CHE_Slvrd150_EXT_B65_Y9913_PK-L" [ref=f1e2642] [cursor=pointer]:
+        - generic [ref=f1e2643]:
+          - heading "TO-BK_CHE_Slvrd150_EXT_B65_Y9913_PK-L" [level=3] [ref=f1e2644]
+          - generic [ref=f1e2645]: 皮卡 · TO-BK_CHE_Slvrd150_EXT_B65_Y9913_PK-L
+          - generic [ref=f1e2646]:
+            - generic [ref=f1e2647]:
+              - text: 批次
+              - generic [ref=f1e2648]: 皮卡-20260820
+            - generic [ref=f1e2649]:
+              - text: 日期
+              - generic [ref=f1e2650]: 2026-11-15
+            - generic [ref=f1e2651]:
+              - text: 现货库存
+              - generic [ref=f1e2652]: "12"
+            - generic [ref=f1e2653]:
+              - text: 预留库存
+              - generic [ref=f1e2654]: "0"
+          - generic [ref=f1e2655]: 2026-11-15
+        - generic [ref=f1e2656]: 查看详情 →
+      - article "TO-BK_FOR_F250_SCB_B68_Y1126_PK-XL" [ref=f1e2658] [cursor=pointer]:
+        - generic [ref=f1e2659]:
+          - heading "TO-BK_FOR_F250_SCB_B68_Y1126_PK-XL" [level=3] [ref=f1e2660]
+          - generic [ref=f1e2661]: 皮卡 · TO-BK_FOR_F250_SCB_B68_Y1126_PK-XL
+          - generic [ref=f1e2662]:
+            - generic [ref=f1e2663]:
+              - text: 批次
+              - generic [ref=f1e2664]: 皮卡-20260820
+            - generic [ref=f1e2665]:
+              - text: 日期
+              - generic [ref=f1e2666]: 2026-11-15
+            - generic [ref=f1e2667]:
+              - text: 现货库存
+              - generic [ref=f1e2668]: "12"
+            - generic [ref=f1e2669]:
+              - text: 预留库存
+              - generic [ref=f1e2670]: "0"
+          - generic [ref=f1e2671]: 2026-11-15
+        - generic [ref=f1e2672]: 查看详情 →
+      - article "TO-BK_FOR_F250_SCB_B68_Y9910_PK-L" [ref=f1e2674] [cursor=pointer]:
+        - generic [ref=f1e2675]:
+          - heading "TO-BK_FOR_F250_SCB_B68_Y9910_PK-L" [level=3] [ref=f1e2676]
+          - generic [ref=f1e2677]: 皮卡 · TO-BK_FOR_F250_SCB_B68_Y9910_PK-L
+          - generic [ref=f1e2678]:
+            - generic [ref=f1e2679]:
+              - text: 批次
+              - generic [ref=f1e2680]: 皮卡-20260820
+            - generic [ref=f1e2681]:
+              - text: 日期
+              - generic [ref=f1e2682]: 2026-11-15
+            - generic [ref=f1e2683]:
+              - text: 现货库存
+              - generic [ref=f1e2684]: "12"
+            - generic [ref=f1e2685]:
+              - text: 预留库存
+              - generic [ref=f1e2686]: "0"
+          - generic [ref=f1e2687]: 2026-11-15
+        - generic [ref=f1e2688]: 查看详情 →
+      - article "TO-BK_FOR_F_CRE/SCB_B80_Y1726_PK-XXXL" [ref=f1e2690] [cursor=pointer]:
+        - generic [ref=f1e2691]:
+          - heading "TO-BK_FOR_F_CRE/SCB_B80_Y1726_PK-XXXL" [level=3] [ref=f1e2692]
+          - generic [ref=f1e2693]: 皮卡 · TO-BK_FOR_F_CRE/SCB_B80_Y1726_PK-XXXL
+          - generic [ref=f1e2694]:
+            - generic [ref=f1e2695]:
+              - text: 批次
+              - generic [ref=f1e2696]: 皮卡-20260820
+            - generic [ref=f1e2697]:
+              - text: 日期
+              - generic [ref=f1e2698]: 2026-11-15
+            - generic [ref=f1e2699]:
+              - text: 现货库存
+              - generic [ref=f1e2700]: "12"
+            - generic [ref=f1e2701]:
+              - text: 预留库存
+              - generic [ref=f1e2702]: "0"
+          - generic [ref=f1e2703]: 2026-11-15
+        - generic [ref=f1e2704]: 查看详情 →
+      - article "TO-BK_RAM_1500_CRE_B56-64_Y1926_PK-XL" [ref=f1e2706] [cursor=pointer]:
+        - generic [ref=f1e2707]:
+          - heading "TO-BK_RAM_1500_CRE_B56-64_Y1926_PK-XL" [level=3] [ref=f1e2708]
+          - generic [ref=f1e2709]: 皮卡 · TO-BK_RAM_1500_CRE_B56-64_Y1926_PK-XL
+          - generic [ref=f1e2710]:
+            - generic [ref=f1e2711]:
+              - text: 批次
+              - generic [ref=f1e2712]: 皮卡-20260820
+            - generic [ref=f1e2713]:
+              - text: 日期
+              - generic [ref=f1e2714]: 2026-11-15
+            - generic [ref=f1e2715]:
+              - text: 现货库存
+              - generic [ref=f1e2716]: "12"
+            - generic [ref=f1e2717]:
+              - text: 预留库存
+              - generic [ref=f1e2718]: "0"
+          - generic [ref=f1e2719]: 2026-11-15
+        - generic [ref=f1e2720]: 查看详情 →
+      - article "TO-BK_RAM_1500_REG_B80_Y9718_PK-L" [ref=f1e2722] [cursor=pointer]:
+        - generic [ref=f1e2723]:
+          - heading "TO-BK_RAM_1500_REG_B80_Y9718_PK-L" [level=3] [ref=f1e2724]
+          - generic [ref=f1e2725]: 皮卡 · TO-BK_RAM_1500_REG_B80_Y9718_PK-L
+          - generic [ref=f1e2726]:
+            - generic [ref=f1e2727]:
+              - text: 批次
+              - generic [ref=f1e2728]: 皮卡-20260820
+            - generic [ref=f1e2729]:
+              - text: 日期
+              - generic [ref=f1e2730]: 2026-11-15
+            - generic [ref=f1e2731]:
+              - text: 现货库存
+              - generic [ref=f1e2732]: "12"
+            - generic [ref=f1e2733]:
+              - text: 预留库存
+              - generic [ref=f1e2734]: "0"
+          - generic [ref=f1e2735]: 2026-11-15
+        - generic [ref=f1e2736]: 查看详情 →
+      - article "TO-BK_CHE_C/K_REG_B80_Y6072_PK-M" [ref=f1e2738] [cursor=pointer]:
+        - generic [ref=f1e2739]:
+          - heading "TO-BK_CHE_C/K_REG_B80_Y6072_PK-M" [level=3] [ref=f1e2740]
+          - generic [ref=f1e2741]: 皮卡 · TO-BK_CHE_C/K_REG_B80_Y6072_PK-M
+          - generic [ref=f1e2742]:
+            - generic [ref=f1e2743]:
+              - text: 批次
+              - generic [ref=f1e2744]: 皮卡-20260820
+            - generic [ref=f1e2745]:
+              - text: 日期
+              - generic [ref=f1e2746]: 2026-11-15
+            - generic [ref=f1e2747]:
+              - text: 现货库存
+              - generic [ref=f1e2748]: "9"
+            - generic [ref=f1e2749]:
+              - text: 预留库存
+              - generic [ref=f1e2750]: "0"
+          - generic [ref=f1e2751]: 2026-11-15
+        - generic [ref=f1e2752]: 查看详情 →
+      - article "TO-BK_CHE_C/K_REG_B90_Y6072_PK-M+" [ref=f1e2754] [cursor=pointer]:
+        - generic [ref=f1e2755]:
+          - heading "TO-BK_CHE_C/K_REG_B90_Y6072_PK-M+" [level=3] [ref=f1e2756]
+          - generic [ref=f1e2757]: 皮卡 · TO-BK_CHE_C/K_REG_B90_Y6072_PK-M+
+          - generic [ref=f1e2758]:
+            - generic [ref=f1e2759]:
+              - text: 批次
+              - generic [ref=f1e2760]: 皮卡-20260820
+            - generic [ref=f1e2761]:
+              - text: 日期
+              - generic [ref=f1e2762]: 2026-11-15
+            - generic [ref=f1e2763]:
+              - text: 现货库存
+              - generic [ref=f1e2764]: "9"
+            - generic [ref=f1e2765]:
+              - text: 预留库存
+              - generic [ref=f1e2766]: "0"
+          - generic [ref=f1e2767]: 2026-11-15
+        - generic [ref=f1e2768]: 查看详情 →
+      - article "TO-BK_CHE_S10_EXT/REG_B60_Y8303_PK-M" [ref=f1e2770] [cursor=pointer]:
+        - generic [ref=f1e2771]:
+          - heading "TO-BK_CHE_S10_EXT/REG_B60_Y8303_PK-M" [level=3] [ref=f1e2772]
+          - generic [ref=f1e2773]: 皮卡 · TO-BK_CHE_S10_EXT/REG_B60_Y8303_PK-M
+          - generic [ref=f1e2774]:
+            - generic [ref=f1e2775]:
+              - text: 批次
+              - generic [ref=f1e2776]: 皮卡-20260820
+            - generic [ref=f1e2777]:
+              - text: 日期
+              - generic [ref=f1e2778]: 2026-11-15
+            - generic [ref=f1e2779]:
+              - text: 现货库存
+              - generic [ref=f1e2780]: "9"
+            - generic [ref=f1e2781]:
+              - text: 预留库存
+              - generic [ref=f1e2782]: "0"
+          - generic [ref=f1e2783]: 2026-11-15
+        - generic [ref=f1e2784]: 查看详情 →
+    - generic [ref=f1e580]:
+      - generic [ref=f1e581]: 108 条记录
+      - button "上一页" [disabled] [ref=f1e582]
+      - generic [ref=f1e583]: 1 / 4
+      - button "下一页" [ref=f1e584] [cursor=pointer]

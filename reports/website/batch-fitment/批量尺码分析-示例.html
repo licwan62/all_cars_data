@@ -1,0 +1,598 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>批量尺码分析</title>
+<style>.bf-launch { padding: .45rem .9rem; border: 1px solid #315eaa; border-radius: 6px; background: #edf4ff; color: #234979; cursor: pointer; font-weight: 650; }
+.bf-dialog, .bf-offline { color: #192a40; background: #fbfcfe; font: 15px/1.55 system-ui, sans-serif; }
+.bf-dialog *, .bf-offline * { box-sizing: border-box; }
+.bf-dialog { position: fixed; inset: 0 0 0 auto; margin: 0; max-width: none; max-height: none; width: min(79vw, 1510px); height: 100dvh; border: 0; padding: 0; box-shadow: 0 0 36px #172b4255; }
+.bf-dialog[open] { display: flex; flex-direction: column; }
+.bf-dialog.bf-full { width: 100vw; }
+.bf-dialog::backdrop { background: #12233b70; }
+.bf-dialog .bf-header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .7rem 1.2rem; border-bottom: 1px solid #d9e2ef; background: #f2f6fc; }
+.bf-dialog h2, .bf-window h1 { margin: 0; font-size: 1.35rem; }
+.bf-steps { display: grid; flex: 0 0 auto; grid-template-columns: repeat(5, 1fr); list-style: none; gap: .35rem; margin: .65rem 1.2rem 0; padding: 0; }
+.bf-steps li { text-align: center; padding: .35rem .15rem; border-bottom: 3px solid #dde5ef; color: #43536a; white-space: nowrap; }
+.bf-steps li[aria-current] { font-weight: 700; border-color: #245399; color: #1c4488; }
+.bf-status { padding: 0 1.2rem; min-height: 1.5rem; color: #88462a; overflow-wrap: anywhere; }
+.bf-content { flex: 1 1 auto; overflow: auto; padding: .1rem 1.2rem 1.25rem; }
+.bf-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .75rem; margin: .6rem 0; }
+.bf-header .bf-actions { margin: 0; }
+.bf-dialog button, .bf-window button, .bf-dialog select, .bf-window select, .bf-dialog input, .bf-window input, .bf-dialog textarea {
+  font: inherit; max-width: 100%; border-radius: 5px; border: 1px solid #a5b5cb; color: #213754; background: white; padding: .28rem .52rem;
+}
+.bf-dialog button, .bf-window button, .bf-window summary, .bf-dialog summary { cursor: pointer; }
+.bf-dialog button:hover, .bf-window button:hover, .bf-dialog button[aria-pressed=true], .bf-window button[aria-pressed=true] { border-color: #275bad; background: #e9f1ff; }
+.bf-dialog button.bf-primary { background: #235399; border-color: #235399; color: white; }
+.bf-dialog button:disabled, .bf-window button:disabled { opacity: .45; cursor: default; }
+.bf-dialog :focus-visible, .bf-window :focus-visible { outline: 2px solid #275bad; outline-offset: 2px; }
+.bf-paste { display: block; max-width: 100%; }
+.bf-paste textarea { display: block; width: 100%; }
+.bf-table { overflow-x: auto; width: 100%; margin: .5rem 0; border: 1px solid #dce5f0; border-radius: 6px; background: #fff; }
+.bf-table table { width: 100%; border-collapse: collapse; color: #192a40; font-size: .92em; }
+.bf-table th, .bf-table td { border-bottom: 1px solid #e5ecf5; padding: .46rem .65rem; text-align: left; white-space: nowrap; vertical-align: top; }
+.bf-table th { background: #edf3fb; font-weight: 650; }
+.bf-row-edit, .bf-car { border: 1px solid #dce5f0; border-radius: 7px; background: #fff; margin: .7rem 0; padding: .55rem .85rem; }
+.bf-candidates { max-height: 16rem; overflow: auto; }
+.bf-candidates > div { display: flex; justify-content: space-between; gap: .5rem; padding: .3rem 0; border-bottom: 1px solid #e5ecf5; }
+.bf-muted { color: #51647e; }
+.bf-dialog pre, .bf-window pre { white-space: pre-wrap; overflow-wrap: anywhere; color: #203752; }
+.bf-metrics { display: grid; grid-template-columns: repeat(auto-fit,minmax(112px,1fr)); gap: .55rem; }
+.bf-metrics > div { display: grid; gap: .2rem; border: 1px solid #dce5f0; background: #fff; padding: .55rem .7rem; border-radius: 7px; }
+.bf-metrics strong { font-size: 1.32rem; }
+.bf-bar-row { display: grid; grid-template-columns: minmax(70px,1fr) 7fr; align-items: center; gap: .4rem; margin: .35rem 0; }
+.bf-bar { display: flex; overflow: auto; }
+.bf-bar button { color: white; min-width: max-content; border-color: transparent; border-radius: 0; }
+.bf-range { width: 16rem; height: 1rem; position: relative; border-radius: 4px; background: linear-gradient(to right,#f4cccc 0 7.14%,#e4dbe9 7.14% 14.28%,#cceadd 14.28% 42.85%,#f7e7b0 42.85% 71.42%,#cde6fa 71.42%); }
+.bf-range span { height: .28rem; position: absolute; top: .36rem; background: #182e49; }
+.bf-car canvas { display: block; width: 100%; height: 172px; }
+.bf-window { max-width: 1500px; margin: 0 auto; padding: 1.5rem; }
+@media (max-width: 720px) {
+  .bf-dialog { width: 100vw; }
+  .bf-content, .bf-dialog .bf-header, .bf-status, .bf-window { padding-inline: .7rem; }
+  .bf-steps { margin-inline: .7rem; }
+  .bf-dialog h2 { font-size: 1.1rem; }
+}
+</style></head><body class="bf-offline"><main class="bf-window"><h1>批量尺码分析</h1><div id="report"></div></main>
+<script type="application/json" id="payload">{"mode":"existing","modeLabel":"已有尺码分析","source":"US","file":"粘贴表格","total":5,"time":"2026-11-16T04:10:04.616Z","rows":[{"line":2,"raw":{"mapped":{"车厂":"丰田","车型":"Camry","结构":"Sedan","年份":"2017","尺码":"3XL"},"cells":["丰田","Camry","Sedan","2017","3XL"]},"input":{"车厂":"丰田","车型":"Camry","结构":"Sedan","年份":"2017","尺码":"3XL"},"status":"CONFIRMED","issue":"","missing":[],"evaluated":[{"id":"Toyota Camry Sedan 2012-2017 US","record":{"make":"Toyota","model":"Camry","year":"2012-2017","years":[2012,2013,2014,2015,2016,2017],"construct":"Sedan","cab":"","bed":"","type":"Sedan","size":"3XL","values":{"DIMENSION-ID":"Toyota Camry Sedan 2012-2017 US","MAKE":"Toyota","MODEL":"Camry","版本":"","结构":"Sedan","CAB":"","BED":"","代际":"gen7","YEAR":"2012-2017","分类":"三厢车","L-MM":"4849","W-MM":"1821","H-MM":"1471","尺寸组销量":"2447027","车型销量":"13023016","市场潜力":"1627.585605","销量潜力调整":"57.194961","车形":"SD1","SHAPE":"STANDARD_SEDAN","参考侧高":"1172","插片指数":"-54","自动尺码":"3XL","自动长度余量":"201","候选":"","原因":"","相差数值":"","规则ID":"R37a2677ca4","TRIM":"Camry","长度余量":"201","销量合计":"2447027","CONST":"Sedan","TYPE":"Sedan","SIZE":"3XL","SOURCE":"US"},"kind":"nonpick"},"years":[2017],"published":"3XL","shipping":"3XL","size":"3XL","status":"通过","ruleId":"R37a2677ca4","rule":{"尺码":"3XL","分类":"三厢车","尺码池":"S","长上限":"5050","插片指数上限":"120","插片指数下限":"","车型白名单":"","备注":"","规则ID":"R37a2677ca4"},"delta":201,"zone":"警戒","reasons":[]}]},{"line":3,"raw":{"mapped":{"车厂":"Toyota","车型":"Camry_typo","结构":"Sedan","年份":"2017","尺码":"3XL"},"cells":["Toyota","Camry_typo","Sedan","2017","3XL"]},"input":{"车厂":"Toyota","车型":"Camry","结构":"Sedan","年份":"2017","尺码":"3XL"},"status":"CONFIRMED","reason":"","issue":"","missing":[],"evaluated":[{"id":"Toyota Camry Sedan 2012-2017 US","record":{"make":"Toyota","model":"Camry","year":"2012-2017","years":[2012,2013,2014,2015,2016,2017],"construct":"Sedan","cab":"","bed":"","type":"Sedan","size":"3XL","values":{"DIMENSION-ID":"Toyota Camry Sedan 2012-2017 US","MAKE":"Toyota","MODEL":"Camry","版本":"","结构":"Sedan","CAB":"","BED":"","代际":"gen7","YEAR":"2012-2017","分类":"三厢车","L-MM":"4849","W-MM":"1821","H-MM":"1471","尺寸组销量":"2447027","车型销量":"13023016","市场潜力":"1627.585605","销量潜力调整":"57.194961","车形":"SD1","SHAPE":"STANDARD_SEDAN","参考侧高":"1172","插片指数":"-54","自动尺码":"3XL","自动长度余量":"201","候选":"","原因":"","相差数值":"","规则ID":"R37a2677ca4","TRIM":"Camry","长度余量":"201","销量合计":"2447027","CONST":"Sedan","TYPE":"Sedan","SIZE":"3XL","SOURCE":"US"},"kind":"nonpick"},"years":[2017],"published":"3XL","shipping":"3XL","size":"3XL","status":"通过","ruleId":"R37a2677ca4","rule":{"尺码":"3XL","分类":"三厢车","尺码池":"S","长上限":"5050","插片指数上限":"120","插片指数下限":"","车型白名单":"","备注":"","规则ID":"R37a2677ca4"},"delta":201,"zone":"警戒","reasons":[]}]},{"line":4,"raw":{"mapped":{"车厂":"Ford","车型":"F-150","结构":"Pickup","年份":"2024","尺码":"PK-L"},"cells":["Ford","F-150","Pickup","2024","PK-L"]},"input":{"车厂":"Ford","车型":"F-150","结构":"Pickup","年份":"2024","尺码":"PK-L"},"status":"EXCLUDED","reason":"AMBIGUOUS_CONFIG · 请补充具体车身、门数、CAB 或 BED","issue":"AMBIGUOUS_CONFIG · 请补充具体车身、门数、CAB 或 BED","missing":[],"evaluated":[]},{"line":5,"raw":{"mapped":{"车厂":"Toyota","车型":"Camry","结构":"Sedan","年份":"1886;2017","尺码":"3XL"},"cells":["Toyota","Camry","Sedan","1886;2017","3XL"]},"input":{"车厂":"Toyota","车型":"Camry","结构":"Sedan","年份":"1886;2017","尺码":"3XL"},"status":"EXCLUDED","reason":"YEAR_GAP · 数据缺少年份或配置，请核对范围","issue":"YEAR_GAP · 数据缺少年份或配置，请核对范围","missing":["camry · Sedan · 1886"],"evaluated":[]},{"line":6,"raw":{"mapped":{"车厂":"Toyota","车型":"\u003c/script>\u003cimg src=x onerror=alert(1)>","结构":"Sedan","年份":"2022","尺码":"定制"},"cells":["Toyota","\u003c/script>\u003cimg src=x onerror=alert(1)>","Sedan","2022","定制"]},"input":{"车厂":"Toyota","车型":"\u003c/script>\u003cimg src=x onerror=alert(1)>","结构":"Sedan","年份":"2022","尺码":"定制"},"status":"CUSTOM_SKIPPED","issue":"","missing":[],"evaluated":[]}],"config":{"fields":{"车厂":["MAKE","品牌"],"车型":["MODEL"],"结构":["TYPE","CONST"],"年份":["YEAR"],"尺码":["SIZE"]},"makes":{"宝马":"BMW","福特":"Ford","丰田":"Toyota","特斯拉":"Tesla","大众":"Volkswagen","奔驰":"Mercedes-Benz","雪佛兰":"Chevrolet","奥迪":"Audi"},"structure":{"皮卡":"Pickup","三厢车":"Sedan","两厢车":"Hatchback","旅行车":"Wagon","敞篷车":"Convertible","双排":"Double","单排":"Single"},"zones":[{"label":"超限","max":-50,"inclusive":false},{"label":"灰度","max":0,"inclusive":false},{"label":"最佳","max":200,"inclusive":true},{"label":"警戒","max":400,"inclusive":true},{"label":"大余量","max":null}],"riskOrder":["超限","灰度","大余量","警戒","最佳"],"maxRows":5000},"audit":[{"action":"导入并解析","time":"2026-11-16T04:10:04.317Z","detail":{"mode":"existing","source":"US","rows":5}},{"action":"修改输入","line":3,"time":"2026-11-16T04:10:04.438Z","detail":{"before":{"车厂":"Toyota","车型":"Camry_typo","结构":"Sedan","年份":"2017","尺码":"3XL"},"after":{"车厂":"Toyota","车型":"Camry","结构":"Sedan","年份":"2017","尺码":"3XL"}}},{"action":"确认","line":2,"time":"2026-11-16T04:10:04.503Z","detail":{"members":[["Toyota Camry Sedan 2012-2017 US",[2017]]]}},{"action":"确认","line":3,"time":"2026-11-16T04:10:04.503Z","detail":{"members":[["Toyota Camry Sedan 2012-2017 US",[2017]]]}},{"action":"排除","line":4,"time":"2026-11-16T04:10:04.569Z","detail":{"reason":"AMBIGUOUS_CONFIG · 请补充具体车身、门数、CAB 或 BED"}},{"action":"排除","line":5,"time":"2026-11-16T04:10:04.569Z","detail":{"reason":"YEAR_GAP · 数据缺少年份或配置，请核对范围"}},{"action":"生成分析","time":"2026-11-16T04:10:04.616Z","detail":{"confirmed":2,"revision":3}}],"provenance":{"data":{"node":"size-compression","version":"20261112_07","published_at":"2026-11-12T02:43:15+08:00","a0_version":"20261112_07","sha256":"c16180ea82410d25f982521a1711ea965203e7d46c30b022790bb921599ad831"},"rules":{"node":"size-calculation","version":"20261112_07","published_at":"2026-11-12T02:41:16+08:00","sha256":"2af5a24a240203700f7d9f35c77098a28b43d6fec1ab6e27220c3b6718a9eef8"},"shelvesSha256":"990cd0ee9cfdbc33caa10f7acc3e7a810d68a100687e3da239b1237267cbb2f7","configSha256":"9e9dceb241f4c7c22341990a03cf9c9a0b41f4327f4bee8e2044c652b8e85c81","headers":["车厂","车型","结构","年份","尺码"],"mapping":{"车厂":0,"车型":1,"结构":2,"年份":3,"尺码":4},"ignoredSize":false,"shards":[{"file":"size-match-data-01-us-nonpick-030-ford.json","sha256":"83be6efc04c5ab54dcc9b2d99de5cec8ae5f4ea8b2f51c1ac1fabd08bfbeda47"},{"file":"size-match-data-01-us-nonpick-072-toyota.json","sha256":"d4c1f0073ec061e0e8f0aa1c19502a2be9a6a2fd9f3603b6d538bbe2049e09a8"},{"file":"size-match-data-01-us-pick-004-ford.json","sha256":"db8200639cbaf37088ae17d98b3ba4e0208b49068d4ffec20b55cdfd89db7e42"},{"file":"size-match-data-01-us-pick-014-toyota.json","sha256":"8646d6b0139bba62de6b92c393d74591a6542920601e67e3c98170c03ffe914a"}],"inputSha256":"a518b06b601495e325458723418e042e8903d616d29f8bb365f2ffbf6fd6149d","confirmedSha256":"779afc3275a981f5413b10e17382a9bbae17e0cff40c0971bee9bcbb8cab840d"}}</script>
+<script>(function (root, factory) {
+  const api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else root.BatchFitmentData = api;
+})(globalThis, function () {
+  const clean = value => String(value ?? "").normalize("NFKC").trim();
+  const key = value => clean(value).toLowerCase().replace(/[’′]/g, "'").replace(/\s+/g, " ");
+  const unique = values => [...new Set(values)];
+  const number = value => clean(value) && Number.isFinite(Number(value)) ? Number(value) : null;
+
+  function parse(text, limit) {
+    text = text.replace(/^\uFEFF/, "");
+    const separator = /^[^\r\n]*\t/.test(text) ? "\t" : ",";
+    const records = [];
+    let fields = [], value = "", quoted = false, closed = false, line = 1, start = 1;
+    function finish() {
+      fields.push(value);
+      if (fields.some(field => field.trim())) {
+        records.push({line: start, fields});
+        if (records.length > limit + 1) throw new Error(`超过 ${limit} 行，请分批导入。`);
+      }
+      fields = [];
+      value = "";
+      closed = false;
+    }
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (quoted) {
+        if (ch === '"' && text[i + 1] === '"') { value += '"'; i++; }
+        else if (ch === '"') { quoted = false; closed = true; }
+        else { value += ch; if (ch === "\n" || (ch === "\r" && text[i + 1] !== "\n")) line++; }
+      } else if (ch === separator) {
+        fields.push(value); value = ""; closed = false;
+      } else if (ch === "\r" || ch === "\n") {
+        if (ch === "\r" && text[i + 1] === "\n") i++;
+        finish(); start = ++line;
+      } else if (ch === '"' && !value && !closed) quoted = true;
+      else if (closed || ch === '"') throw new Error(`第 ${line} 行的引号格式有误。`);
+      else value += ch;
+    }
+    if (quoted) throw new Error(`第 ${start} 行有未闭合的引号。`);
+    if (value || fields.length || closed) finish();
+    if (records.length < 2) throw new Error("请提供表头及至少一行车型。");
+    const headers = records.shift().fields;
+    if (records.some(row => row.fields.length > headers.length)) throw new Error("部分记录的列数超过表头，请检查分隔符和引号。");
+    return {headers, records};
+  }
+
+  function parseYears(value) {
+    const years = [];
+    for (const span of clean(value).split(/[;；]/)) {
+      const match = span.trim().match(/^(\d{4})(?:\s*[-–—~至]\s*(\d{4}))?$/);
+      if (!match) return [];
+      const start = +match[1], end = +(match[2] || match[1]);
+      if (start < 1886 || end > 2150 || end < start) return [];
+      for (let year = start; year <= end; year++) years.push(year);
+    }
+    return unique(years).sort((a, b) => a - b);
+  }
+
+  function makeFor(value, config) {
+    return Object.hasOwn(config.makes, clean(value)) ? config.makes[clean(value)] : clean(value);
+  }
+
+  const tokens = value => clean(value).split(/\s*\/\s*/).filter(Boolean).map(key);
+  const bedKey = value => {
+    const text = key(value);
+    const match = text.match(/^(?:[a-z]+\s*\(\s*)?(\d+(?:\.\d+)?)\s*(?:'|ft|英尺)\s*\)?$/);
+    return match ? `${Number(match[1])}'` : text;
+  };
+  const modelParts = (value, records) => records.some(rec => key(rec.model) === key(value)) ?
+    [key(value)] : clean(value).split(/[\/、;；]/).map(key).filter(Boolean);
+
+  function structureMatch(rec, group, config) {
+    const v = rec.values;
+    return group.split(/\s*[;；,，]\s*/).filter(Boolean).every(part => {
+      const match = part.match(/^(版本|version|cab|bed|门数|车身)[:：=]\s*(.+)$/i);
+      const field = key(match?.[1]), raw = clean(match?.[2] ?? part);
+      const term = key(Object.hasOwn(config.structure, raw) ? config.structure[raw] : raw);
+      const shape = key(v["结构"]);
+      const doors = term.match(/^(\d)\s*(?:门|dr|doors?)$/);
+      if (doors) return [shape, key(v["门数"])].some(value => value === doors[1] ||
+        new RegExp(`(?:^|\\W)${doors[1]}\\s*(?:dr|doors?|门)(?:\\W|$)`).test(value));
+      if (field === "版本" || field === "version") return tokens(v["版本"]).includes(term);
+      if (field === "cab") return key(rec.cab) === term;
+      if (field === "bed") return bedKey(rec.bed) === bedKey(term);
+      if (field === "车身") return shape === term;
+      return shape === term || (term === "pickup" && rec.kind === "pick") ||
+        (key(rec.cab) && key(rec.cab) === term) ||
+        (key(rec.bed) && bedKey(rec.bed) === bedKey(term)) ||
+        tokens(v["版本"]).includes(term);
+    });
+  }
+
+  function resolve(input, records, config) {
+    const years = parseYears(input["年份"]);
+    const result = (issue, candidates = [], missing = []) => ({issue, candidates, missing, members: []});
+    if (!clean(input["车厂"]) || !clean(input["车型"])) return result("MISSING_FIELDS · 请填写车厂与车型");
+    if (!years.length) return result("INVALID_YEAR · 请填写如 2019-2021;2024");
+    const models = modelParts(input["车型"], records);
+    const exact = records.filter(rec => models.includes(key(rec.model)));
+    if (!exact.length) {
+      const query = key(input["车型"]);
+      return result("UNKNOWN_MODEL · 请核对车型名称", records.filter(rec => key(rec.model).includes(query) ||
+        query.includes(key(rec.model))).slice(0, 25));
+    }
+    const overlapping = exact.filter(rec => rec.years.some(year => years.includes(year)));
+    if (!clean(input["结构"])) return result("MISSING_STRUCTURE · 请补充车身；皮卡补充 CAB、BED", overlapping);
+    // “或”分隔完整配置；多车型、多配置必须分别成行以保留对应关系。
+    const groups = clean(input["结构"]).split(/\s*(?:或|\s\/\s|\|)\s*/).filter(Boolean);
+    if (groups.length > 1 && models.length > 1) return result("AMBIGUOUS_CONFIG · 请分行指定各车型对应的结构", overlapping);
+    const matched = [];
+    const missing = [];
+    for (const model of models) {
+      for (const group of groups) {
+        const matching = overlapping.filter(rec => key(rec.model) === model && structureMatch(rec, group, config));
+        const ordinary = matching.filter(rec => !clean(rec.values["版本"]));
+        const explicit = matching.some(rec => tokens(rec.values["版本"]).some(version =>
+          group.split(/[;；,，]/).some(part => key(part).replace(/^(版本|version)\s*[:=]\s*/, "") === version)));
+        const selected = explicit ? matching : ordinary;
+        if (!selected.length && matching.length) return result("VERSION_REQUIRED · 请明确填写版本", matching);
+        const shapes = unique(selected.map(rec => [rec.values["结构"], rec.cab, bedKey(rec.bed)].map(key).join("|")));
+        if (shapes.length > 1) return result("AMBIGUOUS_CONFIG · 请补充具体车身、门数、CAB 或 BED", selected);
+        if (!matching.length && overlapping.some(rec => key(rec.model) === model)) {
+          return result("STRUCTURE_MISMATCH · 请核对车身、CAB、BED 和版本", overlapping);
+        }
+        for (const year of years) if (!selected.some(rec => rec.years.includes(year))) missing.push(`${model} · ${group} · ${year}`);
+        matched.push(...selected);
+      }
+    }
+    if (missing.length) return result("YEAR_GAP · 数据缺少年份或配置，请核对范围", matched.length ? matched : overlapping, missing);
+    if (!matched.length || matched.some(rec => !rec.values["DIMENSION-ID"])) {
+      return result("MISSING_IDENTITY · 缺少尺寸身份", matched);
+    }
+    const byId = new Map();
+    for (const rec of matched) {
+      const id = rec.values["DIMENSION-ID"];
+      const prior = byId.get(id);
+      if (prior && prior.record !== rec && JSON.stringify(prior.record.values) !== JSON.stringify(rec.values)) {
+        return result("IDENTITY_CONFLICT · 同一尺寸身份有不同数据", matched);
+      }
+      byId.set(id, {id, record: rec, years: rec.years.filter(year => years.includes(year))});
+    }
+    return {issue: "", candidates: [], missing: [], members: [...byId.values()]};
+  }
+
+  function zone(delta, config) {
+    if (delta === null) return "";
+    return config.zones.find(item => item.max === null || delta < item.max ||
+      (item.inclusive && delta === item.max)).label;
+  }
+
+  function whitelist(rule, record) {
+    const match = clean(rule["车型白名单"]).match(/^(?:仅\s+)?(.+?)\s+(\d{4})(?:-(\d{4}))?(?:\s+(.+))?$/);
+    return !!match && match[1] === `${record.make} ${record.model}` &&
+      record.years.length > 0 && record.years.every(year => year >= +match[2] && year <= +(match[3] || match[2])) &&
+      (!match[4] || match[4].split("/").map(clean).includes(record.values["结构"]));
+  }
+
+  const categories = rule => clean(rule["分类"]).split("|").map(clean);
+  const ruleSize = rule => rule["尺码"] || rule["亚马逊尺码"];
+  const named = (rule, size, mapped) => mapped.has(key(ruleSize(rule))) ||
+    [ruleSize(rule), rule["发货尺码"], rule["OZON尺码"]].some(value => key(value) === key(size));
+  function mappedSizes(shelf, size) {
+    return new Set((shelf || []).filter(item => key(item["发货尺码"]) === key(size)).map(item => key(item["匹配尺码"])));
+  }
+  function knowsSize(region, shelf, size) {
+    const mapped = mappedSizes(shelf, size);
+    return region.rows.some(rule => named(rule, size, mapped));
+  }
+
+  function evaluate(member, size, region, shelf, config, source, mode) {
+    const record = member.record, v = record.values, ru = source === "RU";
+    const published = v["规则ID"] ? v["匹配尺码"] || v["自动尺码"] : "";
+    const shipping = v["规则ID"] ? (ru ? v["发货尺码"] : v["自动尺码"]) || "" : "";
+    const length = number(v["L-MM"]);
+    const lengthLimit = rule => number(rule[ru ? "长_mm" : "长上限"]);
+    const withResult = (status, rule, delta, reasons) => ({
+      ...member, published, shipping, size, status, ruleId: rule?.["规则ID"] || "", rule: rule || null,
+      delta, zone: zone(delta, config), reasons
+    });
+    if (mode === "auto") {
+      if (!published) return withResult("未匹配", null, null, [v["原因"] || v["自动尺码"] || "未发布匹配结果"]);
+      const rule = region.rows.find(item => item["规则ID"] === v["规则ID"]);
+      if (!rule || length === null || lengthLimit(rule) === null) {
+        return withResult("依据不足", rule, null, ["无法核对发布匹配及长度余量"]);
+      }
+      return withResult("通过", rule, lengthLimit(rule) - length, []);
+    }
+
+    const enabled = region.rows.filter(rule => !Object.hasOwn(rule, "使用") || key(rule["使用"]) === "y");
+    const category = v["分类"];
+    if (!category) return withResult("依据不足", null, null, ["缺少车辆分类"]);
+    const mapped = mappedSizes(shelf, size);
+    const requested = enabled.filter(rule => named(rule, size, mapped));
+    const specials = enabled.filter(rule => whitelist(rule, record));
+    const version = /DRW/i.test(v["版本"] || "") ? "DRW" : clean(v["版本"]);
+    const cab = clean(v.CAB);
+    const poolKey = rule => {
+      const ruleCab = clean(rule.CAB), ruleVersion = clean(rule["版本"]);
+      if (!ruleCab && !ruleVersion) return true;
+      return !!ruleVersion && ruleVersion === version && (!ruleCab || ruleCab === cab);
+    };
+    const regular = enabled.filter(rule => !rule["车型白名单"] && poolKey(rule));
+    let effective = category;
+    const sedans = regular.filter(rule => categories(rule).includes("三厢车")).map(lengthLimit).filter(value => value !== null);
+    if (!ru && category === "三厢车" && length !== null && sedans.length && Math.max(...sedans) < length) effective = "跑车";
+    const direct = regular.filter(rule => categories(rule).includes(effective));
+    const shared = new Set(regular.filter(rule => categories(rule).includes(effective)).flatMap(rule => tokens(rule["尺码池"])));
+    const applicable = specials.length ? specials.filter(rule => !rule["分类"] || categories(rule).includes(category)) :
+      regular.filter(rule => direct.includes(rule) || (!ru && tokens(rule["尺码池"]).some(pool => shared.has(pool))));
+    const candidates = requested.filter(rule => applicable.includes(rule));
+    if (!candidates.length) return withResult("不通过", null, null, ["尺码不在该车型的分类、版本或白名单适用范围"]);
+    const checked = candidates.map(rule => {
+      const limits = ru ? [["L-MM", "长_mm"], ["W-MM", "宽_mm"], ["H-MM", "高_mm"]] :
+        [["L-MM", "长上限"], ["插片指数", "插片指数上限"]];
+      const upper = lengthLimit(rule);
+      const delta = length === null || upper === null ? null : upper - length;
+      const cap = number(rule["余量长上限_mm"]) ?? number(region.length_tolerance);
+      const lower = number(rule["插片指数下限"]);
+      const missing = [], failures = [];
+      for (const [dataField, ruleField] of limits) {
+        const value = number(v[dataField]), maximum = number(rule[ruleField]);
+        if (value === null || maximum === null) missing.push(`缺少 ${dataField} 或 ${ruleField}`);
+        else if (value > maximum) failures.push(`${dataField} 超上限 ${maximum}`);
+      }
+      if (lower !== null && number(v["插片指数"]) !== null && number(v["插片指数"]) <= lower) failures.push(`插片指数须大于 ${lower}`);
+      if (cap === null) missing.push("缺少长度容差");
+      else if (delta > cap) failures.push(`长度余量超过 ${cap} mm`);
+      return withResult(missing.length ? "依据不足" : failures.length ? "不通过" : "通过", rule, delta, [...missing, ...failures]);
+    });
+    if (checked.length === 1) return checked[0];
+    const passed = checked.filter(item => item.status === "通过");
+    if (passed.length === 1 && checked.every(item => item.status !== "依据不足")) return passed[0];
+    return withResult("依据不足", null, null, ["无法唯一确定适用规则", ...checked.map(item => `${item.ruleId} · ${item.status} · ${item.reasons.join("；")}`)]);
+  }
+
+  function summarize(rows, config) {
+    const pairs = new Map(), vehicles = new Map(), sizes = new Map();
+    const risk = item => item.zone ? config.riskOrder.indexOf(item.zone) : Infinity;
+    for (const row of rows) for (const item of row.evaluated || []) {
+      const identity = `${item.record.values.SOURCE}\0${item.id}`;
+      const size = item.size || item.shipping || item.published;
+      const pair = `${identity}\0${key(size)}`;
+      if (!pairs.has(pair) || risk(item) < risk(pairs.get(pair))) pairs.set(pair, item);
+      if (!sizes.has(identity)) sizes.set(identity, new Set());
+      if (size) sizes.get(identity).add(key(size));
+      if (["通过", "不通过"].includes(item.status) && item.delta !== null &&
+          (!vehicles.has(identity) || risk(item) < risk(vehicles.get(identity)))) vehicles.set(identity, item);
+    }
+    const gray = [...vehicles.values()].filter(item => item.zone === "灰度").length;
+    return {gray, pairs: [...pairs.values()], count: vehicles.size, total: sizes.size,
+      multi: [...sizes.values()].filter(values => values.size > 1).length,
+      grayRows: rows.filter(row => row.evaluated?.some(item => item.zone === "灰度")).length,
+      percent: vehicles.size ? `${(gray / vehicles.size * 100).toFixed(1)}%` : "—"};
+  }
+
+  const hash = async bytes => {
+    // HTTP on the NAS may lack SubtleCrypto. The fallback is loaded in the same script.
+    if (globalThis.crypto?.subtle) {
+      const digest = await crypto.subtle.digest("SHA-256", bytes);
+      return [...new Uint8Array(digest)].map(value => value.toString(16).padStart(2, "0")).join("");
+    }
+    return sha256(bytes);
+  };
+
+  function sha256(bytes) {
+    const data = new Uint8Array(bytes);
+    const size = Math.ceil((data.length + 9) / 64) * 64;
+    const padded = new Uint8Array(size);
+    padded.set(data);
+    padded[data.length] = 128;
+    const view = new DataView(padded.buffer);
+    view.setUint32(size - 4, data.length * 8);
+    const state = [], constants = [];
+    for (let n = 2; constants.length < 64; n++) {
+      if (Array.from({length: Math.floor(Math.sqrt(n)) - 1}, (_, i) => i + 2).some(i => n % i === 0)) continue;
+      if (state.length < 8) state.push(Math.floor(Math.sqrt(n) * 2 ** 32) | 0);
+      constants.push(Math.floor(Math.cbrt(n) * 2 ** 32) | 0);
+    }
+    const rotate = (n, bits) => (n >>> bits) | (n << (32 - bits));
+    const words = new Int32Array(64);
+    for (let offset = 0; offset < size; offset += 64) {
+      for (let i = 0; i < 64; i++) {
+        if (i < 16) words[i] = view.getInt32(offset + 4 * i);
+        else {
+          const x = words[i - 15], y = words[i - 2];
+          words[i] = words[i - 16] + (rotate(x, 7) ^ rotate(x, 18) ^ (x >>> 3)) + words[i - 7] +
+            (rotate(y, 17) ^ rotate(y, 19) ^ (y >>> 10));
+        }
+      }
+      let [a, b, c, d, e, f, g, h] = state;
+      for (let i = 0; i < 64; i++) {
+        const first = (h + (rotate(e, 6) ^ rotate(e, 11) ^ rotate(e, 25)) + ((e & f) ^ (~e & g)) + constants[i] + words[i]) | 0;
+        const second = ((rotate(a, 2) ^ rotate(a, 13) ^ rotate(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+        [a, b, c, d, e, f, g, h] = [(first + second) | 0, a, b, c, (d + first) | 0, e, f, g];
+      }
+      [a, b, c, d, e, f, g, h].forEach((value, i) => { state[i] = (state[i] + value) | 0; });
+    }
+    return state.map(value => (value >>> 0).toString(16).padStart(8, "0")).join("");
+  }
+
+  return {parse, parseYears, makeFor, resolve, zone, evaluate, knowsSize, summarize, hash, sha256, key, clean};
+});
+</script>
+<script>(function reportTools() {
+    const escape = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+    const colors = {"最佳":"#198151", "警戒":"#9a700a", "大余量":"#246c9e", "灰度":"#6b6177", "超限":"#ad3838"};
+    const modelName = item => [item.record.make, item.record.model].join(" ");
+    const structure = item => [item.record.values["结构"], item.record.cab, item.record.bed,
+      item.record.values["版本"]].filter(Boolean).join(" · ");
+    const matchSize = item => item.size || item.shipping || item.published || "—";
+    const allItems = row => row.evaluated || [];
+
+    function csvCell(value) {
+      const original = String(value ?? "");
+      const safe = /^[\s\uFEFF]*[=+\-@]|^[\t\r\n]/.test(original) ? "'" + original : original;
+      return '"' + safe.replaceAll('"', '""') + '"';
+    }
+
+    function download(name, content, type) {
+      const url = URL.createObjectURL(new Blob([content], {type}));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = name;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+    }
+
+    function mount(container, report) {
+      let tab = "概览", search = "", zone = "", size = "", page = 0, cm = false, sort = false;
+      const tabs = ["概览", "问题清单", "车型图鉴", "审核记录"];
+      const text = (value, max = 240) => escape(String(value ?? "").slice(0, max));
+      const length = value => value == null ? "—" : `${Number((value / (cm ? 10 : 1)).toFixed(2))} ${cm ? "cm" : "mm"}`;
+      const filtered = () => report.rows.filter(row => {
+        const within = item => (!zone || item.zone === zone || item.status === zone) && (!size || matchSize(item) === size);
+        const haystack = [row.line, ...Object.values(row.input), ...allItems(row).map(modelName)].join(" ").toLowerCase();
+        return haystack.includes(search.trim().toLowerCase()) && ((!zone && !size) || allItems(row).some(within));
+      }).map(row => (zone || size) ? {...row, evaluated: allItems(row).filter(item =>
+        (!zone || item.zone === zone || item.status === zone) && (!size || matchSize(item) === size))} : row);
+
+      container.innerHTML = `
+        <p class="bf-muted">${escape(report.modeLabel)} · ${escape(report.source)} · ${escape(report.file)} · ${escape(report.time)}</p>
+        <p>${report.scope ? `筛选导出 · ${escape(report.scope)} · 完整批次 ${report.total} 行` : `完整批次 · ${report.total} 行`}</p>
+        <div class="bf-actions" data-report-tabs>${tabs.map(label => `<button type="button" data-tab="${label}">${label}</button>`).join("")}</div>
+        <div class="bf-actions">
+          <label>搜索 <input type="search" data-report-search placeholder="车厂、车型或原行号"></label>
+          <label>分区或状态 <select data-report-zone><option value="">全部</option>${[...report.config.riskOrder,
+            "不通过", "依据不足", "未匹配"].map(label => `<option>${label}</option>`).join("")}</select></label>
+          <label>尺码 <select data-report-size><option value="">全部</option>${[...new Set(report.rows.flatMap(row =>
+            allItems(row).map(matchSize)))].sort().map(label => `<option>${escape(label)}</option>`).join("")}</select></label>
+          <label>单位 <select data-report-unit><option>mm</option><option>cm</option></select></label>
+          <button type="button" data-report-csv>下载筛选明细 CSV</button>
+        </div><div data-report-body></div>`;
+      const body = container.querySelector("[data-report-body]");
+      const selected = field => container.querySelector(`[data-report-${field}]`);
+      const status = messages => messages.map(message => text(message)).join("；");
+      const label = (item, value) => `<strong style="color:${colors[item.zone] || "#243349"}">${escape(value)}</strong>`;
+
+      function table(head, rows, empty = "暂无记录") {
+        return rows.length ? `<div class="bf-table"><table><thead><tr>${head.map(value => `<th>${value}</th>`).join("")}</tr></thead>
+          <tbody>${rows.map(row => `<tr>${row.map(value => `<td>${value}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` :
+          `<p class="bf-muted">${empty}</p>`;
+      }
+
+      function memberRow(row, item) {
+        return [row.line, `<button data-locate="${row.line}">${escape(modelName(item))}</button>`, escape(structure(item)),
+          item.years.join("、"), escape(matchSize(item)), escape(item.published || "—"), length(item.delta),
+          label(item, item.zone || "—"), escape(item.status), status(item.reasons)];
+      }
+      function memberRows(rows) {
+        return rows.flatMap(row => allItems(row).map(item => ({row, item})));
+      }
+      const memberHeaders = ["原行", "车型", "配置", "年份", "分析／发货尺码", "发布匹配尺码", "长度余量", "分区", "规则", "原因"];
+
+      function overview(rows) {
+        const summary = window.BatchFitmentData.summarize(rows, report.config);
+        const items = memberRows(rows);
+        const counts = new Map();
+        for (const item of summary.pairs) {
+          const name = matchSize(item);
+          if (!counts.has(name)) counts.set(name, {});
+          const bucket = item.zone || item.status;
+          const detail = counts.get(name);
+          detail[bucket] = (detail[bucket] || 0) + 1;
+        }
+        const renderBars = ([name, groups]) => {
+          const total = Object.values(groups).reduce((a, b) => a + b, 0);
+          return `<div class="bf-bar-row"><strong>${escape(name)} · ${total}</strong><div class="bf-bar">
+            ${Object.entries(groups).map(([bucket, count]) => `<button data-zone="${escape(bucket)}" data-size="${escape(name)}"
+              style="background:${colors[bucket] || "#43536a"};flex:${count}">${escape(bucket)} ${count}</button>`).join("")}</div></div>`;
+        };
+        const ranges = rows.slice(page * 20, page * 20 + 20).map(row => {
+          const list = allItems(row).filter(item => item.delta !== null).sort((a, b) => a.delta - b.delta);
+          const a = list[0], b = list.at(-1);
+          const position = delta => Math.min(100, Math.max(0, (delta + 100) / 7));
+          const rail = a ? `<div class="bf-range" aria-hidden="true"><span style="left:${position(a.delta)}%;
+            width:${Math.max(1, position(b.delta) - position(a.delta))}%"></span></div>` : "—";
+          return [`<button data-locate="${row.line}">第 ${row.line} 行 · ${escape(row.input["车型"])}</button>`,
+            rail, a ? `${length(a.delta)} · ${escape(modelName(a))} · ${escape(structure(a))}` : "—",
+            b ? `${length(b.delta)} · ${escape(modelName(b))} · ${escape(structure(b))}` : "—"];
+        });
+        return `<div class="bf-metrics">${[
+          ["可判定车型",summary.count],["灰度车型",summary.gray],["灰度占比",summary.percent],
+          ["涉及输入行",summary.grayRows],["评价对",summary.pairs.length],["一车多码",summary.multi],
+          ...["未匹配","依据不足","不通过"].map(status => [status + "（评价对）",summary.pairs.filter(item => item.status === status).length]),
+          ["排除", rows.filter(row => row.status === "EXCLUDED").length],
+          ["定制", rows.filter(row => row.status === "CUSTOM_SKIPPED").length]
+        ].map(([title,value]) => `<div><small>${title}</small><strong>${value}</strong></div>`).join("")}</div>
+        ${!items.length ? "<p>审核清单 · 无可分析记录</p>" : ""}
+        <p class="bf-muted">按车型尺寸记录去重。已有尺码按尺寸身份与输入尺码形成评价对。
+          长度余量按规则长上限减车辆长度计算，规则状态独立显示。</p>
+        <h3>尺码 × 风险 · 去重评价对</h3>${[...counts].map(renderBars).join("")}
+        <h3>输入行余量区间</h3>${table(["输入记录","区间 · −100 至 600 mm","最小值","最大值"], ranges)}
+        ${pagination(rows.length, 20)}
+        <h3>${report.mode === "auto" ? "尺码分配与拆分" : "输入尺码与发布尺码差异"}</h3>
+        ${table(["原行","尺码与覆盖范围"], rows.slice(page * 20, page * 20 + 20).map(row => {
+          const groups = new Map();
+          allItems(row).forEach(item => {
+            const name = report.mode === "auto" ? matchSize(item) : `${item.size} → ${item.shipping || item.published || "未匹配"}`;
+            if (!groups.has(name)) groups.set(name, []);
+            groups.get(name).push(`${modelName(item)} ${structure(item)} ${item.years.join("、")}`);
+          });
+          return [row.line, [...groups].map(([name, ranges]) => `<details><summary>${escape(name)} · ${ranges.length} 项</summary>${ranges.map(escape).join("<br>")}</details>`).join("") || "—"];
+        }))}`;
+      }
+
+      function pagination(count, perPage) {
+        return count > perPage ? `<div class="bf-actions"><button data-report-page="-1" ${page === 0 ? "disabled" : ""}>上一页</button>
+          <span>${page + 1} / ${Math.ceil(count / perPage)}</span>
+          <button data-report-page="1" ${(page + 1) * perPage >= count ? "disabled" : ""}>下一页</button></div>` : "";
+      }
+
+      function catalog(rows) {
+        const list = rows.slice(page * 20, page * 20 + 20);
+        return list.map(row => {
+          const items = allItems(row);
+          if (!items.length) return "";
+          const requested = window.BatchFitmentData.parseYears(row.input["年份"]);
+          const years = requested.length ? requested : [...new Set(items.flatMap(item => item.years))].sort((a,b) => a-b);
+          return `<details class="bf-car" id="batch-row-${row.line}"><summary>第 ${row.line} 行 · ${escape(row.input["车厂"])} ${escape(row.input["车型"])} · ${items.length} 个尺寸记录</summary>
+            <h4>配置 × 年份</h4>${table(["配置与尺寸身份", ...years],
+              items.map(item => [`${escape(structure(item))}<br><small>${escape(item.id)}</small>`, ...years.map(year =>
+                item.years.includes(year) ? label(item, item.zone || item.status) : '<span class="bf-muted">缺</span>')]))}
+            <h4>尺寸图鉴 · 长 × 宽 × 高</h4>
+            ${table(["配置","尺寸(mm)","规则 ID","条件与结论"], items.map(item => {
+              const values = item.record.values;
+              return [escape(structure(item)), ["L-MM","W-MM","H-MM"].map(field => escape(values[field] || "—")).join(" × "),
+                escape(item.ruleId || "—"), `${escape(item.status)} · ${length(item.delta)}
+                <details><summary>查看规则与车辆条件</summary>${Object.entries(item.rule || {}).map(([k,v]) => `${escape(k)} ${escape(v)}`).join(" · ")}
+                <p>车辆分类 ${escape(values["分类"])} · 插片指数 ${escape(values["插片指数"] || "—")} · ${status(item.reasons)}</p></details>`];
+            }))}
+            <h4>车长 × 年份</h4><canvas data-bf-scatter="${row.line}" aria-label="车长和年份散点图，明细见上表"></canvas></details>`;
+        }).join("") + pagination(rows.length, 20);
+      }
+
+      function draw(canvas, row) {
+        const points = allItems(row).flatMap(item => item.years.map(year => ({year, length: Number(item.record.values["L-MM"]), item}))).filter(point => point.length > 0);
+        if (!points.length) return;
+        const width = canvas.width = Math.max(275, canvas.clientWidth);
+        const height = canvas.height = 172;
+        const coord = canvas.getContext("2d");
+        const years = points.map(point => point.year), lengths = points.map(point => point.length);
+        const x0 = Math.min(...years), x1 = Math.max(...years), y0 = Math.min(...lengths), y1 = Math.max(...lengths);
+        coord.fillStyle = "#43536a";
+        coord.fillText(`${y0}–${y1} mm`, 5, 12);
+        coord.fillText(`${x0}–${x1}`, 5, height - 6);
+        for (const point of points) {
+          const x = 28 + (width - 48) * (x0 === x1 ? .5 : (point.year - x0) / (x1 - x0));
+          const y = height - 24 - (height - 49) * (y0 === y1 ? .5 : (point.length - y0) / (y1 - y0));
+          coord.beginPath(); coord.arc(x, y, 4, 0, Math.PI * 2);
+          coord.fillStyle = colors[point.item.zone] || "#43536a"; coord.fill();
+        }
+      }
+
+      function render() {
+        const rows = filtered();
+        container.querySelectorAll("[data-tab]").forEach(button => button.setAttribute("aria-pressed", button.dataset.tab === tab));
+        if (tab === "概览") body.innerHTML = overview(rows);
+        if (tab === "问题清单") {
+          const list = memberRows(rows).filter(({item}) => item.status !== "通过" || item.zone !== "最佳");
+          if (sort) list.sort((a, b) => (a.item.delta ?? Infinity) - (b.item.delta ?? Infinity));
+          body.innerHTML = `<p>${list.length} 条成员评价 <button data-sort>按超出程度排序</button></p>` +
+            table(memberHeaders, list.slice(page * 40, page * 40 + 40).map(({row, item}) => memberRow(row, item))) + pagination(list.length, 40);
+        }
+        if (tab === "车型图鉴") {
+          body.innerHTML = catalog(rows);
+          for (const details of body.querySelectorAll(".bf-car")) details.ontoggle = () => {
+            const canvas = details.querySelector("canvas");
+            if (details.open && canvas) draw(canvas, rows.find(row => row.line === +canvas.dataset.bfScatter));
+          };
+        }
+        if (tab === "审核记录") {
+          body.innerHTML = `<details><summary>版本、SHA 与字段映射</summary><pre>${escape(JSON.stringify(report.provenance, null, 2))}</pre></details>
+            <h3>原始与确认输入</h3>${table(["行","原输入","工作输入","状态","原因"], rows.slice(page * 30, page * 30 + 30).map(row =>
+            [row.line, escape(JSON.stringify(row.raw)), escape(JSON.stringify(row.input)), escape(row.status), escape(row.reason || row.issue || "")]))}
+            ${pagination(rows.length, 30)}
+            <h3>操作记录（会话内）</h3>${table(["时间","原行","操作","详情"], report.audit.filter(entry =>
+            rows.some(row => row.line === entry.line) || entry.line == null).slice(page * 50, page * 50 + 50).map(entry =>
+            [escape(entry.time), entry.line || "—", escape(entry.action), escape(JSON.stringify(entry.detail || {}))]))}`;
+        }
+      }
+
+      const reset = () => { page = 0; render(); };
+      selected("search").oninput = event => { search = event.target.value; reset(); };
+      selected("zone").onchange = event => { zone = event.target.value; reset(); };
+      selected("size").onchange = event => { size = event.target.value; reset(); };
+      selected("unit").onchange = event => { cm = event.target.value === "cm"; render(); };
+      selected("csv").onclick = () => {
+        const header = ["原行","车厂","车型","结构","年份","尺码","发布匹配尺码","规则ID","余量mm","分区","规则状态","说明"];
+        const data = filtered().flatMap(row => allItems(row).length ? allItems(row).map(item =>
+          [row.line, item.record.make, item.record.model, structure(item), item.years.join(";"), matchSize(item), item.published,
+            item.ruleId, item.delta, item.zone, item.status, item.reasons.join("；")]) :
+          [[row.line, row.input["车厂"], row.input["车型"], row.input["结构"], row.input["年份"], row.input["尺码"], "", "", "", "", row.status, row.reason || row.issue]]);
+        download("批量尺码分析-明细.csv", "\uFEFF" + [header, ...data].map(row => row.map(csvCell).join(",")).join("\r\n"), "text/csv;charset=utf-8");
+      };
+      container.onclick = event => {
+        const button = event.target.closest("button");
+        if (!button) return;
+        if (button.dataset.tab) { tab = button.dataset.tab; reset(); }
+        if (button.dataset.reportPage) { page += +button.dataset.reportPage; render(); }
+        if (Object.hasOwn(button.dataset, "sort")) { sort = !sort; reset(); }
+        if (button.dataset.zone) {
+          zone = selected("zone").value = button.dataset.zone;
+          size = selected("size").value = button.dataset.size;
+          tab = "问题清单"; reset();
+        }
+        if (button.dataset.locate) {
+          tab = "车型图鉴";
+          page = Math.floor(filtered().findIndex(row => row.line === +button.dataset.locate) / 20);
+          render();
+          const target = body.querySelector(`#batch-row-${button.dataset.locate}`);
+          if (target) { target.open = true; target.scrollIntoView({block:"nearest"}); }
+        }
+      };
+      render();
+      return () => ({rows: filtered(), scope: [search && `搜索 ${search}`, zone && `状态 ${zone}`, size && `尺码 ${size}`].filter(Boolean).join(" · ") || "全部"});
+    }
+    return {mount, download, escape, csvCell};
+  })().mount(document.getElementById("report"),JSON.parse(document.getElementById("payload").textContent));</script>
+</body></html>

@@ -1,0 +1,79 @@
+"""Split manually mapped reference patterns, validating every page by rendering."""
+import hashlib
+import json
+import re
+import sys
+from datetime import date
+from pathlib import Path
+
+import pymupdf
+from pypdf import PdfReader, PdfWriter
+
+NODE = Path(__file__).resolve().parents[1]
+ROOT = NODE.parents[1]
+sys.path.insert(0, str(ROOT / 'lib'))
+from artifact_batch import RunBatch, sha256
+
+
+def compact(value):
+    return re.sub(r'\s+', '', value).lower().replace('×', '*').replace('x', '*')
+
+
+def main():
+    rules = json.loads((NODE / 'data/版型拆分规则.json').read_text(encoding='utf-8'))
+    sources = NODE / 'data/pdf'
+    inventory = []
+    for path in sorted(sources.glob('*.pdf')):
+        with pymupdf.open(path) as doc:
+            used = {r['actual_page'] for r in rules['patterns'] if r['source_pdf'] == path.name}
+            inventory.append({'file': path.relative_to(ROOT).as_posix(), 'sha256': sha256(path),
+                              'page_count': len(doc), 'selected_pages': sorted(used),
+                              'unselected_pages': [i for i in range(1, len(doc)+1) if i not in used]})
+    with RunBatch.create(NODE / 'artifacts', 'pattern-pdf-archive', data_dir=NODE / 'data', day=date(2026, 11, 15)) as batch:
+        records = []
+        for rule in rules['patterns']:
+            src = sources / rule['source_pdf']
+            page_index = rule['actual_page'] - 1
+            reader = PdfReader(src)
+            logical = f"单版型/{rule['id']}_{rule['slug']}.pdf"
+            dest = batch.output(logical)
+            writer = PdfWriter()
+            writer.add_page(reader.pages[page_index])
+            with dest.open('wb') as stream:
+                writer.write(stream)
+            with pymupdf.open(src) as original, pymupdf.open(dest) as split:
+                a, b = original[page_index], split[0]
+                text = a.get_text()
+                assert len(split) == 1
+                assert compact(rule['actual_label']) in compact(text), (rule['id'], text)
+                assert a.rect == b.rect and a.rotation == b.rotation
+                scale = min(1, 1600 / max(a.rect.width, a.rect.height))
+                pa, pb = a.get_pixmap(matrix=pymupdf.Matrix(scale, scale)), b.get_pixmap(matrix=pymupdf.Matrix(scale, scale))
+                assert (pa.width, pa.height, pa.samples) == (pb.width, pb.height, pb.samples), rule['id']
+                render_hash = hashlib.sha256(pa.samples).hexdigest()
+            records.append({**rule, 'availability': '用户提供的当前可用版型',
+                            'source_path': src.relative_to(ROOT).as_posix(), 'source_sha256': sha256(src),
+                            'pdf_file': dest.relative_to(batch.directory / 'output').as_posix(),
+                            'pdf_sha256': sha256(dest), 'pdf_page_count': 1,
+                            'extracted_page_text': text, 'render_validation': {'status': 'identical', 'scale': scale, 'pixel_sha256': render_hash},
+                            'fitment_status': '未作实车适配核验', 'dimension_unit': None})
+        archive = {'schema': 'vehicle-custom-pattern-archive/v1', 'version': batch.version,
+                   'basis': '用户提供资料；按PDF实际标识及页码纠正清单，经用户授权',
+                   'scope': '独立参考资料整理；未重算定制分析或发布NAS；尺寸单位未推断',
+                   'pattern_count': len(records), 'sources': inventory, 'patterns': records,
+                   'file_resolution': 'pdf_file相对本档案目录；如内容去重复用，按同批run.json的outputs及sha256解析artifact_file'}
+        batch.output('定制版型档案.json').write_text(json.dumps(archive, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+        lines = ['# 定制版型拆分核对', '', '已按 PDF 实际标识拆分31个版型。原始PDF保留。所有单页均已通过原页与拆分页逐像素一致校验。', '',
+                 '数字标识保留为字符串（含前导零）；尺寸保留原文，单位不作推断；不代表已核验车型年份或实车适配。', '',
+                 '|序号|车型|实际版型标识|原PDF页码|清单差异|', '|---|---|---|---|---|']
+        for r in records:
+            lines.append(f"|{r['id']}|{r['vehicle']}|{r['actual_label'].replace('|', '/')}|{r['actual_page']}|{r['correction'] or '无'}|")
+        lines += ['', '未纳入：TESLA-XY3S.pdf、WRANGLER-2&4DR.pdf（采用指定增强版本）；DODGE-CHALLENGER.pdf第2、3页不属于指定版型页，保留在原文件中。', '',
+                  '重建命令：`python nodes/F0.定制分析/src/split_pattern_pdfs.py`。档案为独立参考整理批次，不替代F0正式分析接口。']
+        batch.output('拆分核对说明.md').write_text('\n'.join(lines)+'\n', encoding='utf-8')
+        record = batch.finish({'status': 'passed', 'pattern_count': len(records), 'pixel_identical_pages': len(records)})
+        print(json.dumps({'batch': record['batch'], 'patterns': len(records)}, ensure_ascii=False))
+
+
+if __name__ == '__main__':
+    main()
