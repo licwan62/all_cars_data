@@ -1,27 +1,34 @@
 (function () {
   const app = document.getElementById("app");
-  const { esc, shell, bindSidebar, sourceText, getJson } = window.SiteCommon || {};
+  const { esc, shell, sourceText, getJson } = window.SiteCommon || {};
   if (!app || !shell) return;
 
   const regions = { US: "美国", EU: "欧洲", RU: "俄罗斯" };
-  const defaultStores = ["HNT", "TM", "TM_拆分"];
   const fields = { 长_mm: "长上限", 宽_mm: "宽上限", 高_mm: "高上限", 余量长上限_mm: "余量长上限" };
   const number = new Intl.NumberFormat("zh-CN");
   const state = { rules: null, groups: null, loading: true };
-  const storeKeys = () => Object.keys(state.groups?.stores || {}).length ? Object.keys(state.groups.stores) : defaultStores;
-  const storeName = (key) => key.replaceAll("_", " ");
+  const storeKeys = () => ["TM"];
+  const storeName = key => ({ US: "US 全量", TM: "US-TM", EU: "EU 全量", RU: "RU 全量" })[key] || key;
   const regionData = (key) => state.rules?.regions?.[key];
   const text = (value) => String(value ?? "").trim();
   const mm = (value) => text(value) ? `${number.format(Number(value))} mm` : "—";
-  const href = (key, query = "") => `size-ref.html${query ? "?" + new URLSearchParams({ q: query }) : ""}#${encodeURIComponent(key)}`;
+  function href(key, query = "") {
+    const page = key === "TM" ? "store-groups.html" : "size-ref.html";
+    return page + "?" + new URLSearchParams({ store: key, ...(query ? { q: query } : {}) });
+  }
 
   function readLocation() {
-    let key;
-    try { key = decodeURIComponent(location.hash.slice(1)).toUpperCase(); } catch (_) { key = ""; }
-    const choices = [...Object.keys(regions), ...storeKeys()];
-    state.scope = choices.find((choice) => choice.toUpperCase() === key)
-      || (app.hasAttribute("data-default-store") || key === "STORES" ? storeKeys()[0] : "US");
-    state.query = new URLSearchParams(location.search).get("q") || "";
+    const params = new URLSearchParams(location.search);
+    let legacy;
+    try { legacy = decodeURIComponent(location.hash.slice(1)).toUpperCase(); } catch (_) { legacy = ""; }
+    const requested = legacy || (params.get("store") || "").toUpperCase();
+    const fallback = app.hasAttribute("data-default-store") ? "TM" : "US";
+    state.scope = requested === "STORES" || requested === "US-TM" ? "TM"
+      : [...Object.keys(regions), ...storeKeys()].includes(requested) ? requested : fallback;
+    state.query = params.get("q") || "";
+    const canonical = new URL(href(state.scope, state.query), location.href);
+    if (location.pathname !== canonical.pathname) location.replace(canonical.href);
+    else if (legacy) history.replaceState(null, "", canonical.href);
     state.category = "";
     state.order = "";
   }
@@ -77,15 +84,9 @@
           <a class="ref-match" href="size-match.html">去尺码配对 <span aria-hidden="true">↗</span></a>
         </header>
         <nav class="ref-scopes" aria-label="尺码资料入口">
-          <div><h2>地区规则</h2><div class="ref-scope-grid">
-            ${Object.entries(regions).map(([region, name]) => scopeLink(region, name)).join("")}
-          </div></div>
-          <div><h2>US 店铺分组</h2><div class="ref-scope-grid">
-            ${storeKeys().map((store) => {
-              const mapping = state.groups?.stores?.[store];
-              return scopeLink(store, mapping ? `${new Set(mapping.map(row => row["发货尺码"])).size} 个发货尺码` : "发货尺码");
-            }).join("")}
-          </div></div>
+          <div class="ref-scope-grid">
+            ${["US", "TM", "EU", "RU"].map(scope => scopeLink(scope, scope === "TM" ? "店铺发货尺码" : "地区匹配规则")).join("")}
+          </div>
         </nav>
         ${dataset ? `
           <section class="ref-results" aria-labelledby="ref-results-title">
@@ -114,7 +115,6 @@
         ` : `<p class="ref-empty" role="status">${message}</p>`}
         <dialog class="ref-dialog" aria-labelledby="ref-dialog-title"></dialog>
       </section>`, "", { outline: false });
-    bindSidebar(app, render);
     if (!dataset) return;
 
     const query = app.querySelector("[data-ref-query]");
@@ -144,6 +144,10 @@
     if (state.order === "count") filtered.sort((a, b) => b.matches.length - a.matches.length);
     if (state.order === "short") filtered.sort((a, b) => a.length - b.length);
     if (state.order === "long") filtered.sort((a, b) => b.length - a.length);
+    window.SiteCommon.referenceExport = () => ({
+      name: state.scope + "-尺码参考.csv",
+      rows: isStore ? filtered.flatMap(item => item.matches.map(match => ({"发货尺码": item.size, "匹配尺码": match}))) : filtered.map(item => item.row)
+    });
     const scale = Math.max(1, ...items.map((item) => item.length));
     app.querySelector(".ref-count").textContent = `${filtered.length} / ${items.length} ${isStore ? "个发货尺码" : "条规则"}`;
     app.querySelector("[data-ref-cards]").innerHTML = filtered.length ? filtered.map((item) =>
@@ -187,7 +191,7 @@
     const dialog = app.querySelector(".ref-dialog");
     if (!item || !dialog) return;
     const sameVersion = state.rules?.source?.version && state.rules.source.version === state.groups?.source?.version;
-    const mappings = region === "US" && sameVersion ? storeKeys().flatMap((store) =>
+    const mappings = state.scope === "TM" && region === "US" && sameVersion ? storeKeys().flatMap((store) =>
       (state.groups?.stores?.[store] || []).filter(row => text(row["匹配尺码"]) === item.size)
         .map(row => `<a href="${esc(href(store, item.size))}">${esc(storeName(store))} · ${esc(row["发货尺码"])} <span aria-hidden="true">↗</span></a>`)) : [];
     dialog.innerHTML = `<div class="ref-dialog-content">

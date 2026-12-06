@@ -13,7 +13,7 @@
   // 版本里的座位数只接受 1–20 的明确标记
   const MAX_SEATS = 20;
   // 店铺来源的 SIZE 是发货尺码；国别来源（US/EU/RU 全量）是自动匹配尺码
-  const STORE_SOURCES = ["HNT", "TM", "TM_拆分"];
+  const STORE_SOURCES = ["TM"];
   const REGION_SOURCES = ["US", "EU", "RU"];
   const UNMATCHED_SIZE = "无可用尺码";
   const INCOMPLETE_SIZE = "数据不全";

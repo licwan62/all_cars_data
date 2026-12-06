@@ -190,6 +190,9 @@ def check_code_layout(nodes: list[dict]) -> list[str]:
         loose = sorted(path.name for path in base.glob("*.py"))
         if loose:
             errors.append(f"{node['id']}: 节点根目录不得存放脚本，请移入 code_dir：{', '.join(loose)}")
+        loose_json = sorted(p.name for p in base.iterdir() if p.is_file() and p.suffix.lower() == ".json")
+        if loose_json:
+            errors.append(f"{node['id']}: 节点根目录不得存放 JSON：{', '.join(loose_json)}")
         for name in _as_list(node.get("code_dir")):
             if not (base / name).is_dir():
                 errors.append(f"{node['id']}: code_dir {name}/ 不存在")

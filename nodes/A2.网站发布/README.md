@@ -17,8 +17,9 @@ python scripts/website.py ecs-only  # publish 的兼容别名，可重试已校�
 
 ```powershell
 python -m pip install -r nodes/A2.网站发布/requirements.txt
-npm ci --prefix nodes/A2.网站发布
-Push-Location nodes/A2.网站发布
+Push-Location nodes/A2.网站发布/tests
+npm ci
+npm test
 npx playwright install chromium
 Pop-Location
 ```
@@ -53,3 +54,14 @@ python -m http.server 8765 --bind 127.0.0.1 --directory work/website/public
 打开 `http://127.0.0.1:8765/size-match.html`。
 
 迁移未删除旧项目历史、旧批次或未提交工作；这些内容留作追溯，不再作为新节点运行依赖。
+
+### 沿用线上数据的界面改版
+
+当 ECS 正在使用比本机更新的 A0/A1 版本时，可以用该次 ECS 发布的不可变目录生成界面候选。基线目录需包含同一发布的 `release-manifest.json` 和 `car/`。命令在仓库根目录执行。
+
+```powershell
+python scripts/website.py build-layout <基线目录>
+python scripts/website.py publish-layout <上一步打印的A2批次目录>
+```
+
+构建先核对基线每个文件，再从已发布的美国、欧洲、俄罗斯压缩记录生成各自的尺码图。美国全量沿用 A2 的尺码代码映射，欧洲和俄罗斯使用各自的 SIZE，US-TM 沿用该发布中已经制作的店铺专版。Chromium 实测分页、行高、市场切换和手机宽度。A2 批次记录来源清单、A0/A1 版本、覆盖数、验收结果和网站包；发布器在 ECS 发布锁内核对基线后切换。历史数据与区域规则仍由各自节点维护。

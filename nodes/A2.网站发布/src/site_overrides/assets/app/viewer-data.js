@@ -371,20 +371,90 @@
     return years;
   }
 
+  // EU 的身份版本还包含底盘号、改款和重名时追加的毫米尺寸。只在展示层提取车罩选型条件。
+  const dimensionTag = /\bL\d{3,5}\s+W\d{3,5}\s+H\d{3,5}\b/gi;
+  const bodyVersionToken = /^(?:[sml]wb|[ex]lwb|lwbmaxi|maxi|long|extralong|short|l[1-5]s?|wb\d{4}|jumbo|(?:l[1-5]|[a-z]{0,2})h[1-4]|(?:superhigh|high|low|mid|medium|med|std|standard)roof|[2-5]dr|[ds]rw|single|double|crew|(?:single|reg|double|crew|ext|super|club|quad|space|king)cab|[sd]cab|(?:long|short)bed|chassis|platform|dropside|widebody|wide|narrow)$/i;
+  const versionLabels = new Map(Object.entries({
+    prefl:"改款前", facelift:"改款后", swb:"短轴", mwb:"中轴", lwb:"长轴", elwb:"超长轴", xlwb:"超长轴",
+    lowroof:"低顶", highroof:"高顶", midroof:"中顶", mediumroof:"中顶", superhighroof:"超高顶",
+    "2dr":"2门", "3dr":"3门", "4dr":"4门", "5dr":"5门"
+  }));
+
+  function euVersionParts(raw) {
+    const parts = raw.replace(/^Incl:\s*/i, "").split("/").map(part => part.trim());
+    return parts.map(part => {
+      const text = part.replace(dimensionTag, "").trim();
+      const body = text.split(/\s+/).filter(token => bodyVersionToken.test(token)).join(" ");
+      return {text, body};
+    });
+  }
+
+  function briefVersions(parts, included) {
+    const distinct = [...new Set(parts.filter(Boolean))];
+    if (!distinct.length) return "";
+    const more = distinct.length > 2 ? ` 等${distinct.length}种` : "";
+    const partial = parts.includes("") && !more;
+    return (included || partial ? "含 " : "") + distinct.slice(0, 2).join(" / ") + (more || (partial ? " 等" : ""));
+  }
+
+  function summarizeEuVersions(records) {
+    // 在整品牌分片内判断同车型、同车身、重叠年份是否有多种尺码，避免筛选或翻页改变版本提示。
+    const sizes = new Map();
+    const prepared = records.map(record => {
+      const v = record.values || {};
+      const raw = String(v["版本"] || "");
+      const parts = euVersionParts(raw);
+      const identity = JSON.stringify([record.make, record.model, record.type, record.cab, record.bed, v["BED-TYPE"]]);
+      const years = record.years?.length ? record.years : spanYears(record.year);
+      const bodies = [...new Set(parts.map(part => part.body.toLowerCase()))];
+      const familyKeys = years.map(year => JSON.stringify([identity, year]));
+      const keys = familyKeys.flatMap(family => bodies.map(body => family + "/" + body));
+      const size = record.size || v.SIZE || v["自动尺码"] || "";
+      for (const key of [...familyKeys, ...keys]) {
+        if (!sizes.has(key)) sizes.set(key, size);
+        else if (sizes.get(key) !== size) sizes.set(key, null);
+      }
+      return {raw, parts, familyKeys, keys};
+    });
+    return records.map((record, i) => {
+      const {raw, parts, familyKeys, keys} = prepared[i];
+      const multipleSizes = !familyKeys.length || familyKeys.some(key => sizes.get(key) === null);
+      const needOtherVersion = !familyKeys.length || keys.some(key => sizes.get(key) === null) || parts.every(part => !part.body);
+      const restricted = /\b(?:excl|exclude[ds]?|excluding|except|only|without)\b|排除|仅限/i.test(raw);
+      let tableVersion = "";
+      if (restricted) {
+        tableVersion = raw.replace(dimensionTag, "（按长宽高）");
+      } else if (multipleSizes) {
+        const labels = parts.map(part => needOtherVersion ? part.text : part.body);
+        tableVersion = briefVersions(labels, /^Incl:/i.test(raw));
+        if (needOtherVersion && raw.match(dimensionTag)) {
+          tableVersion = [tableVersion, "核对长宽高"].filter(Boolean).join(" · ");
+        }
+      }
+      tableVersion = tableVersion.replace(/\b[a-z\d]+\b/gi, word => versionLabels.get(word.toLowerCase()) || word);
+      return {...record, tableVersion};
+    });
+  }
+
   function compressedSourceRow(row, year, pickup) {
     const values = (row && row.values) || {};
     const text = (key) => String(values[key] ?? "");
     return {
       "DIMENSION-ID": text("DIMENSION-ID"), MODEL: text("MODEL"), "版本": text("版本"), YEAR: String(year ?? ""),
       TYPE: pickup ? PICKUP_TYPE : text("结构"), CAB: text("CAB"), BED: text("BED"),
+      ...(values["BED-TYPE"] ? { "BED-TYPE": text("BED-TYPE") } : {}),
       "L-MM": text("L-MM"), "W-MM": text("W-MM"), "H-MM": text("H-MM"),
+      ...Object.fromEntries(["车形", "前宽系数", "匹配车长-MM", "插片指数"].filter(key => pickup && key in values).map(key => [key, text(key)])),
+      ...Object.fromEntries(["原因", "候选", "车系", "标准MODEL", "车身形式", "标准版本"].filter(key => values[key]).map(key => [key, text(key)])),
       SHAPE: text("SHAPE"), "长度余量": text("自动长度余量"), "规则ID": text("规则ID"), "匹配尺码": text("匹配尺码")
     };
   }
 
   // 返回 { full: { records, columns }, compressed: { records, columns } | null }；旧格式（只有 records）没有压缩视图
   function expandMatchShard(payload) {
-    const rows = Array.isArray(payload?.records) ? payload.records : [];
+    const rawRows = Array.isArray(payload?.records) ? payload.records : [];
+    const eu = payload?.name === "EU";
+    const rows = eu ? summarizeEuVersions(rawRows) : rawRows;
     const full = { records: rows, columns: payload?.columns || [] };
     if (!Array.isArray(payload?.compressed)) return { full, compressed: null };
     const pickup = payload.kind === "pick";
@@ -392,7 +462,12 @@
       const values = item.values || {};
       const sources = (item.refs || []).map(([index, year]) => {
         if (!rows[index]) throw new Error(`Compressed record ${position} of ${payload.name}/${payload.make} refers to missing row ${index}`);
-        return compressedSourceRow(rows[index], year, pickup);
+        const source = compressedSourceRow(rows[index], year, pickup);
+        if (eu) {
+          source.tableVersion = rows[index].tableVersion;
+          source["代际"] = rows[index].values?.["代际"] || "";
+        }
+        return source;
       });
       const type = String(values.TYPE ?? "");
       return {
@@ -401,7 +476,7 @@
         size: String(values.SIZE ?? ""), kind: payload.kind || (pickup ? "pick" : "nonpick"), values, sources
       };
     });
-    return { full, compressed: { records, columns: payload.compressed_columns || [] } };
+    return { full, compressed: { records: eu ? summarizeEuVersions(records) : records, columns: payload.compressed_columns || [] } };
   }
 
   // ---------- 全局搜索：按字段语义匹配，不在整行文本里做子串匹配 ----------
@@ -450,7 +525,7 @@
     const hasFields = Object.values(fields).some(Boolean);
     const extra = hasFields ? [] : [record.title, record.description].map(cleanField).filter(Boolean);
     const shapes = fieldAtoms(fields.SHAPE).map((shape) => shapeLabels[shape]?.label || "").filter(Boolean);
-    const texts = [...Object.values(fields), ...extra, ...shapes].filter(Boolean);
+    const texts = [...Object.values(fields), record.tableVersion, ...extra, ...shapes].filter(Boolean);
     const words = uniqueInOrder(texts.flatMap((text) => [...fieldWords(text), ...compactWords(text)]));
     const compacts = uniqueInOrder(texts.map((text) => normalizeSearchText(text).replace(/\s+/g, "")).filter(Boolean));
     const make = normalizeSearchText(fields.MAKE).replace(/\s+/g, "");
@@ -484,19 +559,57 @@
 
   // 逐词收窄：按查询顺序，每个词在前面词的结果内筛选；某个词会把结果清空（数据里没有对应值，如 short bed 没有映射、
   // cab / bed 只是字段名）时忽略该词并记入 ignored，不让一个无映射的词把全部记录清空。matches(record, token) 由调用方给出。
-  function filterBySearchTokens(records, tokens, matches) {
+  const compactName = (name) => normalizeSearchText(name).replace(/\s+/g, "");
+  const searchMake = (record) => record.make || record.values?.MAKE || "";
+  const searchModel = (record) => record.model || record.values?.MODEL || "";
+
+  function makeNameIndex(names, aliases) {
+    const byName = new Map();
+    const byMake = new Map(Object.entries(aliases).map(([make, names]) => [compactName(make), names]));
+    for (const make of new Set([...names, ...Object.keys(aliases)])) {
+      for (const name of [make, ...(byMake.get(compactName(make)) || [])]) {
+        for (const key of [compactName(name), ...fieldWords(name)].filter(Boolean)) {
+          if (!byName.has(key)) byName.set(key, new Set());
+          byName.get(key).add(make);
+        }
+      }
+    }
+    return byName;
+  }
+
+  function modelMatchesName(model, token) {
+    return compactName(model).startsWith(token) || fieldWords(model).some(word => word.startsWith(token));
+  }
+
+  function requestedModelGroups(token, groups) {
+    return groups.filter(group => [group.name, ...group.aliases].some(name => compactName(name) === token));
+  }
+
+  function matchesModelGroup(record, group) {
+    return sameText(searchMake(record), group.make) && group.members.some(model => sameText(searchModel(record), model));
+  }
+
+  function filterBySearchTokens(records, tokens, matches, makeAliases = {}, modelGroups = []) {
     let current = records;
     const ignored = [];
+    const makeNames = makeNameIndex(records.map(searchMake), makeAliases);
     tokens.forEach((token) => {
-      const next = current.filter((record) => matches(record, token));
-      if (next.length) current = next;
+      const makes = makeNames.get(token);
+      const groups = requestedModelGroups(token, modelGroups);
+      const next = groups.length
+        ? current.filter(record => groups.some(group => matchesModelGroup(record, group)))
+        : makes
+        ? current.filter(record => makes.has(searchMake(record)) || modelMatchesName(searchModel(record), token))
+        : current.filter(record => matches(record, token));
+      if (next.length || makes || groups.length) current = next;
       else ignored.push(token);
     });
     // Prefer a fully named MODEL over a longer derivative whose extra name was
     // not requested (F-150 must not silently include F-150 Raptor). Conversely,
     // an explicit longer name takes priority over its base MODEL.
-    const named = current.map((record) => ({ record, words: compactWords(record.model || record.values?.MODEL || "") }));
-    const exact = named.filter(({ words }) => words.length && words.every((word) => tokens.includes(word)));
+    const named = current.map((record) => ({ record, words: compactWords(searchModel(record)) }));
+    // An exact MODEL that is also the requested MAKE (e.g. Austin Mini) must keep both sets of hits.
+    const exact = named.filter(({ words }) => words.some(word => !makeNames.has(word)) && words.every(word => tokens.includes(word)));
     if (exact.length) {
       const specificity = Math.max(...exact.map(({ words }) => words.length));
       current = exact.filter(({ words }) => words.length === specificity).map(({ record }) => record);
@@ -507,19 +620,94 @@
   // 查询提到的车型在车型代码表（vehicle-codes.json：CODE 前四位 → MAKE、MODEL、kinds）里只属于一个类别时返回该类别，否则 ""。
   // 车型词：与 MODEL 去分隔的整段（f150、silverado1500）、首个单词（silverado）或斜杠分开的部分（2500/3500）相同；
   // 查询同时含 MAKE 时只看该 MAKE 的车型。没有车型词时，只提到一个 MAKE 且它全部车型同属一个类别（Ram）也算。
-  function queryVehicleKind(tokens, codes) {
+  function queryVehicleKind(tokens, codes, makeAliases = {}, modelGroups = []) {
     const entries = Object.values(codes || {}).filter((entry) => entry && entry.make && Array.isArray(entry.kinds));
+    const groups = tokens.flatMap(token => requestedModelGroups(token, modelGroups));
+    if (groups.length) {
+      const kinds = uniqueInOrder(entries.filter(entry => groups.some(group => matchesModelGroup(entry, group))).flatMap(entry => entry.kinds));
+      return kinds.length === 1 ? kinds[0] : "";
+    }
     const words = tokens.filter((token) => token.length >= 2 && !/^(?:19|20)\d{2}(?:-\d{4})?$/.test(token));
-    const compact = (text) => normalizeSearchText(text).replace(/\s+/g, "");
+    const makeNames = makeNameIndex(entries.map(entry => entry.make), makeAliases);
     const makes = new Set(entries.map((entry) => entry.make).filter((make) => (
-      words.includes(compact(make)) || fieldWords(make).some((word) => word.length >= 3 && words.includes(word))
+      words.some(word => makeNames.get(word)?.has(make)) || fieldWords(make).some((word) => word.length >= 3 && words.includes(word))
     )));
     const inMake = entries.filter((entry) => !makes.size || makes.has(entry.make));
-    const modelKeys = (model) => uniqueInOrder([compact(model), compactWords(model)[0], ...String(model).split("/").map(compact)].filter(Boolean));
-    let candidates = inMake.filter((entry) => modelKeys(entry.model).some((key) => words.includes(key)));
-    if (!candidates.length && makes.size === 1) candidates = inMake;
+    const modelKeys = (model) => uniqueInOrder([compactName(model), compactWords(model)[0], ...String(model).split("/").map(compactName)].filter(Boolean));
+    let candidates = inMake.filter(entry => modelKeys(entry.model).some(key => words.includes(key) && !makeNames.get(key)?.has(entry.make)));
+    if (!candidates.length && makes.size) {
+      const brandWords = words.filter(word => makeNames.has(word));
+      candidates = entries.filter(entry => makes.has(entry.make) || brandWords.some(word => modelMatchesName(entry.model, word)));
+    }
     const kinds = uniqueInOrder(candidates.flatMap((entry) => entry.kinds));
     return kinds.length === 1 ? kinds[0] : "";
+  }
+
+  function parseGlobalSearch(query) {
+    const fields = {type: [], size: []};
+    const text = query.replace(/(?:^|(?<=[\s,，]))(type|size)\s*=\s*(?:"([^"]*)"|([^\s,，"]+))/gi,
+      (_, key, quoted, bare) => {
+        fields[key.toLowerCase()].push((quoted ?? bare).trim());
+        return " ";
+      });
+    return {branches: text.split(/[,，]/).map(searchQueryTokens).filter(tokens => tokens.length), fields};
+  }
+
+  function semanticValues(record, key) {
+    const v = record.values || {};
+    return fieldAtoms(key === "type" ? v.TYPE || record.type || v["结构"] : v.SIZE || record.size);
+  }
+
+  function runGlobalSearch(records, query, matches, makeAliases, modelGroups) {
+    const {branches, fields} = parseGlobalSearch(query);
+    if (!branches.length && !fields.type.length && !fields.size.length) return {records, ignored: []};
+    const ignored = new Set();
+    const hits = new Set();
+    for (const tokens of branches) {
+      const result = filterBySearchTokens(records, tokens, matches, makeAliases, modelGroups);
+      result.ignored.forEach(token => ignored.add(token));
+      if (result.ignored.length < tokens.length) result.records.forEach(record => hits.add(record));
+    }
+    const selected = records.filter(record => (!branches.length || hits.has(record)) &&
+      Object.entries(fields).every(([key, choices]) => !choices.length ||
+        semanticValues(record, key).some(value => choices.some(choice => sameText(choice, value)))));
+    return {records: selected, ignored: [...ignored]};
+  }
+
+  function searchSuggestions(query, records, search) {
+    if (!query.trim()) return [];
+    const draft = /(?:^|[\s,，])(type|size)\s*=\s*(?:"([^"]*)|([^\s,，"]*))$/i.exec(query);
+    const base = draft ? query.slice(0, draft.index).trimEnd() : query.trimEnd();
+    const {records: hits} = search(records, base);
+    const {fields} = parseGlobalSearch(base);
+    const options = [];
+    const last = /(?:^|[,，])\s*([^,，=]+)$/.exec(query);
+    if (!draft && last?.[1].trim()) {
+      const prefix = normalizeSearchText(last[1]);
+      const models = new Map();
+      for (const record of hits) {
+        const name = searchModel(record), label = (searchMake(record) + " " + name).trim();
+        if ((normalizeSearchText(name).startsWith(prefix) || normalizeSearchText(label).startsWith(prefix)) &&
+            ![name, label].some(text => sameText(text, prefix))) models.set(label, label);
+      }
+      const start = query.lastIndexOf(last[1]);
+      for (const label of [...models.keys()].sort().slice(0, 5)) options.push({label, query: query.slice(0, start) + label});
+    }
+    for (const key of draft ? [draft[1].toLowerCase()] : ["type", "size"]) {
+      const counts = new Map();
+      for (const row of hits) {
+        for (const value of new Set(semanticValues(row, key))) {
+          if (fields[key].some(choice => sameText(choice, value))) continue;
+          if (draft && !value.toLowerCase().startsWith((draft[2] || draft[3] || "").toLowerCase())) continue;
+          counts.set(value, (counts.get(value) || 0) + 1);
+        }
+      }
+      for (const [value, count] of [...counts].sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0])).slice(0, 8)) {
+        const label = key + '="' + value + '"';
+        options.push({label, count, query: [base, label].filter(Boolean).join(" ")});
+      }
+    }
+    return options;
   }
 
   function cleanField(value) {
@@ -576,6 +764,10 @@
     recordSearchIndex,
     recordMatchesSearchToken,
     filterBySearchTokens,
+    parseGlobalSearch,
+    runGlobalSearch,
+    matchesModelGroup,
+    searchSuggestions,
     queryVehicleKind,
     cleanField,
     cleanText,

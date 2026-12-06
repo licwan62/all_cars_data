@@ -24,7 +24,7 @@ def test_shape_enrichment_preserves_old_data_order_and_trim():
     frame = pd.DataFrame([{"DIMENSION-ID": "same US", "车形": "SD0", "自动尺码": "S", "TRIM": "A"}])
     result = attach_cover_shape(frame, shapes(), "US")
     assert result[frame.columns].equals(frame)
-    assert result.loc[0, "SHAPE"] == "LOW_FASTBACK"
+    assert result.loc[0, "SHAPE"] == "低矮溜背"
     assert result.columns[0] == "DIMENSION-ID" and result.columns[-1] == "TRIM"
     assert list(result.columns[2:3]) == FULL_TABLE_SHAPE_FIELDS
     assert not (set(SHAPE_FIELDS) - {"SHAPE"}) & set(result.columns)
@@ -39,13 +39,13 @@ def test_previous_metadata_columns_are_removed_from_full_table_only():
     before = source.copy(deep=True)
     result = attach_cover_shape(frame, source, "US")
     assert list(result.columns) == ["DIMENSION-ID", "车形", "SHAPE", "TRIM"]
-    assert result.loc[0, "SHAPE"] == "LOW_FASTBACK" and source.equals(before)
+    assert result.loc[0, "SHAPE"] == "低矮溜背" and source.equals(before)
 
 
 def test_regional_base_id_does_not_cross_market():
     frame = pd.DataFrame([{"DIMENSION-ID": "same", "车形": "SD1", "相差数值": ""}])
     result = attach_cover_shape(frame, shapes(), "EU")
-    assert result.loc[0, "SHAPE"] == "STANDARD_SEDAN"
+    assert result.loc[0, "SHAPE"] == "常规三厢"
     assert result.loc[0, "DIMENSION-ID"] == "same" and result.columns[-1] == "相差数值"
 
 

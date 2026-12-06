@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import pandas as pd
 
+from cover_shape_names import CHINESE_NAMES
 from id_scheme import append_country_code
 
 SHAPE_FIELDS = ["SHAPE", "SHAPE_STATUS", "SHAPE_YEAR", "SHAPE_METHOD", "SHAPE_ALTERNATES", "SHAPE_SOURCE"]
@@ -21,7 +22,7 @@ def attach_cover_shape(frame: pd.DataFrame, shapes: pd.DataFrame, country: str) 
         raise ValueError("COVER_SHAPE 的 DIMENSION-ID 不唯一")
     if frame["DIMENSION-ID"].duplicated().any():
         raise ValueError("全量表的 DIMENSION-ID 不唯一")
-    if not shapes["SHAPE"].isin(SHAPE_LABELS).all() or not shapes["SHAPE_STATUS"].isin(SHAPE_STATUSES).all():
+    if not shapes["SHAPE"].isin(set(CHINESE_NAMES) | set(CHINESE_NAMES.values())).all() or not shapes["SHAPE_STATUS"].isin(SHAPE_STATUSES).all():
         raise ValueError("SHAPE 标签或状态非法")
     regional = shapes.loc[shapes["COUNTRY"].eq(country), required].copy()
     for value in regional["DIMENSION-ID"]:
@@ -34,7 +35,7 @@ def attach_cover_shape(frame: pd.DataFrame, shapes: pd.DataFrame, country: str) 
     if absent:
         raise ValueError(f"{country} 全量记录缺少 SHAPE：{len(absent)} 条，例如 {absent[:3]}")
     for field in FULL_TABLE_SHAPE_FIELDS:
-        original[field] = keys.map(lookup[field])
+        original[field] = keys.map(lookup[field]).replace(CHINESE_NAMES)
         if original[field].isna().any() or original[field].astype(str).eq("").any():
             raise ValueError(f"{country} 全量表 {field} 存在空值")
     year = pd.to_numeric(keys.map(lookup["SHAPE_YEAR"]), errors="coerce")

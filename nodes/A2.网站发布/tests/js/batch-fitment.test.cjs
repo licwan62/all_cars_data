@@ -58,6 +58,21 @@ test("strict matches preserve discontinuous years, variant and BED; omitted disa
   assert.match(D.resolve({...input,车型:"F-150/F-250",结构:"Pickup 或 Sedan"},[standard,modelB],config).issue,/AMBIGUOUS/);
 });
 
+test("Roadmaster model rows preserve gaps in slash-separated years", () => {
+  const cfg = {...config, vehicleNames:{makes:{Buick:[]}, models:[], vehicles:[{make:"Buick",model:"Roadmaster"}]}};
+  const years = Array.from({length:47}, (_,i) => 1950+i);
+  const car = record("roadmaster",{make:"Buick",model:"Roadmaster",years});
+  for (const [suffix, expected] of [
+    ["1950-1953/1955-1957/1992-1996",[1950,1951,1952,1953,1955,1956,1957,1992,1993,1994,1995,1996]],
+    ["1954/1958",[1954,1958]], ["1950-53/1955-57",[1950,1951,1952,1953,1955,1956,1957]]
+  ]) {
+    const input = {车型:"Buick Roadmaster " + suffix};
+    assert.deepEqual(D.resolve(input,[car],cfg).members[0].years, expected);
+    assert.deepEqual(D.resolve({车型:"Buick Roadmaster",年份:suffix},[car],cfg).members[0].years, expected);
+  }
+  assert.match(D.resolve({车型:"Buick Roadmaster 1954/1958",年份:"1958"},[car],cfg).issue,/YEAR_CONFLICT/);
+});
+
 test("body and door qualifiers remain separate and exact", () => {
   const a = record("a",{kind:"nonpick",cab:"",bed:""},{结构:"Sedan 2dr",门数:"2"});
   const b = record("b",{kind:"nonpick",cab:"",bed:""},{结构:"Sedan 4dr",门数:"4"});
@@ -84,6 +99,17 @@ test("length zones and rules are independent; requested size is recomputed", () 
   const shelf = [{发货尺码:"P",匹配尺码:"A"},{发货尺码:"P",匹配尺码:"B"}];
   assert.equal(calc("P",shelf).status,"依据不足");
   assert.equal(D.evaluate({id:"x",record:record("x")},undefined,region,null,config,"US","auto").status,"未匹配");
+});
+
+test("specified sizes respect shape exclusions including mapped shipments", () => {
+  const region = {shape_exclusions:{shapes:["古董车","圆润翼子板车"],sizes:["4XL-0"]},length_tolerance:550,
+    rows:[{尺码:"4XL-0",分类:"皮卡",长上限:"5500",插片指数上限:"999",规则ID:"four"}]};
+  const evaluate = (shape, size, shelf) => D.evaluate({record:record("one",{},{SHAPE:shape})},size,region,shelf,config,"US","existing");
+  for (const shape of region.shape_exclusions.shapes) {
+    assert.match(evaluate(shape,"4XL-0").reasons[0],/排除 4 系列/);
+    assert.match(evaluate(shape,"3XXL-550",[{匹配尺码:"3XXL-550",发货尺码:"4XL-0"}]).reasons[0],/排除 4 系列/);
+  }
+  assert.equal(evaluate("大型经典车","4XL-0").status,"通过");
 });
 
 test("identity and evaluation pair counts use distinct deduplication and year intervals do not inflate them", () => {

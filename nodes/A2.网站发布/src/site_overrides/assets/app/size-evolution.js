@@ -56,7 +56,8 @@
   }
 
   function colorFor(index) {
-    return LINE_COLORS[index % LINE_COLORS.length];
+    const palette = document.documentElement.dataset.carTheme === "night" ? ["#80baff","#ffa2ad","#61d3c0","#ffcc75","#ceb3ff","#c1caff","#ffae91","#7cdeed","#e0bba7","#91e2a6"] : LINE_COLORS;
+    return palette[index % palette.length];
   }
 
   function dashFor(index) {
@@ -154,6 +155,7 @@
     if (!session) return;
     session.scatterView?.dispose();
     session.marketChart?.dispose();
+    session.themeObserver?.disconnect();
     if (session.resizeObserver) session.resizeObserver.disconnect();
     if (session.resizeTimer) window.clearTimeout(session.resizeTimer);
     if (session.chart) {
@@ -383,6 +385,7 @@
     if(session.scatterView){session.scatterPreferences=session.scatterView.preferences();session.scatterView.dispose();session.scatterView=null;}
     session.marketChart?.dispose();
     session.marketChart = null;
+    session.themeObserver?.disconnect();
     if (session.resizeObserver) session.resizeObserver.disconnect();
     session.resizeObserver = null;
     if (session.resizeTimer) window.clearTimeout(session.resizeTimer);
@@ -426,9 +429,9 @@
             <button type="button" class="evo-link" data-evo-year-reset>全部</button>
           </div>
           <button type="button" class="evo-toggle" data-evo-config>配置 · ${view.visible.length}/${view.configurations.length}</button>
-          <button type="button" class="evo-toggle" data-evo-scatter-jump>散点图 ↓</button>
+
           <details class="evo-more" ${moreOpen ? "open" : ""}><summary>更多图层</summary><div>
-          <button type="button" class="evo-toggle" data-evo-toggle="size" aria-pressed="${session.showSizeBand}">SIZE 时间带</button>
+          <button type="button" class="evo-toggle" data-evo-toggle="size" aria-pressed="${session.showSizeBand}">尺码年份</button>
           <button type="button" class="evo-toggle" data-evo-toggle="rules" aria-pressed="${session.showRules}" ${session.ruleResolved ? "" : "disabled"} title="${session.ruleResolved ? "叠加命中尺码的长度色带与上限（RU 另有宽/高上限）" : "没有可按同版本规则表解析的规则ID，无法叠加规则"}">尺码匹配图层</button>
           <button type="button" class="evo-toggle" data-evo-toggle="labels" aria-pressed="${session.showCurveLabels}">配置胶囊标注</button>
           </div></details>
@@ -437,9 +440,10 @@
         <details class="evo-context"><summary>数据与规则说明</summary><div class="evo-meta" data-evo-meta>${metaMarkup(view)}</div></details>
         <div class="evo-main">
           <div class="evo-chart-column">
+            <div class="evo-size-key" data-evo-rail-headers aria-label="匹配尺码年份"></div>
             <div class="evo-chart-wrap" data-evo-chart-wrap>
               <div class="evo-chart" data-evo-chart role="img" aria-label="车型年份尺寸演变图，详细数据见下方文字详情"></div>
-              <div class="evo-rail-headers" data-evo-rail-headers aria-label="SIZE 时间带配置"></div>
+
               <div class="evo-curve-labels" data-evo-curve-labels aria-label="配置曲线标注"></div>
               <div class="evo-tooltip" data-evo-tooltip hidden></div>
               <div class="evo-empty" data-evo-empty hidden></div>
@@ -742,7 +746,7 @@
     const root = body();
     const configDialog = root.querySelector(".evo-config-dialog");
     root.querySelector("[data-evo-config]").onclick = () => configDialog.showModal();
-    root.querySelector("[data-evo-scatter-jump]").onclick = () => root.querySelector("[data-dashboard-scatter]")?.scrollIntoView({block:"start"});
+
     root.querySelector("[data-evo-config-close]").onclick = () => configDialog.close();
     configDialog.onclose = () => root.querySelector("[data-evo-config]")?.focus({ preventScroll: true });
     configDialog.onclick = event => {
@@ -933,46 +937,36 @@
   function layout(view) {
     const narrow = isNarrow();
     const panels = [];
-    const lanes = sizeLanes(view);
-    const railWidth = session.showSizeBand && lanes.length ? Math.min(narrow ? 96 : 200, lanes.length * (narrow ? 22 : 30)) : 0;
-    let top = railWidth ? 92 : 34;
-    const gap = 46;
-    const add = (id, height) => { panels.push({ id, top, height }); top += height + gap; };
-    add("length", narrow ? 380 : 420);
-    return { panels, height: top + 24, left: (narrow ? 60 : 76) + railWidth, right: narrow ? 32 : 48, narrow, lanes, railWidth };
-  }
-
-  // SIZE 带行：每个可见配置一行，同年冲突分支各占一子行
-  function sizeLanes(view) {
-    const lanes = [];
-    view.visible.forEach((configuration) => {
-      configuration.lanes.forEach((records, branch) => {
-        lanes.push({ configuration, branch, branchCount: configuration.lanes.length, records });
-      });
-    });
-    return lanes;
+    const height = narrow ? 380 : 420;
+    return { panels:[{id:"length",top:34,height}], height:height+104, left:narrow?60:76, right:narrow?32:48, narrow };
   }
 
   function renderSizeRailLabels(plan) {
     const host = body().querySelector("[data-evo-rail-headers]");
-    host.innerHTML = "";
-    if (!plan?.railWidth) return;
-    const width = plan.railWidth / plan.lanes.length;
-    const cabNames = { Regular: "Reg", SuperCab: "SCab", SuperCrew: "SCr", Extended: "Ext" };
-    const versionNames = { Lightning: "EV", Raptor: "Rap", "Raptor R": "RapR", Tremor: "Trem" };
-    const compact = (item, includeModel) => D.configurationCapsule(item, { includeModel })
-      .replaceAll(" · ", "-").replace(/(\d)\.0ft\b/g, "$1ft");
-    host.innerHTML = plan.lanes.map(({ configuration, branch, branchCount }, index) => {
-      if (branch !== 0) return "";
-      const cab = cabNames[configuration.cab] || configuration.cab;
-      const space = width * branchCount;
-      const variant = configuration.version && cab && configuration.bed;
-      const caption = variant && session.modelCount === 1
-        ? `${versionNames[configuration.version] || configuration.version}-${cab}`
-        : compact({ ...configuration, cab }, session.modelCount > 1);
-      const bed = variant && space >= 24 ? `<small>${escapeHtml(compact({ bed: configuration.bed }))}</small>` : "";
-      return `<span aria-label="${escapeHtml(configuration.label)}" style="left:${8 + index * width}px;width:${space}px;--rail-color:${colorFor(configuration.colorIndex)}"><b>${escapeHtml(caption)}</b>${bed}</span>`;
-    }).join("");
+    host.replaceChildren();
+    if (!plan || !session.showSizeBand) return;
+    const sizes = new Map();
+    for (const config of session.view.visible) for (const record of config.records) {
+      const size = record.sizeValue || "尺码待核";
+      if (!sizes.has(size)) sizes.set(size, []);
+      for (const interval of record.intervals) {
+        const start = Math.max(interval.startYear, Math.ceil(session.zoom?.startValue ?? interval.startYear));
+        const end = Math.min(interval.endYear, Math.floor(session.zoom?.endValue ?? interval.endYear));
+        if (start <= end) sizes.get(size).push([start,end]);
+      }
+    }
+    for (const [size, intervals] of sizes) {
+      const ranges = [];
+      for (const [start,end] of intervals.sort((a,b)=>a[0]-b[0])) {
+        const last = ranges.at(-1);
+        if (last && start <= last[1]+1) last[1] = Math.max(last[1],end);
+        else ranges.push([start,end]);
+      }
+      if (!ranges.length) continue;
+      const tag = document.createElement("span");
+      tag.innerHTML = `<b>${escapeHtml(size)}</b> ${ranges.map(([a,b])=>a===b?a:a+"–"+b).join("、")}`;
+      host.append(tag);
+    }
   }
 
   function mountChart() {
@@ -999,6 +993,7 @@
       }
       syncYearInputs();
       refreshSales();
+      renderSizeRailLabels(session.layout);
       renderCurveLabels();
     });
     const zr = chart.getZr();
@@ -1011,6 +1006,8 @@
       session.locked = { type: "year", year };
       refreshDetail();
     });
+    session.themeObserver = new MutationObserver(() => { if (session?.chart) updateChart(); });
+    session.themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:["data-car-theme"]});
     session.resizeObserver = new ResizeObserver(scheduleResize);
     session.resizeObserver.observe(body().querySelector("[data-evo-chart-wrap]"));
     updateChart();
@@ -1079,7 +1076,7 @@
   function yearAtPixel(x, y) {
     if (!session.chart || !session.layout || !session.extent) return null;
     let gridIndex = session.layout.panels.findIndex((panel, index) => session.chart.containPixel({ gridIndex: index }, [x, y]));
-    if (gridIndex < 0 && session.layout.railWidth && session.chart.containPixel({gridIndex:session.layout.panels.length},[x,y])) gridIndex = session.layout.panels.length;
+
     if (gridIndex < 0) return null;
     const point = session.chart.convertFromPixel({ gridIndex }, [x, y]);
     const rotated = true;
@@ -1099,15 +1096,9 @@
     if (!tooltip) return;
     const year = yearAtPixel(x, y);
     if (year === null) { hideHover(); return; }
-    const { chart, layout: plan } = session;
-    const rail = plan.railWidth && chart.containPixel({ gridIndex: plan.panels.length }, [x, y]);
+    const { chart } = session;
     let hit;
-    if (rail) {
-      const index = Math.floor((x - 8) * plan.lanes.length / plan.railWidth);
-      const lane = plan.lanes[index];
-      const record = lane?.records.find((item) => item.intervals.some((interval) => year >= interval.startYear && year <= interval.endYear));
-      if (record) hit = { configuration: lane.configuration, record };
-    } else {
+    {
       let closest = 9;
       recordsCoveringYear(year).forEach(({ configuration, records }) => {
         records.forEach((record) => {
@@ -1209,43 +1200,7 @@
     };
   }
 
-  function sizeRenderer(data, sizeColor, sizeText) {
-    return (params, api) => {
-      const x1 = api.value(0);
-      const x2 = api.value(1);
-      const row = api.value(2);
-      const status = api.value(3);  // 0 已匹配, 1 无可用尺码/数据不全, 2 SIZE 缺失
-      const hit = api.value(4) === 1;
-      const label = data[params.dataIndex]?.meta?.size || "";
-      const p1 = api.coord([row, x1]);
-      const p2 = api.coord([row, x2]);
-      const bandWidth = Math.abs(api.size([1, 0])[0]) * 0.8;
-      const rect = { x: p1[0] - bandWidth / 2, y: p1[1] + 1, width: bandWidth, height: Math.max(2, p2[1] - p1[1] - 2) };
-      const clipped = window.echarts.graphic.clipRectByRect(rect, {
-        x: params.coordSys.x, y: params.coordSys.y, width: params.coordSys.width, height: params.coordSys.height
-      });
-      if (!clipped) return null;
-      const abnormal = status !== 0;
-      const fill = abnormal ? "#eceff3" : sizeColor(label);
-      const textFits = clipped.width >= 11 && clipped.height > Math.max(22, label.length * 6 + 4);
-      return {
-        type: "rect",
-        shape: { ...clipped, r: 3 },
-        style: {
-          fill,
-          stroke: abnormal ? "#6b7280" : (hit ? "#172033" : "rgba(23,32,51,0.18)"),
-          lineWidth: abnormal ? 1.2 : (hit ? 1.6 : 1),
-          lineDash: abnormal ? [4, 3] : null
-        },
-        textContent: textFits ? {
-          style: { text: label, fill: abnormal ? "#374151" : sizeText, fontSize: 10, fontWeight: 700, fontFamily: "D-DIN-PRO, Arial, sans-serif" }
-        } : undefined,
-        textConfig: textFits ? { position: "inside", rotation: Math.PI / 2 } : undefined
-      };
-    };
-  }
-
-  const RULE_COLOR = "#475569";
+  const ruleColor = () => document.documentElement.dataset.carTheme === "night" ? "#d6e3f1" : "#475569";
 
   // 长度色带按上限定位。宽、高仅显示上限线。
   function ruleRenderer(data) {
@@ -1265,11 +1220,11 @@
       const x = start[0], top = Math.max(grid.y, start[1]), bottom = Math.min(grid.y + grid.height, end[1]);
       if (x < grid.x || x > grid.x + grid.width || bottom <= top) return null;
       const children = [{ type: "line", silent: true, shape: { x1: x, y1: top, x2: x, y2: bottom },
-        style: { stroke: RULE_COLOR, lineWidth: 1.2, lineDash: [5, 4], opacity: 0.8 } }];
+        style: { stroke: ruleColor(), lineWidth: 1.2, lineDash: [5, 4], opacity: 0.8 } }];
       if (bottom - top > 28) {
         const alignRight = x > grid.x + grid.width * 0.65;
         children.push({ type: "text", silent: true, style: { x: x + (alignRight ? -4 : 4), y: top + 4,
-          align: alignRight ? "right" : "left", text: item.label, fill: RULE_COLOR, fontSize: 10, fontWeight: 600 } });
+          align: alignRight ? "right" : "left", text: item.label, fill: ruleColor(), fontSize: 10, fontWeight: 600 } });
       }
       return { type: "group", children };
     };
@@ -1335,7 +1290,10 @@
     const options = session.options;
     const [minYear, maxYear] = session.extent;
     const panelIndex = new Map(plan.panels.map((panel, index) => [panel.id, index]));
-    const axisColor = "#667084";
+    const theme = getComputedStyle(document.documentElement);
+    const axisColor = theme.getPropertyValue("--t-muted").trim() || "#667084";
+    const ink = theme.getPropertyValue("--t-text").trim() || "#172033";
+    const gridColor = theme.getPropertyValue("--t-line").trim() || "#c3cad6";
     const grid = plan.panels.map((panel) => ({ left: plan.left, right: plan.right, top: panel.top, height: panel.height, containLabel: false }));
     const xAxis = plan.panels.map((panel, index) => ({
       type: "value",
@@ -1345,13 +1303,13 @@
       minInterval: 1,
       splitNumber: plan.narrow ? 4 : 10,
       axisLabel: { color: axisColor, fontSize: 11, formatter: (value) => (Number.isInteger(value) ? String(value) : "") },
-      axisLine: { lineStyle: { color: "#c3cad6" } },
-      splitLine: { show: panel.id !== "size", lineStyle: { color: "#eef1f5" } },
+      axisLine: { lineStyle: { color: gridColor } },
+      splitLine: { show: panel.id !== "size", lineStyle: { color: gridColor } },
       axisPointer: {
         show: true,
         snap: false,
         triggerTooltip: false,
-        lineStyle: { color: "#172033", width: 1, type: "dashed" },
+        lineStyle: { color: ink, width: 1, type: "dashed" },
         label: { show: index === plan.panels.length - 1, formatter: ({ value }) => String(Math.round(value)), backgroundColor: "#172033" }
       }
     }));
@@ -1359,42 +1317,18 @@
       text: panel.id === "potential" ? "市场潜力（分 · 尺寸记录区间分数）" : panel.id === "sales" ? "年度预估销量（千辆）" : panel.id === "size" ? `${D.sizeHeading(D.sizeMeaningOf(options.source))} 年份时间带` : `${PANEL_TITLES[panel.id]}（${unit}）`,
       left: 8,
       top: panel.top - 26,
-      textStyle: { fontSize: 13, fontWeight: 700, color: "#172033" }
+      textStyle: { fontSize: 13, fontWeight: 700, color: ink }
     }));
     const yAxis = plan.panels.map((panel, index) => {
-      if (panel.id === "potential") return { type: "value", gridIndex: index, min: 0, axisLabel: { color: axisColor, fontSize: 11 }, splitLine: { lineStyle: { color: "#eef1f5" } } };
-      if (panel.id === "sales") return { type: "value", gridIndex: index, min: 0, minInterval: 1, axisLabel: { color: axisColor, fontSize: 11 }, splitLine: { lineStyle: { color: "#eef1f5" } } };
-      if (panel.id === "size") {
-        return {
-          type: "category",
-          gridIndex: index,
-          inverse: true,
-          data: plan.lanes.map((lane) => lane.configuration.key + "#" + lane.branch),
-          axisTick: { show: false },
-          axisLine: { show: false },
-          axisLabel: {
-            fontSize: 11,
-            color: "#172033",
-            width: plan.left - 14,
-            overflow: "truncate",
-            formatter: (value, laneIndex) => {
-              const lane = plan.lanes[laneIndex];
-              if (!lane) return "";
-              const suffix = lane.branchCount > 1 ? ` · 分支${lane.branch + 1}` : "";
-              return `{c${lane.configuration.colorIndex % LINE_COLORS.length}|■} ${lane.configuration.compactLabel}${suffix}`;
-            },
-            rich: Object.fromEntries(LINE_COLORS.map((color, colorIndex) => [`c${colorIndex}`, { color, fontSize: 12 }]))
-          },
-          splitLine: { show: true, interval: 0, lineStyle: { color: "#f1f3f7" } }
-        };
-      }
+      if (panel.id === "potential") return { type: "value", gridIndex: index, min: 0, axisLabel: { color: axisColor, fontSize: 11 }, splitLine: { lineStyle: { color: gridColor } } };
+      if (panel.id === "sales") return { type: "value", gridIndex: index, min: 0, minInterval: 1, axisLabel: { color: axisColor, fontSize: 11 }, splitLine: { lineStyle: { color: gridColor } } };
       return {
         type: "value",
         gridIndex: index,
         scale: true,
         splitNumber: panel.height > 180 ? 5 : 3,
         axisLabel: { color: axisColor, fontSize: 11, formatter: (value) => (unit === "mm" ? String(Math.round(value)) : String(Number(value.toFixed(1)))) },
-        splitLine: { lineStyle: { color: "#eef1f5" } },
+        splitLine: { lineStyle: { color: gridColor } },
         name: "",
         nameLocation: "end",
         nameGap: 8,
@@ -1406,7 +1340,7 @@
       if (["sales", "potential", "size"].includes(panel.id)) { horizontalYears.push(index); return; }
       const years = xAxis[index];
       xAxis[index] = { ...yAxis[index], name: `${PANEL_TITLES[panel.id]}（${unit.toUpperCase()}）`, nameLocation: "middle", nameGap: 26 };
-      yAxis[index] = { ...years, name: "年份", nameLocation: "middle", nameGap: 40, nameTextStyle: { color: "#52627d" }, inverse: true, splitNumber: plan.narrow ? 6 : 10 };
+      yAxis[index] = { ...years, name: "年份", nameLocation: "middle", nameGap: 40, nameTextStyle: { color: axisColor }, inverse: true, splitNumber: plan.narrow ? 6 : 10 };
       verticalYears.push(index);
     });
     const series = ruleSeries(view, panelIndex, unit);
@@ -1446,43 +1380,7 @@
         });
       });
     });
-    if (plan.railWidth) {
-      const index = grid.length;
-      panelIndex.set("size", index);
-      grid.push({ left: 8, width: plan.railWidth, top: plan.panels[0].top, height: plan.panels[0].height });
-      xAxis.push({ type: "category", gridIndex: index, data: plan.lanes.map((_,i)=>i), axisLine:{show:false}, axisTick:{show:false}, axisLabel:{show:false}, splitLine:{show:false} });
-      yAxis.push({ ...yAxis[0], gridIndex: index, name:"", axisLabel:{show:false}, axisLine:{show:false}, axisTick:{show:false}, splitLine:{show:false},
-        axisPointer: { ...yAxis[0].axisPointer, label: { show: false } } });
-      verticalYears.push(index);
-      titles[0].left = plan.left;
-      titles.push({text:"SIZE",left:8,top:8,textStyle:{fontSize:11,color:"#52627d"}});
-    }
-    if (panelIndex.has("size")) {
-      const index = panelIndex.get("size");
-      const sizeColor = options.sizeColor || (() => "#6b7280");
-      const data = [];
-      plan.lanes.forEach((lane, row) => {
-        lane.records.forEach((record) => {
-          const status = record.matchStatus === "matched" ? 0 : (record.matchStatus === "unknown" ? 2 : 1);
-          const label = record.matchStatus === "unknown" ? "SIZE 缺失" : (record.sizeValue || "");
-          record.intervals.forEach((interval) => {
-            const [x1, x2] = D.intervalGeometry(interval);
-            data.push({ value: [x1, x2, row, status, emphasisOf(record) === 1 ? 1 : 0], meta: { recordKey: record.recordKey, size: label } });
-          });
-        });
-      });
-      series.push({
-        id: "size-band",
-        name: "SIZE",
-        type: "custom",
-        xAxisIndex: index,
-        yAxisIndex: index,
-        renderItem: sizeRenderer(data, sizeColor, options.sizeTextColor || "#ffffff"),
-        encode: { x: 2, y: [0, 1] },
-        data,
-        animation: false
-      });
-    }
+
     const marketMetric = panelIndex.has("potential") ? "potential" : "sales";
     if (panelIndex.has(marketMetric)) {
       const index = panelIndex.get(marketMetric);
@@ -1510,7 +1408,7 @@
         const item = aggregated.totals.get(year);
         totals.push({value:[year, item && !item.missing ? item.known / scale : null],meta:{year,raw:item?.known,missing:item?.missing}});
       }
-      series.push({id:`${marketMetric}-total`,name:"总汇总",type:"line",xAxisIndex:index,yAxisIndex:index,connectNulls:false,symbolSize:4,lineStyle:{color:"#172033",width:2},itemStyle:{color:"#172033"},data:totals,z:4,animation:false});
+      series.push({id:`${marketMetric}-total`,name:"总汇总",type:"line",xAxisIndex:index,yAxisIndex:index,connectNulls:false,symbolSize:4,lineStyle:{color:ink,width:2},itemStyle:{color:ink},data:totals,z:4,animation:false});
     }
     const zoom = session.zoom || {};
     return {
@@ -1636,7 +1534,7 @@
     const summary = window.ModelDashboard.summarize(records, session.zoom);
     if (metrics) metrics.innerHTML = window.ModelDashboard.metricsMarkup(summary, { measurement: value => D.formatMeasure(value, session.unit, { withUnit: false }), unit: session.unit.toUpperCase() });
     if (!secondary.querySelector("[data-market-chart]")) {
-      secondary.innerHTML = `<article class="dashboard-card" data-dashboard-scatter></article><article class="dashboard-card dashboard-market"><div class="evo-main-tabs" role="tablist" aria-label="市场分析">
+      secondary.innerHTML = `<article class="dashboard-card dashboard-market"><div class="evo-main-tabs" role="tablist" aria-label="市场分析">
         <button type="button" role="tab" data-market-tab="sales">年度预估销量</button><button type="button" role="tab" data-market-tab="potential">市场潜力</button></div>
         <p data-market-status></p><div data-market-chart role="img" aria-label="市场分析，配置与年份跟随上方筛选"></div><div data-market-details></div></article><details class="dashboard-size-summary"><summary>查看尺码分布</summary><div data-dashboard-sizes></div></details>`;
       secondary.querySelectorAll("[data-market-tab]").forEach(button => button.onclick = () => {
@@ -1644,9 +1542,6 @@
         refreshDashboard();
       });
     }
-    if(!session.scatterView)session.scatterView=window.FitmentScatter.create(secondary.querySelector("[data-dashboard-scatter]"),session.scatterPreferences);
-    const scatterColors=new Map(session.view.visible.flatMap(c=>c.records.map(r=>[r.recordKey,colorFor(c.colorIndex)])));
-    session.scatterView.update({records,annual:session.sales?.supported?session.sales.records:null,from:session.zoom?Math.ceil(session.zoom.startValue):session.extent?.[0],to:session.zoom?Math.floor(session.zoom.endValue):session.extent?.[1],unit:session.unit,salesState:session.salesState,salesError:session.salesError,color:r=>scatterColors.get(r.recordKey)});
     secondary.querySelector("[data-dashboard-sizes]").innerHTML = window.ModelDashboard.sizesMarkup(summary, D.isStoreSource(session.options.source));
     const metric = session.marketMetric, potential = metric === "potential";
     secondary.querySelectorAll("[data-market-tab]").forEach(button=>button.setAttribute("aria-selected",String(button.dataset.marketTab===metric)));
@@ -1654,7 +1549,7 @@
     const details = secondary.querySelector("[data-market-details]");
     const element = secondary.querySelector("[data-market-chart]");
     const available = potential ? potentialEntries().length > 0 : session.sales?.supported && session.salesState === "ready";
-    const supported = ["US", "HNT", "TM", "TM_拆分"].includes(session.options.source);
+    const supported = ["US", "TM"].includes(session.options.source);
     if (potential) {
       const entries = potentialEntries();
       status.textContent = !supported ? "暂无同口径市场潜力数据" : !entries.length ? "当前配置与年份范围暂无可用市场潜力分数。" : `尺寸记录区间分数 · ${entries.length} 条记录 · 合计 ${potentialNumber(entries.reduce((sum, entry)=>sum+entry.record.marketPotential,0))} 分（每条记录只计一次）。柱状按配置显示当年覆盖记录的区间分数，深色曲线为去重合计。跨年沿用原分数，缺失年份留空。`;
@@ -1684,7 +1579,8 @@
     // The top year window controls both charts; avoid an independent zoom state.
     option.dataZoom=option.dataZoom.slice(0,1).map(zoom=>({...zoom,disabled:true}));
     option.xAxis[0].axisPointer = { ...option.xAxis[0].axisPointer, snap: true, triggerTooltip: true };
-    option.tooltip = { show: true, confine: true, trigger: "axis", triggerOn: "mousemove|click", formatter: params => {
+    const palette = getComputedStyle(document.documentElement);
+    option.tooltip = { backgroundColor:palette.getPropertyValue("--t-panel").trim(),textStyle:{color:palette.getPropertyValue("--t-text").trim()},borderColor:palette.getPropertyValue("--t-line").trim(),show: true, confine: true, trigger: "axis", triggerOn: "mousemove|click", formatter: params => {
       const year = Math.round(Number(params[0]?.axisValue));
       if (!potential) return salesYearMarkup(year);
       const total = marketData.totals.get(year);

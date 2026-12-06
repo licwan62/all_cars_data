@@ -64,10 +64,10 @@ def test_site_validation_rejects_corrupt_annual_shard(tmp_path):
     (tmp_path / "size-match.html").write_text('salesDataPath: "data/generated/sales-year-data.json"', encoding="utf-8")
     def write(name, body):
         (generated / name).write_text(json.dumps(body), encoding="utf-8")
-    write("size-match-data.json", {"origin": {"a0_version": "v"}})
+    write("size-match-data.json", {"origin": {"a0_version": "v"}, "sources": [{"name": "US"}, {"name": "TM"}]})
     write("sales-year-data.json", {
         "format_version": 1, "origin": {"a0_version": "v", "sales_version": "s", "sales_sha256": "a" * 64, "a0_sha256": "b" * 64},
-        "source_aliases": {key: "US" for key in ("US", "HNT", "TM", "TM_拆分")}, "record_count": 1, "atom_count": 1,
+        "source_aliases": {key: "US" for key in ("US", "TM")}, "record_count": 1, "atom_count": 1,
         "make_groups": [{"make": "Test", "kind": "nonpick", "records_path": "annual.json", "record_count": 1}],
     })
     shard = {"make": "Test", "kind": "nonpick", "models": {"One": ["a"]}, "records": {"a": [[2025, 0]]}}

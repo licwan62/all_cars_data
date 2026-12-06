@@ -135,9 +135,13 @@ def validate_size_match_data(site_root: Path, errors: list[str]) -> dict[str, in
                         errors.append(f"{where} compressed record {position} covers years {ref[1]} outside its A0 row")
                 if name in CODE_SOURCES:
                     code = str(values.get("CODE") or "")
-                    if not code:
+                    members = set(values.get("MODEL", "").split("/"))
+                    ref_models = {rows[i].get("model") for ref in refs if isinstance(ref, list) and len(ref) == 2
+                                  for i in [ref[0]] if isinstance(i, int) and 0 <= i < len(rows)}
+                    display_group = values.get("成员口径") == "独立成员组合" and len(members) > 1 and ref_models == members
+                    if not code and not display_group:
                         errors.append(f"{where} compressed record {position} has no CODE")
-                    elif code[:4] not in vehicle_codes:
+                    elif code and code[:4] not in vehicle_codes:
                         errors.append(f"vehicle-codes.json is missing {name} code prefix {code[:4]}")
             full_count += len(rows)
             compressed_count += len(compressed)
@@ -353,7 +357,9 @@ def validate_sales_year_data(site_root: Path, errors: list[str]) -> None:
         errors.append("annual sales must use format 1 and the same A0 version as size-match data")
     if not origin.get("sales_version") or any(not re.fullmatch(r"[0-9a-f]{64}", str(origin.get(key, ""))) for key in ("sales_sha256", "a0_sha256")):
         errors.append("annual sales provenance is missing or invalid")
-    if manifest.get("source_aliases") != {source: "US" for source in CODE_SOURCES}:
+    available = read_json(site_root / MATCH_DATA, errors).get("sources", [])
+    expected = {item["name"]: "US" for item in available if item["name"] in CODE_SOURCES}
+    if manifest.get("source_aliases") != expected:
         errors.append("annual sales US/store aliases must share US data")
     seen = set()
     atom_count = 0

@@ -149,7 +149,7 @@ test("单位：往返不修改原始 mm，只在显示时舍入", () => {
 
 test("身份：同品牌不同车型、同车型不同来源不混合；key 与顺序无关", () => {
   const us = normalizeAll(countryman(), "US");
-  const hnt = normalizeAll(countryman().map((record) => ({ ...record, values: { ...record.values, SOURCE: "HNT" } })), "HNT");
+  const hnt = normalizeAll(countryman().map((record) => ({ ...record, values: { ...record.values, SOURCE: "TM" } })), "TM");
   const keysUs = new Set(us.map((record) => record.recordKey));
   assert.ok(hnt.every((record) => !keysUs.has(record.recordKey)));
   assert.notEqual(us[0].configurationKey, hnt[0].configurationKey);
@@ -245,7 +245,7 @@ test("座位配置：5seat / 7seat 分开，未知座位单独成配置", () => 
 
 test("SIZE 语义：国别为匹配 SIZE，店铺为发货 SIZE，店铺不宣称匹配尺码", () => {
   const [us] = normalizeAll(countryman().slice(1, 2), "US");
-  const [hnt] = normalizeAll(countryman().slice(1, 2), "HNT");
+  const [hnt] = normalizeAll(countryman().slice(1, 2), "TM");
   assert.equal(us.sizeMeaning, "match");
   assert.equal(us.matchedSize, "YM");
   assert.equal(hnt.sizeMeaning, "shipping");
@@ -291,15 +291,15 @@ test("紧凑标签只保留配置间不同的字段（皮卡 CAB/BED 不丢失�
 
 test("店铺匹配尺码只取 A0「匹配尺码」，没有时不用发货 SIZE 冒充", () => {
   const base = { MAKE: "MINI", MODEL: "Countryman", "结构": "SUV", YEAR: "2020", "DIMENSION-ID": "x", "L-MM": "4313", "W-MM": "1821", "H-MM": "1557", "自动尺码": "YM" };
-  const [withMatch] = normalizeAll([rawRecord({ ...base, "匹配尺码": "YL", "规则ID": "Rabc", SHAPE: "SUV-C" })], "HNT");
+  const [withMatch] = normalizeAll([rawRecord({ ...base, "匹配尺码": "YL", "规则ID": "Rabc", SHAPE: "SUV-C" })], "TM");
   assert.equal(withMatch.sizeValue, "YM");
   assert.equal(withMatch.matchedSize, "YL");
   assert.equal(withMatch.ruleId, "Rabc");
   assert.equal(withMatch.shape, "SUV-C");
-  const [legacy] = normalizeAll([rawRecord(base)], "HNT");
+  const [legacy] = normalizeAll([rawRecord(base)], "TM");
   assert.equal(legacy.matchedSize, null);
   assert.equal(legacy.ruleId, null);
-  const [unmatched] = normalizeAll([rawRecord({ ...base, "自动尺码": "无可用尺码", "匹配尺码": "无可用尺码" })], "HNT");
+  const [unmatched] = normalizeAll([rawRecord({ ...base, "自动尺码": "无可用尺码", "匹配尺码": "无可用尺码" })], "TM");
   assert.equal(unmatched.matchedSize, null);
 });
 

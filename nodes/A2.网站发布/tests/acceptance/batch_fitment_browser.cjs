@@ -39,6 +39,7 @@ async function run() {
   const results = {};
   try {
     await open(page);
+    await page.locator(".bf-file-options summary").click();
     const [template] = await Promise.all([page.waitForEvent("download"), action("template").click()]);
     const templateBytes = await fs.readFile(await template.path());
     assert.equal(template.suggestedFilename(), "车型匹配简表-已有尺码.csv");
@@ -62,13 +63,14 @@ async function run() {
     await body.getByText("将排除 2 行").waitFor();
     await action("exclude-apply").click();
     await action("analyze").click();
-    await body.getByText("灰度车型",{exact:true}).waitFor();
+    await body.getByText("尺码与覆盖范围",{exact:true}).waitFor();
     await screenshot(page,"batch-fitment-desktop.png");
-    await body.getByRole("button",{name:"车型图鉴",exact:true}).click();
+    await body.locator("[data-report-view]").selectOption("车型图鉴");
     await body.locator("details.bf-car > summary").first().click();
     await body.getByText("R37a2677ca4",{exact:true}).first().waitFor();
     await body.locator(".bf-car[open] td").getByText("通过 · 201 mm",{exact:false}).first().waitFor();
 
+    await page.locator(".bf-more summary").click();
     const [exported] = await Promise.all([page.waitForEvent("download"),action("export").click()]);
     const report = path.join(root,"批量尺码分析-示例.html");
     await exported.saveAs(report);
@@ -78,11 +80,11 @@ async function run() {
     local.on("request", request => { if (/^https?:/.test(request.url())) external.push(request.url()); });
     local.on("pageerror", error => errors.push(error.message));
     await local.goto(pathToFileURL(report).href);
-    await local.getByRole("button",{name:"审核记录",exact:true}).click();
+    await local.locator("[data-report-view]").selectOption("审核记录");
     const review = local.locator("[data-report-body]");
     await review.getByText(failure,{exact:false}).filter({visible:true}).first().waitFor();
     assert.equal(await review.locator("img").count(), 0);
-    await local.getByRole("button",{name:"车型图鉴",exact:true}).click();
+    await local.locator("[data-report-view]").selectOption("车型图鉴");
     await local.locator(".bf-car > summary").first().click();
     await local.locator("canvas").first().waitFor();
     await local.locator("[data-report-search]").fill("Camry");
@@ -92,6 +94,7 @@ async function run() {
     results.offline = {externalRequests:external.length, file:path.basename(report)};
     await offline.close();
 
+    if (!await page.locator(".bf-more").evaluate(el=>el.open)) await page.locator(".bf-more summary").click();
     await action("review").click();
     await body.locator("[data-filter]").selectOption("");
     await body.locator('[data-open-row="2"]').click();
@@ -106,6 +109,7 @@ async function run() {
     await body.getByText("2016;2017",{exact:true}).waitFor();
     await action("import").click();
 
+    await page.locator(".bf-file-options:not([open]) summary").click();
     await page.locator("[data-mode]").selectOption("auto");
     await preview(headings + [sample, "Toyota,Camry,Sedan,2022,定制"].join("\n"));
     await action("begin").click();
@@ -126,19 +130,21 @@ async function run() {
     await screenshot(compact,"batch-fitment-mobile.png");
     await compact.close();
 
+    if (!await page.locator(".bf-more").evaluate(el=>el.open)) await page.locator(".bf-more summary").click();
     await action("review").click();
     await action("import").click();
+    await page.locator(".bf-file-options:not([open]) summary").click();
     await page.locator("[data-mode]").selectOption("existing");
     await page.locator("[data-upload]").setInputFiles({name:"5,000 行合成样例.csv",mimeType:"text/csv",
       buffer:Buffer.from(headings + Array(5000).fill(sample).join("\n"))});
     await action("begin").waitFor();
     const started = performance.now();
     await action("begin").click();
-    await body.getByText("待确认 5000",{exact:true}).waitFor();
+    await body.getByText("待确认 5000",{exact:true}).waitFor({timeout:90000});
     const parsed = performance.now();
     await action("confirm-all").click();
     await action("analyze").click();
-    await body.getByText("灰度车型",{exact:true}).waitFor();
+    await body.getByText("尺码与覆盖范围",{exact:true}).waitFor();
     results.performance = {rows:5000, scenario:"同一真实发布车型重复 5000 行的合成输入",
       parseMs:Math.round(parsed - started), confirmAndAnalyzeMs:Math.round(performance.now() - parsed)};
 

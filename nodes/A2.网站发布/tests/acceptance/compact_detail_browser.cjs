@@ -17,8 +17,8 @@ fs.mkdirSync(out, {recursive:true});
   const check = async (name, fn) => { await fn(); checks.push(name); console.log('PASS '+name); };
   try {
     await page.goto(base+'size-match.html?q=toyota%20camry'); await ready();
-    await check('row opens vehicle drawer, SHAPE stays in details, copying is explicit', async () => {
-      assert.equal(await page.locator('th[data-col-key="SHAPE"]').count(),0);
+    await check('row opens vehicle drawer, SHAPE is visible in the table and details, copying is explicit', async () => {
+      assert.equal(await page.locator('th[data-col-key="SHAPE"]').count(),1);
       await page.locator('.vehicle-detail-row [data-model-cell]').last().click();
       assert.equal(await page.locator('.vehicle-detail-drawer').isVisible(),true);
       assert.match(await page.locator('[data-detail-panel="vehicle"]').innerText(),/SHAPE/);

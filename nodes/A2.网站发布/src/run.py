@@ -35,10 +35,15 @@ def configuration():
 
 
 def source_hashes():
-    return {p.relative_to(PROJECT).as_posix(): sha256(p)
-            for folder in (SRC, PROJECT / "data", PROJECT / "tests")
-            for p in sorted(folder.rglob("*"))
-            if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc"}
+    hashes = {"../../lib/cover_shape_names.py": sha256(ROOT / "lib/cover_shape_names.py")}
+    for folder in (SRC, PROJECT / "data", PROJECT / "tests"):
+        for parent, dirs, files in os.walk(folder):
+            dirs[:] = sorted(d for d in dirs if d not in {"__pycache__", "node_modules"})
+            for name in sorted(files):
+                path = Path(parent) / name
+                if path.is_file() and path.suffix != ".pyc":
+                    hashes[path.relative_to(PROJECT).as_posix()] = sha256(path)
+    return hashes
 
 
 def pin_inputs(batch, node, by_id, destination):

@@ -23,13 +23,13 @@
     uniqueYears,
     expandYears,
     normalizeMake,
-    searchTokens,
     normalizeSearchText,
     recordMatchesVehicleCode,
-    searchQueryTokens,
     expandMatchShard,
     recordMatchesSearchToken,
-    filterBySearchTokens,
+    parseGlobalSearch,
+    runGlobalSearch,
+    searchSuggestions,
     queryVehicleKind,
     cleanField,
     cleanText,
@@ -44,8 +44,17 @@
 
   const directories = config.directories || [];
   const pageMode = config.pageMode || "search";
+  const chartMarkets = [
+    { id: "US", label: "美国", stores: [["US", "全量"], ["TM", "US-TM"]] },
+    { id: "EU", label: "欧洲", stores: [["EU", "全量"]] },
+    { id: "RU", label: "俄罗斯", stores: [["RU", "全量"]] }
+  ];
+  const requestedChartStore = new URLSearchParams(window.location.search).get("store");
+  let chartMarket = chartMarkets.find(({ stores }) => stores.some(([value]) => value === requestedChartStore))
+    || chartMarkets[0];
+  let chartStore = chartMarket.stores.some(([value]) => value === requestedChartStore)
+    ? requestedChartStore : chartMarket.id;
   // 侧栏高亮：搜索页是尺码配对，Size Chart 页是 chart
-  const navKey = config.navKey || (pageMode === "charts" ? "chart" : "match");
   const defaultViewConfig = {
     filters: {
       construct: { label: "CONSTRUCT", empty_label: "All constructs", source: "CONST", atomize: true },
@@ -75,15 +84,17 @@
     }
   };
   let activeChartSelection = "all";
-  const sidebarStorageKey = "sizeChartSidebarCollapsed";
-  let sidebarCollapsed = readSidebarCollapsed();
   let settingsOpen = false;
   let viewConfig = defaultViewConfig;
   const frameStates = new Map();
+  let chartOriginalSize = false;
   const directoryIndexes = new Map();
   const directoryMetadata = new Map();
   const tsvIndexes = new Map();
+  const matchBundlePromises = new Map();
   const configuredMatchIndexPromises = new Map();
+  const modelMetricsByRecord = new WeakMap();
+  const modelMetricColumns = ["销量合计", "市场潜力"];
   const configuredMatchManifestPromises = new Map();
   const matchDataOrigins = new Map();
   const sizeReferenceIndex = new Map();
@@ -99,7 +110,7 @@
     selectedSource: "",
     vehicleKind: "nonpick",  // 非皮卡与皮卡分开检索：只加载并显示当前类别的分片
     selectedMake: "",
-    selectedSize: "",
+    selectedSize: "", research: "",
     selectedModel: "",
     selectedYear: "",
     selectedConstruct: "",
@@ -115,7 +126,7 @@
     dimensionUnit: "cm",
     resultView: "table",
     tableFontSize: "md",
-    resultLimit: 200,
+    resultLimit: 50,
     resultPage: 1,
     sortField: "",
     sortDirection: "asc",
@@ -125,10 +136,28 @@
     requiresMakeSelection: false,
     tableMode: initialTableMode()  // 压缩表 / 全量表：同一份分片的两种视图（config.tableModes），?view= 可直接指定
   };
+  let batchScope = null;
+  document.addEventListener("batch-fitment-table", ({detail}) => {
+    window.clearTimeout(globalSearchTimer);
+    resetSearchFilters();
+    const members = new Map();
+    const kinds = new Set();
+    for (const item of detail.items) {
+      kinds.add(item.record.kind);
+      if (!members.has(item.id)) members.set(item.id,new Set());
+      for (const year of item.years) members.get(item.id).add(year);
+    }
+    batchScope = {members,label:detail.scope};
+    Object.assign(searchState,{query:"", selectedSource:detail.source, tableMode:"full", resultView:"table",
+      vehicleKind:kinds.size === 1 ? [...kinds][0] : "all", resetResultScroll:true});
+    syncTableModeUrl();
+    render();
+  });
   const maxResultPageSize = 500;
   const VEHICLE_KINDS = [["nonpick", "非皮卡"], ["pick", "皮卡"]];
   let searchLoadToken = 0;
   let globalSearchTimer = 0;
+  let refreshSearchSuggestions = () => {};
   let frameSearchTimer = 0;
   let headerFilterCloseTimer = 0;
   let copyFeedbackTimer = 0;
@@ -138,13 +167,15 @@
   // 车型代码表（CODE 前四位 → MAKE、MODEL、类别），有搜索词时才加载，用于 8 位代码解析与按车型自动切换类别；
   // 首屏的 ?q= 只在首次渲染时检查一次。lastAutoKind：上次按查询识别出的类别，识别结果不变时不再切换（保留用户随后的手动选择）
   let vehicleCodes = null;
+  let makeAliases = {};
+  let modelGroups = [];
   let vehicleCodesPromise = null;
   let initialVehicleCodeChecked = false;
   let lastAutoKind = "";
   // 本次搜索因会清空结果而被忽略的词（filterBySearchTokens），显示在结果摘要里
   let ignoredSearchTokens = [];
   // 车型尺寸演变可视化（size-evolution.js）：只在页面配置 evolution.enabled 时启用（size-chart 不启用）。
-  // 选择状态按稳定 recordKey 存储，翻页、排序、切换表格/大纲时保留；source 或类别切换时清空。
+  // 选择状态按稳定 recordKey 存储，翻页、排序、切换表格/散点图时保留；source 或类别切换时清空。
   const evolutionConfig = config.evolution || {};
   const evolutionData = window.SizeEvolutionData || null;
   const evolutionAvailable = pageMode === "search" && Boolean(evolutionConfig.enabled && evolutionData && window.SizeEvolution);
@@ -155,11 +186,18 @@
   let evolutionSelectionScope = "";
   let evolutionMatches = [];
   let evolutionPageRecords = new Map();
-  let evolutionOutlineGroups = [];
+  const scatterDimensions = { L: "长度", W: "宽度", H: "高度" };
+  const scatterAxes = { x: "L", y: "W" };
+  const scatterGroupNames = {make: "MAKE", model: "MODEL", family: "主 Model", type: "车型类型（TYPE）"};
+  const scatterPalette = ["#007b80", "#bc5528", "#6356b5", "#3476bb", "#a3447c", "#527b32", "#977016", "#535f75"];
+  const scatterColors = new Map(Object.keys(scatterGroupNames).map(key => [key, new Map()]));
+  const hiddenScatterGroups = new Set();
+  let scatterGroupBy = "make";
   let sizeRulesOrigin = null;
   let storeGroupsOrigin = null;
   // SHAPE（车罩外形分类）中文名与说明：数据清单 shape_labels 提供，SHAPE 单元格悬停显示
   let shapeLabels = {};
+  let shapeReviews = {};
 
   // 尺码配对页：压缩表视图是 A1 压缩记录（来源行带 DIMENSION-ID），全量表视图是 A0 行；车型可视化历史读同一份分片的全量行
   function evolutionOn() {
@@ -203,22 +241,6 @@
     window.history.replaceState(window.history.state, "", url);
   }
 
-  function readSidebarCollapsed() {
-    try {
-      return window.localStorage.getItem(sidebarStorageKey) === "true";
-    } catch (error) {
-      return false;
-    }
-  }
-
-  function saveSidebarCollapsed(value) {
-    try {
-      window.localStorage.setItem(sidebarStorageKey, value ? "true" : "false");
-    } catch (error) {
-      // Ignore storage failures; the in-page state still updates.
-    }
-  }
-
   function pagePath(directory, file) {
     return `${config.basePath}${directory.name}/${file}`;
   }
@@ -238,67 +260,92 @@
     return directories;
   }
 
-  function chartSelectionLabel() {
-    if (activeChartSelection === "all") {
-      return "All";
-    }
-    if (activeChartSelection.startsWith("source:")) {
-      return activeChartSelection.slice("source:".length);
-    }
-    if (activeChartSelection.startsWith("dir:")) {
-      return activeChartSelection.slice("dir:".length);
-    }
-    return config.rootLabel;
+  function selectedSizeCharts() {
+    return ["nonpick", "pick"].flatMap((kind) => {
+      const directory = directories.find(({ name }) => name === `${chartStore}/${kind}`);
+      if (!directory) return [];
+      const category = kind === "pick" ? "皮卡" : "非皮卡";
+      return directory.files.map((file, index) => ({
+        id: `chart-${kind}-${index + 1}`,
+        label: directory.files.length === 1 ? category : `${category} ${index + 1}`,
+        page: pagePath(directory, file)
+      }));
+    });
   }
 
-  function chartOutlineMarkup() {
-    const sources = [];
-    directories.forEach((directory) => {
-      const source = topSource(directory.name);
-      if (source && !sources.includes(source)) {
-        sources.push(source);
-      }
-    });
-
+  function sizeChartMarkup() {
+    const charts = selectedSizeCharts();
+    const options = (entries, selected) => entries.map(([value, label]) =>
+      `<option value="${value}"${value === selected ? " selected" : ""}>${label}</option>`).join("");
     return `
-      <ol class="chart-outline-list">
-        <li>
-          <button class="chart-outline-node${activeChartSelection === "all" ? " is-active" : ""}" type="button" data-chart-scope="all">
-            <span class="chart-outline-dot"></span>
-            <span>All</span>
-          </button>
-        </li>
-        ${sources.map((source) => {
-        const children = directories.filter((directory) => topSource(directory.name) === source);
-          return `
-            <li>
-              <button class="chart-outline-node${activeChartSelection === `source:${source}` ? " is-active" : ""}" type="button" data-chart-scope="source:${escapeHtml(source)}">
-                <span class="chart-outline-dot"></span>
-                <span>${escapeHtml(source)}</span>
-              </button>
-              <ol class="chart-outline-list chart-outline-children">
-                ${children.map((directory) => {
-            const value = `dir:${directory.name}`;
-                  return `
-                    <li>
-                      <button class="chart-outline-node chart-outline-leaf${activeChartSelection === value ? " is-active" : ""}" type="button" data-chart-scope="${escapeHtml(value)}">
-                        <span class="chart-outline-dot"></span>
-                        <span>${escapeHtml(directoryLeaf(directory.name))}</span>
-                      </button>
-                    </li>
-                  `;
-                }).join("")}
-              </ol>
-            </li>
-          `;
-        }).join("")}
-      </ol>
+      <header class="size-charts-header">
+        <h1>尺码表</h1>
+        <div class="size-chart-filters">
+          <label>国家／地区<select class="search-select" data-chart-market>${options(chartMarkets.map(({ id, label }) => [id, label]), chartMarket.id)}</select></label>
+          <label>店铺<select class="search-select" data-chart-store>${options(chartMarket.stores, chartStore)}</select></label>
+          <div class="chart-scale-controls" role="group" aria-label="图幅缩放">
+            <button type="button" data-chart-scale="fit" aria-pressed="${!chartOriginalSize}">适宽</button>
+            <button type="button" data-chart-scale="original" aria-pressed="${chartOriginalSize}">原尺寸</button>
+          </div>
+          ${chartStore === chartMarket.id ? '<span class="size-chart-scope">假设所有可匹配尺码均已上架</span>' : ""}
+        </div>
+        <nav class="size-chart-jumps" aria-label="尺码表目录">
+          ${charts.map(({ id, label }) => `<a href="#${id}">${label}</a>`).join("")}
+        </nav>
+      </header>
+      ${charts.map(({ id, label, page }, index) => `
+        <figure class="size-chart-page" id="${id}">
+          <div class="frame-shell"><iframe class="page-frame" title="${label}尺码表" src="${escapeHtml(page)}"${index ? ' loading="lazy"' : ""}></iframe></div>
+        </figure>
+      `).join("")}
     `;
+  }
+
+  function bindSizeCharts() {
+    const panel = app.querySelector(".size-charts-panel");
+    panel.querySelectorAll(".page-frame").forEach((frame) => {
+      frame.addEventListener("load", () => {
+        measureFrame(frame);
+        resizeFrames();
+      }, { once: true });
+    });
+    resizeFrames();
+
+    panel.querySelectorAll("[data-chart-scale]").forEach(button => {
+      button.onclick = () => {
+        chartOriginalSize = button.dataset.chartScale === "original";
+        panel.querySelectorAll("[data-chart-scale]").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+        resizeFrames();
+      };
+    });
+    panel.onchange = (event) => {
+      const filter = event.target;
+      if (filter.matches("[data-chart-market]")) {
+        chartMarket = chartMarkets.find(({ id }) => id === filter.value);
+        chartStore = chartMarket.id;
+      } else {
+        chartStore = filter.value;
+      }
+      const selector = filter.matches("[data-chart-market]") ? "[data-chart-market]" : "[data-chart-store]";
+      const url = new URL(window.location.href);
+      url.searchParams.set("store", chartStore);
+      url.hash = "";
+      history.replaceState(history.state, "", url);
+      frameStates.clear();
+      panel.innerHTML = sizeChartMarkup();
+      panel.querySelector(selector).focus({ preventScroll: true });
+      bindSizeCharts();
+    };
   }
 
   function storeOptions() {
     const group = sourceGroup(searchState.selectedSource);
     return (viewConfig.match_sources || []).filter((source) => sourceGroup(source.name) === group);
+  }
+
+  function storeSourceFromUrl(params) {
+    const source = params.get("source");
+    return (viewConfig.match_sources || []).some(item => item.name === source) ? source : "US";
   }
 
   function sourceGroup(name) {
@@ -324,57 +371,18 @@
     `;
   }
 
-  function directoryLeaf(directoryName) {
-    const parts = String(directoryName || "").split(/[\\/]/);
-    return parts[parts.length - 1] || directoryName;
-  }
-
-  function chartFileCount(scopeDirectories) {
-    return scopeDirectories.reduce((total, directory) => total + directory.files.length, 0);
-  }
-
   function render() {
-    const selectedChartDirectories = chartDirectories();
-    const selectedChartLabel = chartSelectionLabel();
-    const selectedChartFileCount = chartFileCount(selectedChartDirectories);
     const isSearchPage = pageMode !== "charts";
+    if (!isSearchPage) {
+      app.innerHTML = `
+        <main class="size-chart-shell">
+          <section class="page-stack size-charts-panel" aria-label="Size Chart">${sizeChartMarkup()}</section>
+        </main>`;
+      bindSizeCharts();
+      return;
+    }
     app.innerHTML = `
-      <main class="viewer-main viewer-shell${sidebarCollapsed ? " is-sidebar-collapsed" : ""}">
-        <aside class="viewer-side" aria-label="Page outline">
-          <div class="sidebar-head">
-            <button class="sidebar-toggle" type="button" aria-label="${sidebarCollapsed ? "展开侧栏" : "收起侧栏"}" aria-expanded="${sidebarCollapsed ? "false" : "true"}">
-              <span>☰</span>
-            </button>
-          </div>
-          <nav class="sidebar-nav" aria-label="Pages">
-            <a class="${!isSearchPage ? "is-active" : ""}" href="size-chart.html" title="Size Chart"><span class="nav-icon">S</span><span class="nav-label">Size Chart</span></a>
-            <a href="size-ref.html" title="尺码参考"><span class="nav-icon">参</span><span class="nav-label">尺码参考</span></a>
-            <a class="${navKey === "match" || navKey === "code" ? "is-active" : ""}" href="size-match.html" title="尺码配对（含压缩代号）"><span class="nav-icon">尺</span><span class="nav-label">尺码配对</span></a>
-          </nav>
-          ${isSearchPage ? `
-            <nav class="sidebar-outline source-outline" aria-label="Source filter">
-              <div class="sidebar-filter-title">Source</div>
-              <div class="chart-outline" aria-label="Source filter">
-                ${sourceOutlineMarkup()}
-              </div>
-            </nav>
-          ` : ""}
-          ${!isSearchPage ? `
-            <nav class="sidebar-outline size-chart-outline" aria-label="Size chart outline">
-              <div class="chart-outline" aria-label="Size chart folders">
-                ${chartOutlineMarkup()}
-              </div>
-            </nav>
-          ` : ""}
-          ${isSearchPage ? `
-            <div class="sidebar-tools">
-              <div class="unit-toggle size-unit-toggle sidebar-unit-toggle" role="group" aria-label="长宽高单位">
-                ${["mm", "cm", "in"].map((unit) => `<button type="button" data-size-unit="${unit}" class="${searchState.dimensionUnit === unit ? "is-active" : ""}" aria-pressed="${searchState.dimensionUnit === unit ? "true" : "false"}">${unit.toUpperCase()}</button>`).join("")}
-              </div>
-              <button class="settings-launch" type="button" data-open-settings>表格设置</button>
-            </div>
-          ` : ""}
-        </aside>
+      <main class="viewer-main viewer-shell">
         <button type="button" class="mobile-filter-launch" data-mobile-filters>筛选与设置</button>
         <dialog class="mobile-filter-drawer" aria-label="筛选与设置"><header><strong>筛选与设置</strong><button type="button" data-close-mobile>完成</button></header><div data-mobile-controls></div></dialog>
         <div class="viewer-content">
@@ -383,8 +391,9 @@
           <div class="workspace-controls"><div class="global-search">
             <label>
               <span>搜索</span>
-              <input class="global-search-input" type="search" value="${escapeHtml(searchState.query)}" placeholder="${escapeHtml(config.searchPlaceholder || "Search nonpick, pick, 宏能图, TM, code, make, model, type, size, year...")}" autocomplete="off">
+              <input class="global-search-input" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="global-search-options" value="${escapeHtml(searchState.query)}" placeholder="车型可用逗号多选，如 Camry, Accord" autocomplete="off">
             </label>
+            <div id="global-search-options" class="global-search-options" role="listbox" aria-label="搜索候选" hidden></div>
             <button class="search-reset" type="button">重置</button>
           </div>
           <div class="lazy-load-scope">
@@ -392,28 +401,33 @@
               ${VEHICLE_KINDS.map(([value, label]) => `<button type="button" data-vehicle-kind="${value}" class="${searchState.vehicleKind === value ? "is-active" : ""}" aria-pressed="${searchState.vehicleKind === value ? "true" : "false"}" ${searchState.status === "loading" ? "disabled" : ""}>${label}</button>`).join("")}
             </div></div>
             ${tableModes().length ? `<div class="vehicle-kind-field table-mode-field"><span>视图</span><div class="result-view-toggle table-mode-toggle" role="group" aria-label="数据视图">
-              ${tableModes().map((mode) => `<button type="button" data-table-mode="${escapeHtml(mode.key)}" class="${searchState.tableMode === mode.key ? "is-active" : ""}" aria-pressed="${searchState.tableMode === mode.key ? "true" : "false"}" title="${escapeHtml(mode.key === "full" ? "A0 全量表：每个车型年份段一行" : "A1 压缩尺码表：同尺码合并，点 CODE 展开来源车型")}">${escapeHtml(mode.label || mode.key)}</button>`).join("")}
+              ${tableModes().map((mode) => `<button type="button" data-table-mode="${escapeHtml(mode.key)}" class="${searchState.tableMode === mode.key ? "is-active" : ""}" aria-pressed="${searchState.tableMode === mode.key ? "true" : "false"}" title="${escapeHtml(mode.key === "full" ? "A0 全量表：每个车型年份段一行" : "A1 压缩尺码表：同尺码合并，点品牌旁的箭头展开来源车型")}">${escapeHtml(mode.label || mode.key)}</button>`).join("")}
             </div></div>` : ""}
+            ${searchState.selectedSource === "EU" ? '<a href="eu-generations.html">代际视图</a>' : ""}
             <label${storeOptions().length > 1 ? "" : " hidden"}><span>店铺</span><select class="search-select" data-lazy-source ${searchState.status === "loading" ? "disabled" : ""}>
               ${storeOptions().map((source) => `<option value="${escapeHtml(source.name)}"${searchState.selectedSource === source.name ? " selected" : ""}>${escapeHtml(cleanField(source.label) || sourceLabel(source.name))}</option>`).join("")}
             </select></label>
-            <label>
-              <span>MAKE</span>
-              <select class="search-select" data-lazy-make ${searchState.status === "loading" || !searchState.availableMakes.length ? "disabled" : ""}>
-                <option value="">全部 MAKE</option>
-                ${searchState.availableMakes.map((make) => `<option value="${escapeHtml(make)}"${searchState.selectedMake === make ? " selected" : ""}>${escapeHtml(make)}</option>`).join("")}
-              </select>
-            </label>
-            <label><span>SIZE</span><select class="search-select" data-lazy-size ${searchState.status !== "ready" ? "disabled" : ""}><option value="">全部尺码</option></select></label>
+            <label><span>研究筛选</span><select class="search-select" data-research>
+              ${Object.entries(researchPresets).map(([key,label]) => `<option value="${key}"${searchState.research === key ? " selected" : ""}>${label}</option>`).join("")}
+            </select></label>
           </div>
           </div><div class="search-result-toolbar">
+        <div class="match-context" aria-label="市场与表格选项">
+          <nav aria-label="市场">${sourceOutlineMarkup()}</nav>
+          <div class="unit-toggle" role="group" aria-label="长宽高单位">
+            ${["mm", "cm", "in"].map(unit => `<button type="button" data-size-unit="${unit}" aria-pressed="${searchState.dimensionUnit === unit}">${unit.toUpperCase()}</button>`).join("")}
+          </div>
+          <button class="settings-launch" type="button" data-open-settings>表格设置</button>
+        </div>
+            ${batchScope ? `<button type="button" data-clear-batch>批量分析 · ${escapeHtml(batchScope.label)}（清除）</button>` : ""}
             <div class="search-summary" role="status"></div>
+            ${tableModes().length && location.protocol !== "file:" ? '<button type="button" class="size-match-csv" data-size-match-csv title="导出当前店铺和视图的完整表格">导出 CSV</button>' : ""}
             ${window.BatchFitmentData ? '<button type="button" class="bf-launch" data-batch-fitment>批量分析</button>' : ""}
             ${evolutionOn() ? '<div class="model-dashboard-picker" data-model-picker hidden></div>' : ""}
             <div class="result-view-toggle" role="group" aria-label="结果视图">
               ${[
                 ["table", "表格"],
-                ["outline", "大纲"]
+                ...(evolutionOn() ? [["scatter", "散点图"]] : [])
               ].map(([value, label]) => `<button type="button" data-result-view="${value}" class="${searchState.resultView === value ? "is-active" : ""}" aria-pressed="${searchState.resultView === value ? "true" : "false"}">${label}</button>`).join("")}
             </div>
           </div>
@@ -434,29 +448,7 @@
           <div class="copy-feedback" role="status" aria-live="polite"></div>
         </section>
         ${sizeSettingsModalMarkup()}
-        ` : `
-        <section class="page-stack size-charts-panel" aria-label="Size Chart">
-          <div class="size-charts-header">
-            <div>
-              <h2>Size Chart</h2>
-              <p>${selectedChartLabel} · ${selectedChartFileCount} HTML</p>
-            </div>
-          </div>
-          <div class="page-card-list">
-            ${selectedChartDirectories.flatMap((directory) => directory.files.map((file) => `
-              <article class="page-card">
-                <div class="page-card-header">
-                  <div class="page-name">${directory.name}/${file}</div>
-                  <a class="open-link" href="${pagePath(directory, file)}">打开</a>
-                </div>
-                <div class="frame-shell">
-                  <iframe class="page-frame" title="${directory.name}/${file}" src="${pagePath(directory, file)}"></iframe>
-                </div>
-              </article>
-            `)).join("")}
-          </div>
-        </section>
-        `}
+        ` : ""}
         </div>
       </main>
     `;
@@ -474,8 +466,6 @@
         const keepView = new URLSearchParams(window.location.search).has("view");
         applyQueryVehicleKind({ keepView }).then(() => loadSearchIndex(currentSearchDirectories()));
       }
-    } else {
-      resizeFrames();
     }
   }
 
@@ -492,7 +482,7 @@
     drawerLocations.clear();
     if (dialog.open) dialog.close();
     if (mobileLayout.matches) {
-      for (const element of app.querySelectorAll(".viewer-side, .lazy-load-scope, .search-result-toolbar > .result-view-toggle")) {
+      for (const element of app.querySelectorAll(".match-context, .lazy-load-scope, .search-result-toolbar > .result-view-toggle")) {
         const marker = document.createComment("drawer control position");
         element.before(marker);
         drawerLocations.set(element, marker);
@@ -617,13 +607,7 @@
   }
 
   function bind() {
-    const sidebarToggle = app.querySelector(".sidebar-toggle");
-    sidebarToggle.addEventListener("click", () => {
-      sidebarCollapsed = !sidebarCollapsed;
-      saveSidebarCollapsed(sidebarCollapsed);
-      render();
-    });
-
+    app.querySelector("[data-size-match-csv]")?.addEventListener("click", exportStoreCsv);
     app.querySelectorAll("[data-open-settings]").forEach((button) => {
       button.addEventListener("click", () => {
         settingsOpen = true;
@@ -649,6 +633,7 @@
 
     app.querySelectorAll("[data-sidebar-source]").forEach((button) => {
       button.addEventListener("click", () => {
+        batchScope = null;
         searchState.selectedSource = button.dataset.sidebarSource || "";
         searchState.scopeKey = "";
         searchState.selectedMake = "";
@@ -669,28 +654,17 @@
       });
     });
 
-    const lazyMakeSelect = app.querySelector("[data-lazy-make]");
-    if (lazyMakeSelect) {
-      lazyMakeSelect.addEventListener("change", () => {
-        searchState.selectedMake = lazyMakeSelect.value;
-        searchState.selectedSize = "";
-        searchState.selectedModel = "";
-        searchState.selectedYear = "";
-        searchState.selectedConstruct = "";
-        searchState.selectedCab = "";
-        searchState.selectedBed = "";
-        searchState.columnFilters = {};
-        searchState.openFilter = "";
-        searchState.sortField = "";
-        searchState.sortDirection = "asc";
-        searchState.resultPage = 1;
-        searchState.scopeKey = "";
-        loadSearchIndex(currentSearchDirectories());
-      });
-    }
+    app.querySelector("[data-research]")?.addEventListener("change", event => {
+      searchState.research = event.target.value;
+      searchState.resultPage = 1;
+      searchState.resetResultScroll = true;
+      updateSearchResults();
+    });
 
+    app.querySelector("[data-clear-batch]")?.addEventListener("click", () => { batchScope = null; render(); });
     const lazySourceSelect = app.querySelector("[data-lazy-source]");
     if (lazySourceSelect) lazySourceSelect.addEventListener("change", () => {
+      batchScope = null;
       searchState.selectedSource = lazySourceSelect.value;
       searchState.selectedMake = "";
       searchState.selectedSize = "";
@@ -714,6 +688,7 @@
       button.addEventListener("click", () => {
         const nextMode = button.dataset.tableMode;
         if (nextMode === searchState.tableMode || !tableModes().some((mode) => mode.key === nextMode)) return;
+        batchScope = null;
         searchState.tableMode = nextMode;
         searchState.scopeKey = "";
         searchState.columnFilters = {};
@@ -726,12 +701,7 @@
         render();
       });
     });
-    const lazySizeSelect = app.querySelector("[data-lazy-size]");
-    if (lazySizeSelect) lazySizeSelect.addEventListener("change", () => {
-      searchState.selectedSize = lazySizeSelect.value;
-      searchState.resultPage = 1;
-      updateSearchResults();
-    });
+
 
     app.querySelectorAll("[data-dir]").forEach((button) => {
       button.addEventListener("click", () => {
@@ -744,28 +714,76 @@
       });
     });
 
-    app.querySelectorAll("[data-chart-scope]").forEach((button) => {
-      button.addEventListener("click", () => {
-        activeChartSelection = button.dataset.chartScope;
-        frameStates.clear();
-        render();
-      });
-    });
-
     const globalInput = app.querySelector(".global-search-input");
-    if (!globalInput) {
-      app.querySelectorAll(".page-frame").forEach((frame) => {
-        frame.addEventListener("load", () => {
-          measureFrame(frame);
-          resizeFrames();
-        });
-      });
-      return;
+    if (!globalInput) return;
+    window.SizeMatchSearch = {
+      suggestions: query => searchSuggestions(query, recordsInSearchKind(), searchRecords),
+      apply(query) {
+        globalInput.value = query;
+        globalInput.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    };
+    const suggestions = app.querySelector("#global-search-options");
+    let options = [], active = -1, dismissed = false;
+    function hideOptions() {
+      suggestions.hidden = true;
+      active = -1;
+      globalInput.setAttribute("aria-expanded", "false");
+      globalInput.removeAttribute("aria-activedescendant");
     }
+    refreshSearchSuggestions = () => {
+      hideOptions();
+      if (dismissed || document.activeElement !== globalInput || searchState.status !== "ready") return;
+      options = searchSuggestions(globalInput.value, recordsInSearchKind(), searchRecords);
+      if (!options.length) return;
+      suggestions.innerHTML = options.map((item, i) =>
+        `<div role="option" aria-selected="false" id="global-search-opt-${i}" data-option="${i}">${escapeHtml(item.label)}${item.count ? `<small>${item.count} 条</small>` : ""}</div>`
+      ).join("");
+      suggestions.hidden = false;
+      globalInput.setAttribute("aria-expanded", "true");
+    };
+    function chooseOption(index) {
+      globalInput.value = options[index].query;
+      globalInput.dispatchEvent(new Event("input", {bubbles: true}));
+      dismissed = true;
+      hideOptions();
+    }
+    suggestions.addEventListener("pointerdown", event => event.preventDefault());
+    suggestions.addEventListener("click", event => {
+      const option = event.target.closest("[data-option]");
+      if (option) chooseOption(Number(option.dataset.option));
+    });
+    globalInput.addEventListener("focus", () => { dismissed = false; refreshSearchSuggestions(); });
+    globalInput.addEventListener("click", () => {
+      if (suggestions.hidden) { dismissed = false; refreshSearchSuggestions(); }
+    });
+    globalInput.addEventListener("blur", hideOptions);
+    globalInput.addEventListener("keydown", event => {
+      if (event.isComposing) return;
+      if (event.key === "Escape") {
+        if (!suggestions.hidden) event.preventDefault();
+        dismissed = true;
+        hideOptions();
+      } else if (["ArrowDown", "ArrowUp"].includes(event.key)) {
+        if (suggestions.hidden) { dismissed = false; refreshSearchSuggestions(); }
+        if (suggestions.hidden) return;
+        event.preventDefault();
+        active = event.key === "ArrowDown" ? (active + 1) % options.length : (active <= 0 ? options.length - 1 : active - 1);
+        Array.from(suggestions.children).forEach((el, i) => el.setAttribute("aria-selected", String(i === active)));
+        const option = suggestions.children[active];
+        globalInput.setAttribute("aria-activedescendant", option.id);
+        option.scrollIntoView({block: "nearest"});
+      } else if (event.key === "Enter" && !suggestions.hidden && active >= 0) {
+        event.preventDefault();
+        chooseOption(active);
+      }
+    });
     globalInput.addEventListener("input", () => {
+      dismissed = false;
+      hideOptions();
       window.clearTimeout(globalSearchTimer);
       searchState.query = globalInput.value;
-      resetSearchFilters();
+      resetSearchFilters({keepBatch:true});
       updateSourceOutlineState();
       searchLoadToken += 1;
       globalSearchTimer = window.setTimeout(async () => {
@@ -812,44 +830,9 @@
       });
     });
 
-    app.querySelectorAll("[data-size-table-filter]").forEach((select) => {
-      select.addEventListener("change", () => {
-        const key = select.dataset.sizeTableFilter;
-        if (select.value) {
-          searchState.columnFilters[key] = select.value;
-        } else {
-          delete searchState.columnFilters[key];
-        }
-        searchState.resultPage = 1;
-        updateSearchResults();
-      });
-    });
-
-    app.querySelectorAll("[data-size-multi-filter]").forEach((input) => {
-      input.addEventListener("change", () => {
-        updateMultiColumnFilter(input.dataset.sizeMultiFilter);
-      });
-    });
-
-    app.querySelectorAll("[data-size-range-filter]").forEach((input) => {
-      input.addEventListener("change", () => {
-        const key = input.dataset.sizeRangeFilter;
-        const side = input.dataset.rangeSide;
-        const current = typeof searchState.columnFilters[key] === "object" ? searchState.columnFilters[key] : {};
-        const next = { ...current, [side]: input.value };
-        if (next.min || next.max) {
-          searchState.columnFilters[key] = next;
-        } else {
-          delete searchState.columnFilters[key];
-        }
-        searchState.resultPage = 1;
-        updateSearchResults();
-      });
-    });
-
     app.querySelectorAll("[data-result-limit]").forEach((control) => {
       control.addEventListener("change", () => {
-        searchState.resultLimit = Math.min(maxResultPageSize, Math.max(1, Number(control.value) || 200));
+        searchState.resultLimit = Math.min(maxResultPageSize, Math.max(1, Number(control.value) || 50));
         searchState.resultPage = 1;
         searchState.resetResultScroll = true;
         updateSearchResults();
@@ -890,7 +873,7 @@
 
     app.querySelectorAll("[data-result-view]").forEach((button) => {
       button.addEventListener("click", () => {
-        const nextView = button.dataset.resultView === "outline" ? "outline" : "table";
+        const nextView = button.dataset.resultView;
         if (nextView === searchState.resultView) return;
         searchState.resultView = nextView;
         app.querySelectorAll("[data-result-view]").forEach((item) => {
@@ -940,6 +923,8 @@
     resetButton.addEventListener("click", () => {
       window.clearTimeout(globalSearchTimer);
       searchState.query = "";
+      if (searchState.vehicleKind === "all") searchState.vehicleKind = "nonpick";
+      lastAutoKind = "";
       resetSearchFilters({ resetSource: true });
       updateSourceOutlineState();
       const globalInput = app.querySelector(".global-search-input");
@@ -962,7 +947,12 @@
     });
   }
 
-  function resetSearchFilters({ resetSource = false } = {}) {
+  function resetSearchFilters({ resetSource = false, keepBatch = false } = {}) {
+    if (!keepBatch && batchScope) {
+      batchScope = null;
+      app.querySelector("[data-clear-batch]")?.remove();
+    }
+    searchState.research = "";
     searchState.scopeKey = "";
     if (resetSource) {
       searchState.selectedSource = defaultSourceFilter();
@@ -1306,8 +1296,10 @@
   }
 
   function updateSearchResults() {
+    const exporter = app.querySelector("[data-size-match-csv]");
+    if (exporter) exporter.title = batchScope ? "导出当前批量筛选结果" : searchState.research ? "导出当前研究筛选的全部匹配记录" : "导出当前店铺和视图的完整表格";
     const launcher = app.querySelector("[data-mobile-filters]");
-    if (launcher) launcher.textContent = `筛选与设置 · ${Object.values(searchState.columnFilters).filter(hasColumnFilterValue).length + [searchState.selectedMake, searchState.selectedSize].filter(Boolean).length}`;
+    if (launcher) launcher.textContent = `筛选与设置 · ${Object.values(searchState.columnFilters).filter(hasColumnFilterValue).length + [searchState.selectedMake, searchState.selectedSize, searchState.research].filter(Boolean).length}`;
     const summary = app.querySelector(".search-summary");
     const results = app.querySelector(".search-results");
     if (!summary || !results) {
@@ -1316,6 +1308,7 @@
 
     // 加载状态与视图标在结果摘要上（idle/loading/ready/error），供验收脚本等待（tests/acceptance/size_match_browser.cjs）
     summary.dataset.status = searchState.status;
+    refreshSearchSuggestions();
     summary.dataset.viewMode = searchState.tableMode;
     syncEvolutionSelectionScope();
     if (searchState.status === "loading" || searchState.status === "error") {
@@ -1327,15 +1320,15 @@
     }
 
     const queryRecords = queryFilteredRecords();
-    if (!queryRecords.length) {
-      summary.textContent = searchState.query.trim() ? `${vehicleCodeHint()}未找到匹配记录。` : searchState.message;
+    if (!queryRecords.length && searchState.resultView !== "scatter") {
+      summary.textContent = batchScope ? "批量筛选结果：0 条记录。" : searchState.query.trim() ? `${vehicleCodeHint()}未找到匹配记录。` : searchState.message;
       results.innerHTML = "";
       updateModelPicker([]);
       updateEvolutionToolbar([]);
       return;
     }
 
-    const matches = sortSizeRows(getSearchMatches());
+    const matches = sortSizeRows(getSearchMatches(queryRecords));
     updateModelPicker(matches);
     const limit = pageSizeFor(matches.length);
     const maxPage = Math.max(1, Math.ceil(matches.length / limit));
@@ -1343,7 +1336,6 @@
     const start = (searchState.resultPage - 1) * limit;
     const visibleMatches = matches.slice(start, start + limit);
     evolutionPageRecords = new Map(visibleMatches.filter((record) => record.recordKey).map((record) => [record.recordKey, record]));
-    evolutionOutlineGroups = [];
     const summaryText = vehicleCodeHint() + ignoredTokenHint() + (matches.length > visibleMatches.length
       ? `匹配结果：${formatCount(matches.length)} 条记录，当前第 ${formatCount(searchState.resultPage)} / ${formatCount(maxPage)} 页。`
       : `匹配结果：${formatCount(matches.length)} 条记录。`);
@@ -1356,12 +1348,15 @@
     const optionScroll = results.querySelector(".header-option-scroll")?.scrollTop || 0;
     searchState.resetResultScroll = false;
     detailRecords = [];
-    results.innerHTML = searchState.resultView === "outline"
-      ? renderResultsOutline(visibleMatches, matches.length, maxPage)
-      : renderResultsTable(visibleMatches, matches.length, maxPage);
+    if (searchState.resultView === "scatter") {
+      renderSelectionScatter(results);
+      updateEvolutionToolbar(matches);
+      return;
+    }
+    results.innerHTML = renderResultsTable(visibleMatches, matches.length, maxPage);
     const wrap = results.querySelector(".size-results-wrap");
     if (wrap && previousScroll) [wrap.scrollLeft, wrap.scrollTop] = previousScroll;
-    if (wrap && dashboardReturnScroll) {
+    if (wrap && dashboardReturnScroll && matches.length) {
       [wrap.scrollLeft, wrap.scrollTop] = dashboardReturnScroll;
       dashboardReturnScroll = null;
     }
@@ -1377,13 +1372,65 @@
       if (row) openVehicleDetail(detailRecords[Number(row.dataset.vehicleDetail)], button, "fitment");
     });
     bindShapeHovers();
+    app.querySelectorAll(".identity-label,.source-toggle-make").forEach(label => {
+      const show = () => {
+        if (label.scrollWidth <= label.clientWidth) return;
+        const floating = ensureSizeReferenceFloating();
+        floating.textContent = label.textContent;
+        floating.classList.add("is-open");
+        positionSizeReferenceFloating(floating,label.getBoundingClientRect());
+      };
+      label.addEventListener("mouseenter", show);
+      label.addEventListener("mouseleave", () => ensureSizeReferenceFloating().classList.remove("is-open"));
+    });
+    app.querySelectorAll("[data-photo]").forEach(button => {
+      const floating = ensureSizeReferenceFloating();
+      const show = () => {
+        const image = new Image();
+        image.alt = "车型图片";
+        image.src = "/ru-delivery/thumb/" + encodeURIComponent(button.dataset.photo);
+        floating.replaceChildren(image);
+        floating.classList.add("is-open");
+        positionSizeReferenceFloating(floating, button.getBoundingClientRect());
+      };
+      button.onmouseenter = button.onfocus = show;
+      button.onclick = event => { event.stopPropagation(); show(); };
+      button.onmouseleave = button.onblur = () => floating.classList.remove("is-open");
+    });
     bindSourceToggles();
     updateEvolutionToolbar(matches);
     bindEvolutionResultControls();
   }
 
-  function getSearchMatches() {
-    return queryFilteredRecords().filter((record) => {
+  const researchPresets = {
+    "": "全部记录", classic: "经典车 · 含 1990 年前", modern: "现代车 · 含 1990 年起",
+    demand: "主力市场 · 销量和潜力均居前 25%", gap: "开发机会 · 高潜力且暂无尺码"
+  };
+
+  function upperQuartile(records, key) {
+    const values = records.map(record => salesTotalNumber(resultColumnValue(record, key)))
+      .filter(value => value > 0).sort((a, b) => a - b);
+    return values.length ? values[Math.ceil(values.length * 0.75) - 1] : Infinity;
+  }
+
+  function researchMatches(records) {
+    const preset = searchState.research;
+    if (!preset) return records;
+    if (preset === "classic" || preset === "modern") {
+      return records.filter(record => record.years?.some(year => preset === "classic" ? year < 1990 : year >= 1990));
+    }
+    const potential = upperQuartile(records, "市场潜力");
+    const sales = preset === "demand" ? upperQuartile(records, "销量合计") : null;
+    return records.filter(record => {
+      if (salesTotalNumber(resultColumnValue(record,"市场潜力")) < potential) return false;
+      if (preset === "demand") return salesTotalNumber(resultColumnValue(record,"销量合计")) >= sales;
+      const size = cleanField(resultColumnValue(record,"SIZE") || record.size);
+      return !size || size.toUpperCase() === "NULL" || size.includes("无可用尺码");
+    });
+  }
+
+  function getSearchMatches(queryRecords = queryFilteredRecords()) {
+    return researchMatches(queryRecords.filter((record) => {
       if (searchState.selectedMake && !sameText(record.make, searchState.selectedMake)) {
         return false;
       }
@@ -1420,7 +1467,7 @@
         } else if (!sizeColumnFilterValues(record, key).includes(value)) return false;
       }
       return true;
-    });
+    }));
   }
 
   function configuredMatchPath() {
@@ -1429,6 +1476,45 @@
 
   async function loadConfiguredMatchManifest() {
     return loadMatchManifest(configuredMatchPath());
+  }
+
+  async function exportStoreCsv(event) {
+    const button = event.currentTarget;
+    const sourceName = searchState.selectedSource;
+    const mode = searchState.tableMode;
+    button.disabled = true;
+    try {
+      if (searchState.research || batchScope) {
+        const rows = sortSizeRows(getSearchMatches());
+        const columns = ["MAKE", ...resultColumns(rows)];
+        const quote = value => '"' + String(value ?? "").replaceAll('"','""') + '"';
+        const csv = [columns, ...rows.map(row => columns.map(key => {
+          const value = tableColumnValue(row,key);
+          return isDimensionColumn(key) && value ? dimensionDisplay(key,value) : value;
+        }))];
+        const url = URL.createObjectURL(new Blob(["\ufeff", csv.map(row => row.map(quote).join(",")).join("\r\n")], {type:"text/csv;charset=utf-8"}));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `${sourceName}-${batchScope ? "批量筛选结果" : researchPresets[searchState.research]}.csv`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        return;
+      }
+      const { path, payload } = await loadConfiguredMatchManifest();
+      const source = payload.sources.find(({ name }) => name === sourceName);
+      const file = source?.csv_exports?.[mode];
+      if (!file) throw new Error("CSV export is unavailable");
+      const link = document.createElement("a");
+      link.href = resolveManifestDataPath(path, file);
+      link.download = `${source.name}-尺码配对-${tableModeLabel(mode)}.csv`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+    } catch (error) {
+      showCopyFeedback(button, "无法导出当前店铺的 CSV，请重试。", false);
+    } finally {
+      button.disabled = false;
+    }
   }
 
   async function loadMatchManifest(path) {
@@ -1440,6 +1526,7 @@
         const payload = await response.json();
         matchDataOrigins.set(path, payload.origin || null);
         if (payload.shape_labels) shapeLabels = { ...shapeLabels, ...payload.shape_labels };
+        if (payload.shape_reviews) shapeReviews = payload.shape_reviews;
         return { path, payload };
       }).catch((error) => {
         configuredMatchManifestPromises.delete(path);
@@ -1450,25 +1537,20 @@
   }
 
   function updateLazyMakeControl() {
-    const makeSelect = app.querySelector("[data-lazy-make]");
-    if (!makeSelect) return;
-    makeSelect.innerHTML = `
-      <option value="">全部 MAKE</option>
-      ${searchState.availableMakes.map((make) => `<option value="${escapeHtml(make)}">${escapeHtml(make)}</option>`).join("")}
-    `;
-    makeSelect.value = searchState.selectedMake;
-    makeSelect.disabled = searchState.status === "loading" || !searchState.availableMakes.length;
+    const preset = app.querySelector("[data-research]");
+    if (preset) {
+      preset.value = searchState.research;
+      preset.disabled = searchState.status !== "ready";
+    }
     app.querySelectorAll("[data-vehicle-kind], [data-lazy-source]").forEach((control) => {
       control.disabled = searchState.status === "loading";
+      if (control.dataset.vehicleKind) {
+        const active = searchState.vehicleKind === "all" || searchState.vehicleKind === control.dataset.vehicleKind;
+        control.classList.toggle("is-active", active);
+        control.setAttribute("aria-pressed", String(active));
+      }
     });
-    const sizeSelect = app.querySelector("[data-lazy-size]");
-    if (sizeSelect) {
-      const kindRecords = searchState.records.filter((record) => recordKind(record) === searchState.vehicleKind);
-      const sizes = unique(kindRecords.map((record) => resultColumnValue(record, "SIZE") || record.size).filter(Boolean));
-      sizeSelect.innerHTML = `<option value="">全部尺码</option>${sizes.map((size) => `<option value="${escapeHtml(size)}">${escapeHtml(size)}</option>`).join("")}`;
-      sizeSelect.value = searchState.selectedSize;
-      sizeSelect.disabled = searchState.status !== "ready" || !sizes.length;
-    }
+
   }
 
   function updateSourceOutlineState() {
@@ -1483,11 +1565,11 @@
     return new URL(recordsPath, new URL(manifestPath, document.baseURI)).href;
   }
 
-  async function fetchJsonWithRetry(url, attempts = 3) {
+  async function fetchJsonWithRetry(url, attempts = 3, options) {
     let lastError;
     for (let attempt = 0; attempt < attempts; attempt += 1) {
       try {
-        const response = await fetch(url);
+        const response = await fetch(url, options);
         if (!response.ok) {
           throw new Error(`Cannot load ${url}`);
         }
@@ -1500,13 +1582,13 @@
     throw lastError;
   }
 
-  async function loadConfiguredMatchSource(manifestPath, payload, source, configured, makeGroup) {
+  async function loadConfiguredMatchSource(manifestPath, payload, source, configured, makeGroup, bundledShard) {
     const shard = makeGroup || source;
     const cacheKey = `${manifestPath}|${source.name}|${shard.records_path || "inline"}`;
     if (!configuredMatchIndexPromises.has(cacheKey)) {
       const promise = (async () => {
-        let sourcePayload = shard;
-        if (shard.records_path) {
+        let sourcePayload = bundledShard || shard;
+        if (!bundledShard && shard.records_path) {
           const recordsPath = resolveManifestDataPath(manifestPath, shard.records_path);
           sourcePayload = await fetchJsonWithRetry(recordsPath);
         }
@@ -1519,7 +1601,7 @@
           throw new Error(`Configured make mismatch: expected ${makeGroup.make}, received ${sourcePayload.make}`);
         }
         // 一份分片两种视图：full = A0 全量行，compressed = A1 压缩记录（来源行按 refs 从全量行还原）
-        const views = expandMatchShard({ ...sourcePayload, records: sourcePayload.records || source.records || [] });
+        const views = expandMatchShard({ ...sourcePayload, name: sourceName, records: sourcePayload.records || source.records || [] });
         const label = `${source.name}${makeGroup ? ` / ${makeGroup.make}` : ""}`;
         if (shard.record_count !== undefined && Number(shard.record_count) !== views.full.records.length) {
           throw new Error(`Record count mismatch for ${label}`);
@@ -1542,10 +1624,10 @@
           if (evolutionData) evolutionData.assignRecordKeys(records, source.name);
           return { records, columns };
         };
-        return {
-          full: prepare(views.full, source.columns || payload.columns || []),
-          compressed: views.compressed ? prepare(views.compressed, source.compressed_columns || []) : null
-        };
+        const full = prepare(views.full, source.columns || payload.columns || []);
+        const compressed = views.compressed ? prepare(views.compressed, source.compressed_columns || []) : null;
+        indexModelMetrics(full.records, compressed?.records || []);
+        return { full, compressed };
       })().catch((error) => {
         configuredMatchIndexPromises.delete(cacheKey);
         throw error;
@@ -1553,6 +1635,29 @@
       configuredMatchIndexPromises.set(cacheKey, promise);
     }
     return configuredMatchIndexPromises.get(cacheKey);
+  }
+
+  async function loadMatchGroups(path, payload, source, configured, groups, bundle) {
+    const loadShards = () => Promise.all(groups.map(group =>
+      loadConfiguredMatchSource(path, payload, source, configured, group)));
+    if (!bundle || typeof DecompressionStream !== "function") return loadShards();
+    const url = resolveManifestDataPath(path, bundle);
+    if (!matchBundlePromises.has(url)) {
+      const pending = (async () => {
+        const response = await fetch(url, { cache: "force-cache" });
+        if (!response.ok) throw new Error("Cannot load " + url);
+        const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
+        const shards = await new Response(stream).json();
+        if (shards.length !== groups.length) throw new Error("Incomplete match bundle");
+        return Promise.all(groups.map((group, i) =>
+          loadConfiguredMatchSource(path, payload, source, configured, group, shards[i])));
+      })().catch(() => {
+        matchBundlePromises.delete(url);
+        return loadShards();
+      });
+      matchBundlePromises.set(url, pending);
+    }
+    return matchBundlePromises.get(url);
   }
 
   async function loadConfiguredMatchIndexes(selectedSource, selectedMake) {
@@ -1566,7 +1671,8 @@
 
     const usesMakeGroups = sources.length > 0 && sources.every((source) => Array.isArray(source.make_groups));
     if (usesMakeGroups) {
-      const kindGroups = (source) => source.make_groups.filter((group) => !group.kind || group.kind === searchState.vehicleKind);
+      const kinds = searchState.vehicleKind === "all" ? ["nonpick", "pick"] : [searchState.vehicleKind];
+      const kindGroups = (source) => source.make_groups.filter((group) => !group.kind || kinds.includes(group.kind));
       searchState.availableMakes = uniqueInOrder(
         sources.flatMap((source) => kindGroups(source).map((group) => cleanField(group.make)).filter(Boolean))
       ).sort((left, right) => left.localeCompare(right));
@@ -1574,12 +1680,13 @@
       searchState.selectedMake = resolvedMake;
       searchState.requiresMakeSelection = false;
 
-      return Promise.all(sources.flatMap((source) => {
-        const configured = configuredSources.find((item) => item.name === source.name) || {};
-        return kindGroups(source)
-          .filter((group) => !resolvedMake || cleanField(group.make) === resolvedMake)
-          .map((group) => loadConfiguredMatchSource(path, payload, source, configured, group).then(currentView));
-      }));
+      const indexes = await Promise.all(sources.flatMap(source => kinds.map((kind, index) => {
+        const configured = configuredSources.find(item => item.name === source.name) || {};
+        const groups = kindGroups(source).filter(group => (group.kind === kind || (!group.kind && !index)) && (!resolvedMake || cleanField(group.make) === resolvedMake));
+        const bundle = !resolvedMake && source.kind_bundles?.[kind];
+        return loadMatchGroups(path, payload, source, configured, groups, bundle);
+      })));
+      return indexes.flat().map(currentView);
     }
 
     searchState.requiresMakeSelection = false;
@@ -1598,16 +1705,25 @@
     return index.full;
   }
 
-  function queryFilteredRecords() {
-    const tokens = searchQueryTokens(searchState.query);
-    const kindRecords = searchState.records.filter((record) => recordKind(record) === searchState.vehicleKind);
-    if (!tokens.length || !kindRecords.length) {
-      ignoredSearchTokens = [];
-      return kindRecords;
-    }
+  function recordsInSearchKind() {
+    return searchState.vehicleKind === "all" ? searchState.records : searchState.records.filter(record => recordKind(record) === searchState.vehicleKind);
+  }
 
-    // 逐词收窄：无映射的词（如 short bed）忽略并提示，不把结果清空
-    const result = filterBySearchTokens(kindRecords, tokens, recordMatchesToken);
+  function searchRecords(records, query) {
+    return runGlobalSearch(records, query, recordMatchesToken, makeAliases, modelGroups);
+  }
+
+  function queryFilteredRecords() {
+    let records = recordsInSearchKind();
+    if (batchScope) records = records.flatMap(record => {
+      const years = batchScope.members.get(record.values["DIMENSION-ID"]);
+      if (!years) return [];
+      const matched = record.years.filter(year => years.has(year));
+      if (matched.length === record.years.length) return [record];
+      const year = matched.join(";");
+      return matched.length ? [{...record,years:matched,year,values:{...record.values,YEAR:year}}] : [];
+    });
+    const result = searchRecords(records, searchState.query);
     ignoredSearchTokens = result.ignored;
     return result.records;
   }
@@ -1617,8 +1733,10 @@
   }
 
   // 非皮卡没有驾驶室/货箱，表格与表格设置都不显示 CAB、BED
+  const pickupFitFields = ["车形", "前宽系数", "匹配车长-MM", "插片指数"];
+
   function hiddenForVehicleKind(column) {
-    return searchState.vehicleKind === "nonpick" && (sameColumn(column, "CAB") || sameColumn(column, "BED"));
+    return (searchState.vehicleKind === "pick" && sameColumn(column, "TYPE")) || pickupFitFields.includes(column) || (searchState.vehicleKind === "nonpick" && ["CAB", "BED", "BED-TYPE"].some(key => sameColumn(column, key)));
   }
 
   function renderResultsTable(records, totalCount, maxPage) {
@@ -1628,25 +1746,19 @@
 
     renderedResultRecords = records;
     const columns = resultColumns(records);
-    // 压缩记录：CODE 放首列并作为展开来源车型的开关（无 CODE 列时开关在 MAKE）；
-    // 车形在详情中展示，表格保留紧凑的主要字段。
-    const codeColumn = columns.find((column) => sameColumn(column, "CODE"));
-    // SHAPE is available in the detail drawer for both views.
-    const otherColumns = columns.filter((column) => column !== codeColumn);
     const tableColumns = [
-      ...(codeColumn ? [{ key: codeColumn, label: codeColumn }] : []),
       { key: "MAKE", label: "MAKE" },
-      ...otherColumns.map((column) => ({
+      ...columns.map((column) => ({
         key: column,
         label: isSizeColumn(column) ? "尺码适配" : isSalesTotalColumn(column) ? "销量（千辆）" : column,
         dimension: isDimensionColumn(column),
         size: isSizeColumn(column)
       }))
     ];
-    const toggleKey = sourceToggleKey(tableColumns);
+    const hasSources = records.some(record => recordSources(record).length);
     tableColumns.forEach((column, index) => {
-      column.toggle = column.key === toggleKey && records.some((record) => recordSources(record).length);
-      column.width = column.size ? "190px" : autoColumnWidth(column.key, column.label, records, column.toggle);
+      column.toggle = column.key === "MAKE" && hasSources;
+      column.width = column.size ? "196px" : column.dimension ? "68px" : autoColumnWidth(column.key, column.label, records, column.toggle);
       // 右半部分的列（含右侧固定列）弹层向左展开，避免超出表格
       column.alignRight = index >= tableColumns.length / 2;
     });
@@ -1657,7 +1769,7 @@
     const tableWidth = resultTableWidth(tableColumns);
     return `
       <div class="results-table-wrap size-results-wrap">
-        <table class="results-table size-results-table table-font-${escapeHtml(searchState.tableFontSize)} ${searchState.dimensionUnit === "in" ? "dimension-theme-blue" : "dimension-theme-yellow"}" style="--result-table-width: ${tableWidth}px; --model-sticky-left: ${evolutionOn() ? EVOLUTION_COLUMN_WIDTH : "0px"}">
+        <table data-unit="${searchState.dimensionUnit}" class="results-table size-results-table table-font-${escapeHtml(searchState.tableFontSize)} ${searchState.dimensionUnit === "in" ? "dimension-theme-blue" : "dimension-theme-yellow"}" style="--result-table-width: ${tableWidth}px; --model-sticky-left: ${evolutionOn() ? EVOLUTION_COLUMN_WIDTH : "0px"}">
           <colgroup>
             ${tableColumns.map((column) => {
               const width = searchState.columnWidths[column.key] || column.width;
@@ -1687,22 +1799,20 @@
         <label>
           <span>显示数</span>
           <select class="search-select result-limit-select" data-result-limit>
-            ${[200, 500].map((value) => `<option value="${value}"${searchState.resultLimit === value ? " selected" : ""}>${value}</option>`).join("")}
+            ${[50, 100, 200, 500].map((value) => `<option value="${value}"${searchState.resultLimit === value ? " selected" : ""}>${value}</option>`).join("")}
           </select>
         </label>
       </div>
     `;
   }
 
-  // 记录带 sources（A1 压缩来源：该压缩记录覆盖的 A0 全量表行）时，点首列 CODE（无 CODE 列时 MAKE）展开/收回来源车型各年份长宽高与车形
+  // 记录带 sources（A1 压缩来源：该压缩记录覆盖的 A0 全量表行）时，点品牌旁的箭头展开/收回来源车型各年份长宽高与车形
   function resultRowMarkup(record, index, tableColumns) {
     const sources = recordSources(record);
     const expanded = sources.length > 0 && expandedSourceRecords.has(record);
     const cells = tableColumns.map((column) => {
       if (column.evolution) return evolutionCellMarkup(record);
-      if (column.toggle && sources.length) return sourceToggleCellMarkup(record, column, index, sources.length, expanded);
-      // 记录本身不显示 SHAPE（各年份车形在展开的来源行里）
-      if (sources.length && sameColumn(column.key, "SHAPE")) return "<td></td>";
+      if (column.toggle && sources.length) return sourceToggleCellMarkup(record, index, sources.length, expanded);
       return resultCellMarkup(record, column);
     }).join("");
     const keyAttr = evolutionOn() && record.recordKey ? ` data-record-key="${escapeHtml(record.recordKey)}"` : "";
@@ -1715,23 +1825,18 @@
     return Array.isArray(record.sources) ? record.sources : [];
   }
 
-  function sourceToggleKey(tableColumns) {
-    return (tableColumns.find((column) => sameColumn(column.key, "CODE")) || { key: "MAKE" }).key;
-  }
-
-  // 开关显示 CODE（EU/RU 没有 CODE 时显示 —），无 CODE 列时显示 MAKE
-  function sourceToggleCellMarkup(record, column, index, count, expanded) {
+  function sourceToggleCellMarkup(record, index, count, expanded) {
     const hint = expanded ? "收回来源车型" : `展开 ${count} 条来源车型的各年份长宽高与车形`;
-    const isCode = sameColumn(column.key, "CODE");
-    const label = isCode ? cleanField(resultColumnValue(record, column.key)) : record.make;
-    return `<td class="source-toggle-cell${isCode ? " code-cell" : ""}"><button class="source-toggle" type="button" data-source-toggle="${index}" aria-expanded="${expanded ? "true" : "false"}" title="${escapeHtml(hint)}"><span class="source-toggle-icon" aria-hidden="true"></span><strong class="source-toggle-make${label ? "" : " is-empty"}">${escapeHtml(label || "—")}</strong><em>${count}</em></button></td>`;
+    const label = record.make;
+    return `<td class="source-toggle-cell"><button class="source-toggle" type="button" data-source-toggle="${index}" aria-expanded="${expanded ? "true" : "false"}" title="${escapeHtml(hint)}"><span class="source-toggle-icon" aria-hidden="true"></span><strong title="${escapeHtml(label || "")}" class="source-toggle-make${label ? "" : " is-empty"}">${escapeHtml(label || "—")}</strong><em>${count}</em></button></td>`;
   }
 
   // 来源行按普通记录渲染（同列、同单位换算、点击复制车型信息/长宽高），CODE、销量、SIZE 留空
   function sourceRowMarkup(record, source, last, tableColumns) {
+    const {tableVersion, ...sourceFields} = source;
     const item = {
-      ...record, model: source.MODEL, year: source.YEAR, construct: source.TYPE, type: source.TYPE, cab: source.CAB, bed: source.BED, sources: [],
-      values: { ...source, MAKE: record.make, CONST: source.TYPE, SOURCE: record.values.SOURCE }
+      ...record, recordKey: undefined, years: undefined, model: source.MODEL || record.model, year: source.YEAR, construct: source.TYPE, type: source.TYPE, cab: source.CAB, bed: source.BED, sources: [],
+      tableVersion, values: { ...sourceFields, MAKE: record.make, CONST: source.TYPE, SOURCE: record.values.SOURCE }
     };
     const cells = tableColumns.map((column) => {
       if (column.evolution) return '<td class="evolution-cell"></td>';
@@ -1747,10 +1852,17 @@
     return `<tr class="source-detail-row vehicle-detail-row${last ? " is-last-source" : ""}" ${detailRecordAttrs(item)} tabindex="0" title="查看来源车型详情"${historyAttr}>${cells}</tr>`;
   }
 
+  function dimensionCell(column, value, hint) {
+    const mm = Number(value);
+    const maximum = {L:8000,W:2600,H:3200}[column.key[0]];
+    const fill = mm > 0 ? Math.min(100, mm * 100 / maximum) : 0;
+    return `<td class="measure-value" style="--measure-fill:${fill.toFixed(2)}%" title="${hint}">${escapeHtml(mm > 0 ? dimensionDisplay(column.key,value) : "—")}</td>`;
+  }
+
   function sourceDimensionCellMarkup(record, item, column) {
     const value = resultColumnValue(item, column.key);
     const isMax = Boolean(value) && Number(value) === Number(resultColumnValue(record, column.key));
-    return `<td class="dimension-cell size-dimension-cell size-sticky-col ${sizeStickyClass(column.key)}${isMax ? " is-source-max" : ""}" title="${isMax ? "该记录的最大值" : "查看车型详情"}"><strong>${escapeHtml(dimensionDisplay(column.key, value) || "-")}</strong></td>`;
+    return dimensionCell(column, value, isMax ? "该记录的最大值" : "查看车型详情");
   }
 
   function bindSourceToggles() {
@@ -1776,6 +1888,7 @@
     const scope = `${searchState.tableMode}|${searchState.selectedSource}|${searchState.vehicleKind}`;
     if (scope !== evolutionSelectionScope) {
       evolutionSelectionScope = scope;
+      hiddenScatterGroups.clear();
       evolutionSelection.clear();
       selectedDashboardModel = "";
     }
@@ -1817,22 +1930,6 @@
     return `<td class="evolution-cell"><input type="checkbox" class="evolution-select" data-evolution-select="${escapeHtml(record.recordKey)}" ${evolutionSelection.has(record.recordKey) ? "checked" : ""} aria-label="选择 ${label}"></td>`;
   }
 
-  // 大纲 MODEL 组：一次勾选本页该车型的全部记录
-  function evolutionGroupSelectMarkup(records) {
-    const keys = records.map((record) => record.recordKey).filter(Boolean);
-    if (!keys.length) return "";
-    const index = evolutionOutlineGroups.push(keys) - 1;
-    const selected = keys.filter((key) => evolutionSelection.has(key)).length;
-    const label = escapeHtml(`${records[0].make} ${records[0].model}`);
-    return `<label class="outline-group-select" title="勾选本页 ${label} 的 ${formatCount(keys.length)} 条记录"><input type="checkbox" class="evolution-select" data-evolution-group="${index}" ${selected === keys.length ? "checked" : ""} aria-label="选择本页 ${label} 的全部记录"></label>`;
-  }
-
-  function evolutionOutlineSelectMarkup(record, depth) {
-    if (!record.recordKey) return "";
-    const label = escapeHtml(evolutionRecordLabel(record));
-    return `<div class="outline-tree-leaf outline-evolution-leaf" style="--outline-leaf-depth: ${depth}"><label class="outline-evolution-select"><input type="checkbox" class="evolution-select" data-evolution-select="${escapeHtml(record.recordKey)}" ${evolutionSelection.has(record.recordKey) ? "checked" : ""} aria-label="选择 ${label}">选择</label></div>`;
-  }
-
   function updateEvolutionToolbar(matches) {
     if (!evolutionOn()) return;
     evolutionMatches = matches;
@@ -1849,7 +1946,7 @@
       `已选 ${formatCount(evolutionSelection.size)} 条记录 · ${formatCount(models.length)} 款车型`,
       models.length === 1 ? `${models[0].make} ${models[0].model}` : "",
       outside ? `${formatCount(outside)} 条在当前筛选外` : "",
-      models.length > 12 ? "对比和散点图载入前 12 款" : ""
+      models.length > 12 ? "多车型对比和配对散点图载入前 12 款" : ""
     ].filter(Boolean).join(" · ");
     const statusEl = toolbar.querySelector("[data-selection-status]");
     if (statusEl.textContent !== status) statusEl.textContent = status;
@@ -1875,10 +1972,12 @@
     });
     toolbar.querySelector("[data-evolution-clear]").onclick = () => {
       evolutionSelection.clear();
+      hiddenScatterGroups.clear();
       selectedDashboardModel = "";
       const picker = app.querySelector("[data-dashboard-select]");
       if (picker) picker.value = "";
-      refreshEvolutionSelectionUi();
+      if (searchState.resultView === "scatter") updateSearchResults();
+      else refreshEvolutionSelectionUi();
       const focusTarget = picker && !picker.closest("[hidden]") ? picker : app.querySelector(".global-search-input");
       focusTarget?.focus();
     };
@@ -1892,11 +1991,9 @@
 
   // 选择变化只刷新选择框和工具栏，不重绘表格（保留滚动位置）
   function refreshEvolutionSelectionUi() {
+    if (!evolutionSelection.size) hiddenScatterGroups.clear();
     app.querySelectorAll("[data-evolution-select]").forEach((input) => {
       input.checked = evolutionSelection.has(input.dataset.evolutionSelect);
-    });
-    app.querySelectorAll("[data-evolution-group]").forEach((input) => {
-      setCheckboxState(input, evolutionOutlineGroups[Number(input.dataset.evolutionGroup)] || []);
     });
     const pageSelect = app.querySelector("[data-evolution-page-select]");
     if (pageSelect) setCheckboxState(pageSelect, Array.from(evolutionPageRecords.keys()));
@@ -1918,10 +2015,6 @@
     app.querySelectorAll("[data-evolution-select]").forEach((input) => {
       input.addEventListener("click", stop);
       input.addEventListener("change", () => toggleEvolutionRecords([input.dataset.evolutionSelect], input.checked));
-    });
-    app.querySelectorAll("[data-evolution-group]").forEach((input) => {
-      input.addEventListener("click", stop);
-      input.addEventListener("change", () => toggleEvolutionRecords(evolutionOutlineGroups[Number(input.dataset.evolutionGroup)] || [], input.checked));
     });
     const pageSelect = app.querySelector("[data-evolution-page-select]");
     if (pageSelect) {
@@ -1978,7 +2071,64 @@
     });
   }
 
-  const dashboardReturnFields = "query selectedSource vehicleKind selectedMake selectedSize selectedModel selectedYear selectedConstruct selectedCab selectedBed columnFilters columnWidths visibleColumns fieldOrder dimensionUnit resultView tableFontSize resultLimit resultPage sortField sortDirection tableMode".split(" ");
+  const analysisPages = new Map([["dashboard","model-dashboard.html"],["compare","model-compare.html"]]);
+  function mountAnalysisDrawer() {
+    document.addEventListener("click", event => {
+      const topic = event.target.closest('a[href*="eu-generations.html"], a[href*="us-a6-family.html"]');
+      if (topic) topic.href = rememberDashboardReturn(topic.href);
+    }, true);
+    let drawer;
+    function open(tool,url) {
+      if (!analysisPages.has(tool)) return;
+      if (!drawer) {
+        drawer = document.createElement("dialog");
+        drawer.className = "analysis-drawer";
+        drawer.innerHTML = '<header><strong></strong><button type="button" aria-label="关闭分析侧栏">关闭</button></header><iframe></iframe>';
+        document.body.append(drawer);
+        drawer.querySelector("button").onclick = () => drawer.close();
+        drawer.onclose = () => {
+          drawer.querySelector("iframe").removeAttribute("src");
+          const current = new URL(location.href);
+          if (current.searchParams.has("analysis")) {
+            current.searchParams.delete("analysis");
+            history.replaceState(history.state,"",current);
+          }
+        };
+      }
+      const frame = drawer.querySelector("iframe");
+      frame.title = tool === "dashboard" ? "车型概览" : "车型对比";
+      drawer.querySelector("strong").textContent = frame.title;
+      const target = new URL(analysisPages.get(tool),location.href);
+      target.search = url.search;
+      target.searchParams.delete("analysis");
+      target.hash = url.hash;
+      frame.src = target;
+      if (!drawer.open) drawer.showModal();
+    }
+    document.addEventListener("click", event => {
+      const link = event.target.closest("a[href]");
+      if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const url = new URL(link.href,location.href);
+      if (url.origin !== location.origin) return;
+      const tool = [...analysisPages].find(([,file])=>url.pathname.endsWith("/"+file))?.[0];
+      if (!tool) return;
+      event.preventDefault();
+      event.stopPropagation();
+      open(tool,url);
+    },true);
+    window.addEventListener("message",event=>{
+      const detailFrame = document.querySelector('.vehicle-detail-drawer[open] [data-detail-panel="analysis"] iframe');
+      if (detailFrame && event.origin === location.origin && event.source === detailFrame.contentWindow && event.data === "close-match-analysis") {
+        document.querySelector('.vehicle-detail-drawer [data-detail-tab="vehicle"]').click();
+        return;
+      }
+      if (event.origin === location.origin && event.source === drawer?.querySelector("iframe").contentWindow && event.data === "close-match-analysis") drawer.close();
+    });
+    const url = new URL(location.href);
+    if (analysisPages.has(url.searchParams.get("analysis"))) open(url.searchParams.get("analysis"),url);
+  }
+
+  const dashboardReturnFields = "query research selectedSource vehicleKind selectedMake selectedSize selectedModel selectedYear selectedConstruct selectedCab selectedBed columnFilters columnWidths visibleColumns fieldOrder dimensionUnit resultView tableFontSize resultLimit resultPage sortField sortDirection tableMode".split(" ");
   let dashboardReturnScroll = null;
   function dashboardHref(key) {
     const model = evolutionData.parseModelKey(key);
@@ -2023,9 +2173,10 @@
 
   async function startDashboard() {
     const params = new URLSearchParams(location.search);
-    const make = params.get("make"), model = params.get("model"), source = params.get("source") || "US";
+    const make = params.get("make"), model = params.get("model");
+    const source = storeSourceFromUrl(params);
     const token = params.get("return");
-    const back = () => location.assign(`size-match.html${token ? `?restore=${encodeURIComponent(token)}` : `?q=${encodeURIComponent([make,model].filter(Boolean).join(" "))}`}`);
+    const back = () => window !== window.top ? parent.postMessage("close-match-analysis",location.origin) : location.assign(`size-match.html${token ? `?restore=${encodeURIComponent(token)}` : `?q=${encodeURIComponent([make,model].filter(Boolean).join(" "))}`}`);
     if (!make || !model || !(viewConfig.match_sources || []).some(item=>item.name === source)) {
       app.innerHTML = '<main class="dashboard-error"><h1>请选择有效车型</h1><p>从一览表上方选择品牌和车型，即可打开车型 Dashboard。</p><a href="size-match.html">返回一览表</a></main>';
       return;
@@ -2065,6 +2216,8 @@
       const saved = JSON.parse(sessionStorage.getItem(`model-dashboard-return:${token}`));
       if (saved?.state) {
         dashboardReturnFields.forEach(key=> { if (key in saved.state) searchState[key] = key === "visibleColumns" && Array.isArray(saved.state[key]) ? new Set(saved.state[key]) : saved.state[key]; });
+        // 返回页面时只恢复表格，跨页面的勾选记录未保存。
+        searchState.resultView = "table";
         dashboardReturnScroll = saved.scroll;
         initialVehicleCodeChecked = true;
         if (searchState.query) url.searchParams.set("q",searchState.query);
@@ -2119,6 +2272,7 @@
       showCopyFeedback(feedbackAnchor, "该记录不在当前结果中，可在可视化中使用「查看该车型记录」。", false);
       return;
     }
+    if (searchState.resultView !== "table") app.querySelector('[data-result-view="table"]')?.click();
     const record = matches[index];
     if (recordSources(record).length) expandedSourceRecords.add(record);
     searchState.resultPage = Math.floor(index / pageSizeFor(matches.length)) + 1;
@@ -2138,112 +2292,167 @@
     element.querySelector("[data-evolution-select]")?.focus({ preventScroll: true });
   }
 
-  function renderResultsOutline(records, totalCount, maxPage) {
-    if (!records.length) {
-      return '<div class="empty-results">No rows match the current selection.</div>';
+  // 扩展坐标范围给边缘气泡留白，并为单点或相同尺寸生成非零刻度区间。
+  function scatterScale(values) {
+    let low = Infinity, high = -Infinity;
+    for (const value of values) {
+      low = Math.min(low, value);
+      high = Math.max(high, value);
     }
-
-    const hierarchy = ["MAKE", "MODEL", "TYPE", "YEAR"];
-    const dataColumns = ["SIZE", "长度余量", ...activeDimensionColumns()];
-    return `
-      <div class="results-outline-wrap">
-        <div class="results-outline results-outline-tree table-font-${escapeHtml(searchState.tableFontSize)}">
-          <div class="outline-tree" role="tree">
-            ${outlineLevelMarkup(records, hierarchy, dataColumns, 0, 0)}
-          </div>
-        </div>
-      </div>
-      ${resultPaginationMarkup(records.length, totalCount, maxPage)}
-    `;
+    const pad = (high - low || high * 0.1) * 0.15;
+    const start = Math.max(0, low - pad), end = high + pad;
+    const roughStep = (end - start) / 4;
+    const base = 10 ** Math.floor(Math.log10(roughStep));
+    const step = [1, 2, 5, 10].find(n => n * base >= roughStep) * base;
+    const first = Math.floor(start / step), last = Math.ceil(end / step);
+    const ticks = Array.from({length: last - first + 1}, (_, i) => (first + i) * step);
+    return {ticks, percent: value => (value / step - first) * 100 / (last - first)};
   }
 
-  function outlineLevelMarkup(records, hierarchy, dataColumns, depth, visualDepth) {
-    if (depth >= hierarchy.length) {
-      return records.map((record, index) => outlineRecordMarkup(record, dataColumns, index, visualDepth, "YEAR")).join("");
-    }
+  function scatterSeriesColor(index) {
+    if (index < scatterPalette.length) return scatterPalette[index];
+    // 大批量比较时继续沿色环取色，避免第九款车型开始重复第一组颜色。
+    const hue = index * 137.508 % 360;
+    const channel = offset => {
+      const k = (offset + hue / 30) % 12;
+      const light = 0.44 - 0.28 * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+      return Math.round(255 * light).toString(16).padStart(2, "0");
+    };
+    return "#" + [0, 8, 4].map(channel).join("");
+  }
 
-    const field = hierarchy[depth];
-    if (depth === hierarchy.length - 1) {
-      return records.map((record, index) => (
-        outlineRecordMarkup(record, dataColumns, index, visualDepth, field)
-      )).join("");
-    }
-
+  function renderSelectionScatter(results) {
+    const {x, y} = scatterAxes;
+    const unit = searchState.dimensionUnit;
+    const divisor = {mm: 1, cm: 10, in: 25.4}[unit];
+    const format = value => value.toLocaleString("en-US", {maximumFractionDigits: 2});
+    const axisControl = (axis, label) => `<label>${label}
+      <select class="search-select" data-scatter-axis="${axis}">${Object.entries(scatterDimensions).map(([key, name]) =>
+        `<option value="${key}" ${scatterAxes[axis] === key ? "selected" : ""}>${name}</option>`).join("")}</select></label>`;
+    const points = [];
     const groups = new Map();
-    records.forEach((record) => {
-      const rawValue = resultColumnValue(record, field);
-      const value = cleanField(rawValue) || null;
-      if (!groups.has(value)) groups.set(value, []);
-      groups.get(value).push(record);
+    const colors = scatterColors.get(scatterGroupBy);
+    // 通过下拉框选车时，可能还没有触发过搜索用的车型名录加载。
+    if (vehicleCodes === null && evolutionSelection.size) {
+      loadVehicleCodes().then(() => {
+        if (searchState.resultView === "scatter" && results.isConnected) updateSearchResults();
+      });
+    }
+    let maxPotential = 0;
+    for (const record of evolutionSelection.values()) {
+      const coord = axis => Number(dimensionSourceValue(record, axis + "-MM")) / divisor;
+      const px = coord(x), py = coord(y);
+      if (!(Number.isFinite(px) && px > 0 && Number.isFinite(py) && py > 0)) continue;
+      const potential = salesTotalNumber(resultColumnValue(record, "市场潜力"));
+      const refs = evolutionRefs(record);
+      const model = uniqueInOrder(refs.map(ref => ref.model).filter(Boolean)).sort().join(" / ") || record.model;
+      const family = uniqueInOrder(refs.map(ref =>
+        modelGroups.find(group => window.SizeViewerData.matchesModelGroup(ref, group))?.name || ref.model
+      ).filter(Boolean)).sort().join(" / ") || model;
+      const type = resultColumnValue(record, "TYPE");
+      const groupName = ({make: record.make, model: [record.make, model].filter(Boolean).join(" "),
+        family: [record.make, family].filter(Boolean).join(" "), type})[scatterGroupBy] || "未标注";
+      if (!colors.has(groupName)) colors.set(groupName, scatterSeriesColor(colors.size));
+      if (!groups.has(groupName)) groups.set(groupName, {name: groupName, index: groups.size, count: 0});
+      const group = groups.get(groupName);
+      group.count++;
+      points.push({record, px, py, potential, group, family, type});
+      maxPotential = Math.max(maxPotential, potential || 0);
+    }
+    const missing = evolutionSelection.size - points.length;
+    const orderedGroups = [...groups.values()].sort((a,b) => compareValues(a.name, b.name));
+    results.innerHTML = `<section class="selection-scatter" aria-label="车型尺寸散点图">
+      <div class="scatter-controls">${axisControl("x", "横坐标")}${axisControl("y", "纵坐标")}
+        <label>颜色分组 <select class="search-select" data-scatter-group-by>${Object.entries(scatterGroupNames).map(([key, name]) =>
+          `<option value="${key}" ${scatterGroupBy === key ? "selected" : ""}>${name}</option>`).join("")}</select></label>
+        <span>气泡大小 · 市场潜力</span></div>
+      <div class="scatter-legend" role="group" aria-label="图例">${orderedGroups.map(({name, index, count}) =>
+        `<span><input type="color" data-group-color="${index}" value="${colors.get(name)}" aria-label="设置 ${escapeHtml(name)} 颜色" title="更改图例颜色">
+          <button type="button" data-group-toggle="${index}" title="显示或隐藏此组">${escapeHtml(name)} <small>${formatCount(count)}</small></button></span>`
+      ).join("")}</div>
+      <p class="scatter-status" role="status"></p>
+      <div data-scatter-plot></div><div class="scatter-tip" hidden></div></section>`;
+    const groupSelect = results.querySelector("[data-scatter-group-by]");
+    groupSelect.onchange = () => {
+      scatterGroupBy = groupSelect.value;
+      hiddenScatterGroups.clear();
+      updateSearchResults();
+      results.querySelector("[data-scatter-group-by]").focus();
+    };
+    results.querySelectorAll("[data-scatter-axis]").forEach(select => {
+      select.onchange = () => {
+        const axis = select.dataset.scatterAxis, other = axis === "x" ? "y" : "x";
+        if (select.value === scatterAxes[other]) scatterAxes[other] = scatterAxes[axis];
+        scatterAxes[axis] = select.value;
+        updateSearchResults();
+        results.querySelector(`[data-scatter-axis="${axis}"]`).focus();
+      };
     });
+    const status = results.querySelector(".scatter-status");
+    const updateCount = () => {
+      const visible = orderedGroups.reduce((n, g) => n + (hiddenScatterGroups.has(g.name) ? 0 : g.count), 0);
+      status.textContent = evolutionSelection.size ? `显示 ${formatCount(visible)} / ${formatCount(points.length)} 条${missing ? ` · ${formatCount(missing)} 条缺少所选尺寸` : ""}` : "请先在表格中勾选车型。";
+    };
+    updateCount();
+    if (!points.length) return;
 
-    return Array.from(groups.entries()).map(([value, groupRecords]) => {
-      if (value === null) {
-        return outlineLevelMarkup(groupRecords, hierarchy, dataColumns, depth + 1, visualDepth);
-      }
-      const countMarkup = groupRecords.length > 1
-        ? `<em>${formatCount(groupRecords.length)} 条</em>`
-        : "";
-      return `
-        <details class="outline-group outline-level-${depth}${visualDepth === 0 ? " outline-root" : ""}" open style="--outline-depth: ${visualDepth}" role="treeitem">
-          <summary>
-            <span class="outline-branch" aria-hidden="true"></span>
-            <span class="outline-field-name">${escapeHtml(field)}</span>
-            <strong>${escapeHtml(value)}</strong>
-            ${countMarkup}
-            ${evolutionOn() && sameColumn(field, "MODEL") ? evolutionGroupSelectMarkup(groupRecords) : ""}
-          </summary>
-          <div class="outline-children" role="group">
-            ${outlineLevelMarkup(groupRecords, hierarchy, dataColumns, depth + 1, visualDepth + 1)}
-          </div>
-        </details>
-      `;
+    const sx = scatterScale(points.map(p => p.px)), sy = scatterScale(points.map(p => p.py));
+    const gridX = sx.ticks.map(tick => {
+      const pos = sx.percent(tick) + "%";
+      return `<line x1="${pos}" x2="${pos}" y2="100%"/><text x="${pos}" y="100%" dy="1.6em" text-anchor="middle">${format(tick)}</text>`;
     }).join("");
-  }
-
-  function outlineRecordMarkup(record, dataColumns, index, visualDepth, leafField) {
-    const leafValue = cleanField(resultColumnValue(record, leafField)) || `记录 ${index + 1}`;
-    const keyAttr = evolutionOn() && record.recordKey ? ` data-record-key="${escapeHtml(record.recordKey)}"` : "";
-    return `<details class="outline-group outline-record-node" open style="--outline-depth: ${visualDepth}" role="treeitem"${keyAttr} ${detailRecordAttrs(record)}><summary><span class="outline-branch" aria-hidden="true"></span><span class="outline-field-name">${escapeHtml(leafField)}</span><button type="button" class="outline-detail-button" data-detail-open>${escapeHtml(leafValue)}</button></summary><div class="outline-record-fields" role="group">${evolutionOn() ? evolutionOutlineSelectMarkup(record, visualDepth + 1) : ""}${outlineCombinedLeafMarkup(record, ["SIZE", "长度余量"], visualDepth + 1, "size")}${outlineCombinedLeafMarkup(record, activeDimensionColumns(), visualDepth + 1, "dimensions")}</div></details>`;
-  }
-
-  function outlineCombinedLeafMarkup(record, columns, visualDepth, kind) {
-    if (columns.some(isSizeColumn)) return `<div class="outline-fitment">${fitmentCell(record)}</div>`;
-    const items = columns.map((column) => {
-      const value = resultColumnValue(record, column);
-      const label = isSizeColumn(column) ? "SIZE" : isLengthMarginColumn(column) ? "长度余量" : outlineDimensionLabel(column);
-      const display = isDimensionColumn(column) ? dimensionDisplay(column, value) : isLengthMarginColumn(column) ? lengthMarginDisplay(value) : (value || "NULL");
-      const ref = isSizeColumn(column) ? sizeRefAttributes(record, value) : { attr: "", className: "" };
-      const style = isSizeColumn(column) ? ` style="--outline-value-color: ${sizeBackground(value)}"` : isLengthMarginColumn(column) ? ` style="${escapeHtml(lengthMarginStyle(value))}"` : "";
-      return `<span class="outline-combined-item outline-item-${isSizeColumn(column) ? "size" : isLengthMarginColumn(column) ? "margin" : cleanField(label)}${ref.className}"${ref.attr}${style}><b>${escapeHtml(label)}</b><strong>${escapeHtml(display || "-")}</strong></span>`;
-    }).join('<i aria-hidden="true"></i>');
-    const copyClass = "";
-    const copyAttrs = "";
-    return `<div class="outline-tree-leaf outline-combined-leaf outline-combined-${kind}${copyClass}"${copyAttrs} style="--outline-leaf-depth: ${visualDepth}">${items}</div>`;
-  }
-
-  function outlineDimensionLabel(column) {
-    const key = cleanField(column).toUpperCase();
-    return key.startsWith("L") ? "长" : key.startsWith("W") ? "宽" : key.startsWith("H") ? "高" : column;
-  }
-
-  function outlineDataCellMarkup(record, column) {
-    const value = resultColumnValue(record, column);
-    if (sameColumn(column, "市场潜力")) return `<span class="outline-value outline-sales-total"><strong>${formatPotential(value)}</strong></span>`;
-    if (isSalesTotalColumn(column)) {
-      return `<span class="outline-value outline-sales-total"><strong>${escapeHtml(formatSalesTotal(value) || "-")}</strong></span>`;
+    const gridY = sy.ticks.map(tick => {
+      const pos = (100 - sy.percent(tick)) + "%";
+      return `<line x2="100%" y1="${pos}" y2="${pos}"/><text y="${pos}" dx="-0.7em" dy=".32em" text-anchor="end">${format(tick)}</text>`;
+    }).join("");
+    points.sort((a, b) => (b.potential || 0) - (a.potential || 0));
+    const bubbles = points.map(({record, px, py, potential, group, family, type}) => {
+      const radius = potential > 0 ? Math.max(2.5, 18 * Math.sqrt(potential / maxPotential)) : 3;
+      const label = escapeHtml(`${evolutionRecordLabel(record)} · 主 Model ${family || "未标注"} · TYPE ${type || "未标注"} · ${scatterDimensions[x]} ${format(px)} ${unit} · ${scatterDimensions[y]} ${format(py)} ${unit} · 市场潜力 ${potential === null ? "暂无" : format(potential)}`);
+      return `<circle data-scatter-series="${group.index}" cx="${sx.percent(px)}%" cy="${100 - sy.percent(py)}%" r="${radius}" class="${potential === null ? "missing" : ""}" tabindex="0" role="button" aria-label="${label}" ${detailRecordAttrs(record)}></circle>`;
+    }).join("");
+    results.querySelector("[data-scatter-plot]").innerHTML = `<strong>${scatterDimensions[y]}（${unit}）</strong>
+      <svg role="group" aria-label="已选车型尺寸分布"><g aria-hidden="true">${gridX}${gridY}</g>${bubbles}</svg>
+      <strong class="scatter-x-label">${scatterDimensions[x]}（${unit}）</strong>`;
+    const series = [...groups.values()].map(() => []);
+    const tip = results.querySelector(".scatter-tip");
+    for (const bubble of results.querySelectorAll("[data-scatter-series]")) {
+      series[Number(bubble.dataset.scatterSeries)].push(bubble);
+      const show = () => {
+        tip.textContent = bubble.getAttribute("aria-label");
+        tip.hidden = false;
+        const box = bubble.getBoundingClientRect(), chart = tip.offsetParent.getBoundingClientRect();
+        tip.style.left = Math.max(0, Math.min(box.left - chart.left, chart.width - tip.offsetWidth)) + "px";
+        const above = box.top - chart.top - tip.offsetHeight - 6;
+        tip.style.top = (above >= 0 ? above : box.bottom - chart.top + 6) + "px";
+      };
+      bubble.onpointerenter = bubble.onfocus = show;
+      bubble.onpointerleave = bubble.onblur = () => { tip.hidden = true; };
+      bubble.onkeydown = event => { if (event.key === "Escape") tip.hidden = true; };
     }
-    if (isDimensionColumn(column)) {
-      return `<span class="outline-value outline-dimension"><strong>${escapeHtml(dimensionDisplay(column, value) || "-")}</strong></span>`;
+    for (const {name, index} of orderedGroups) {
+      const toggle = results.querySelector(`[data-group-toggle="${index}"]`);
+      const color = results.querySelector(`[data-group-color="${index}"]`);
+      const applyColor = () => {
+        for (const bubble of series[index]) bubble.style.setProperty("--bubble-color", color.value);
+      };
+      const applyVisibility = () => {
+        const visible = !hiddenScatterGroups.has(name);
+        toggle.setAttribute("aria-pressed", String(visible));
+        for (const bubble of series[index]) bubble.style.display = visible ? "" : "none";
+      };
+      color.oninput = () => { colors.set(name, color.value); applyColor(); };
+      toggle.onclick = () => {
+        if (hiddenScatterGroups.has(name)) hiddenScatterGroups.delete(name);
+        else hiddenScatterGroups.add(name);
+        tip.hidden = true;
+        applyVisibility();
+        updateCount();
+      };
+      applyColor();
+      applyVisibility();
     }
-    if (isLengthMarginColumn(column)) {
-      return `<span class="outline-value outline-dimension" style="${escapeHtml(lengthMarginStyle(value))}"><strong>${escapeHtml(lengthMarginDisplay(value) || "-")}</strong></span>`;
-    }
-    if (isSizeColumn(column)) {
-      const ref = sizeRefAttributes(record, value);
-      return `<span class="outline-value outline-size${ref.className}"${ref.attr} style="--size-bg: ${sizeBackground(value)}; --size-fg: ${sizeTextColor()}"><strong>${escapeHtml(value || "NULL")}</strong></span>`;
-    }
-    return `<span class="outline-value"><strong>${escapeHtml(value || "-")}</strong></span>`;
+    bindSizeLinkedRows();
   }
 
   function resultPaginationMarkup(visibleCount, totalCount, maxPage) {
@@ -2255,7 +2464,7 @@
         <label>
           <span>显示数</span>
           <select class="search-select result-limit-select" data-result-limit>
-            ${[200, 500].map((value) => `<option value="${value}"${searchState.resultLimit === value ? " selected" : ""}>${value}</option>`).join("")}
+            ${[50, 100, 200, 500].map((value) => `<option value="${value}"${searchState.resultLimit === value ? " selected" : ""}>${value}</option>`).join("")}
           </select>
         </label>
       </div>
@@ -2263,18 +2472,18 @@
   }
 
   function pageSizeFor(totalCount) {
-    return Math.min(maxResultPageSize, Math.max(1, Number(searchState.resultLimit) || 200), Math.max(1, totalCount));
+    return Math.min(maxResultPageSize, Math.max(1, Number(searchState.resultLimit) || 50), Math.max(1, totalCount));
   }
 
   function resultColumns(records) {
     const usedColumns = searchState.columns;
-    const fallbackColumns = ["MODEL", "版本", "YEAR", "TYPE", "CAB", "BED", "销量合计", "SIZE"];
+    const fallbackColumns = ["MODEL", "版本", "YEAR", "TYPE", "CAB", "BED", "BED-TYPE", "销量合计", "SIZE"];
     const columns = usedColumns.length ? usedColumns : fallbackColumns;
     const withModel = records.some((record) => record.model) && !columns.some((column) => sameColumn(column, "MODEL"))
       ? ["MODEL", ...columns]
       : columns;
     const ordered = sortSizeFields(withModel.map((column) => ({ key: column, label: column }))).map((field) => field.key);
-    const visible = ordered.filter((column) => !sameColumn(column, "SHAPE") && !hiddenForVehicleKind(column) && (isSizeColumnVisible(column) || isSizeColumn(column)));
+    const visible = ordered.filter((column) => !sameColumn(column, "CODE") && !hiddenForVehicleKind(column) && (isSizeColumnVisible(column) || isSizeColumn(column)));
     const rightColumns = [...activeDimensionColumns()].filter((column) => visible.some((item) => sameColumn(item, column)) || records.some((record) => resultColumnValue(record, column)));
     const withoutRight = visible.filter((column) => !isSizeColumn(column) && !isDimensionColumn(column) && !isLengthMarginColumn(column) && !rightColumns.some((item) => sameColumn(item, column)));
     const hasSize = withModel.some((column) => isSizeColumn(column)) || records.some((record) => record.values.SIZE || record.size);
@@ -2282,41 +2491,116 @@
   }
 
   function fitmentForRecord(record) {
-    return sizeRules.neighbors(record, recordSourceName(record), sizeRuleVersionsConsistent());
+    const fit = sizeRules.neighbors(record, recordSourceName(record), sizeRuleVersionsConsistent());
+    if (fit.currentBand || !String(record.size || record.values?.SIZE).includes("无可用尺码")) return fit;
+    const refs = recordSources(record);
+    const reasons = unique((refs.length ? refs : [record.values]).map(source => {
+      const reason = cleanField(source["原因"]);
+      if (!reason) return "";
+      return [cleanField(source["候选"]), reason === "超余量" ? "余量过大" : reason].filter(Boolean).join(" ");
+    }));
+    const known = reasons.filter(Boolean);
+    if (!known.length) return fit;
+    return {...fit, reason: reasons.length === 1 ? known[0] : "多种原因：" + reasons.map(x => x || "来源待核").join("、")};
+
   }
 
   function fitmentCell(record) {
-    return window.SizeViewerRules.fitmentMarkup(fitmentForRecord(record), {
+    const fit = fitmentForRecord(record);
+    const market = recordSourceName(record);
+    const code = (["US","TM"].includes(market) && window.matchChartCodes?.[fit.currentSize]) || fit.currentSize || "";
+    return window.SizeViewerRules.fitmentMarkup(fit, {
+      chartFamily: /^[cash]/i.test(code) ? code[0].toLowerCase() : "other",
       measurement: mm => dimensionDisplay("L-MM", mm), unit: searchState.dimensionUnit.toUpperCase()
     });
   }
 
-  function resultCellMarkup(record, column) {
-    const value = column.key === "MAKE" ? record.make : resultColumnValue(record, column.key);
-    if (sameColumn(column.key, "市场潜力")) return `<td class="sales-total-cell potential-cell"><strong>${formatPotential(value)}</strong></td>`;
-    if (isSalesTotalColumn(column.key)) {
-      return `<td class="sales-total-cell" tabindex="0" title="${escapeHtml(value || "—")} 辆"><strong>${escapeHtml(formatSalesTotal(value) || "—")}</strong></td>`;
+  const deliveryDimensions = new Map();
+  let deliveryReady;
+  const deliveryModels = new Map();
+  const deliveryKey = (...parts) => parts.map(x => String(x || "").trim().toLowerCase()).join("|");
+  function addDelivery(index, key, image) {
+    if (!/^[0-9a-f]{64}$/.test(image.sha)) return;
+    if (!index.has(key)) index.set(key, []);
+    index.get(key).push(image);
+  }
+  async function loadDelivery() {
+    async function read(name) {
+      const response = await fetch("/ru-delivery/" + name);
+      if (!response.ok) throw new Error("车型交付 " + response.status);
+      return response.json();
     }
-    if (column.dimension || isLengthMarginColumn(column.key)) {
-      const displayValue = isLengthMarginColumn(column.key) ? lengthMarginDisplay(value) : dimensionDisplay(column.key, value);
-      const copyClass = "";
-      const copyAttrs = recordSources(record).length ? ' title="来源车型最大值"' : "";
-      return `<td class="dimension-cell size-dimension-cell size-sticky-col ${sizeStickyClass(column.key)}${copyClass}"${copyAttrs} style="${escapeHtml(isLengthMarginColumn(column.key) ? lengthMarginStyle(value) : "")}"><strong>${escapeHtml(displayValue || "-")}</strong></td>`;
+    const [tasks, rows] = await Promise.all([read("tasks"), read("rows")]);
+    for (const task of tasks) {
+      for (const photo of task.images) {
+        const item = {...photo, task:task.id, category:task.category, model:task.model};
+        if (task.category === "俄罗斯") addDelivery(deliveryDimensions, photo.dimension, item);
+        else addDelivery(deliveryModels, deliveryKey(task.make, task.model), item);
+      }
+    }
+    for (const row of rows) {
+      for (const [, dimension] of row.configs) {
+        for (const photo of row.studio_images || []) {
+          addDelivery(deliveryDimensions, dimension, {...photo, task:row.id, dimension:row.id, category:"俄罗斯", model:row.fields["车型"]});
+        }
+      }
+    }
+  }
+  function deliveryImages(record) {
+    const matches = new Map();
+    for (const ref of evolutionRefs(record)) {
+      const values = ref.values || {};
+      const exact = deliveryDimensions.get(values["DIMENSION-ID"]) || [];
+      const years = String(values.YEAR || ref.year || "").match(/\d{4}/g) || [];
+      const candidates = deliveryModels.get(deliveryKey(ref.make, ref.model)) || [];
+      const cab = s => deliveryKey(s).replace(/\s*cab$/, "").replace(/^regular$/, "reg").replace(/^extended$/, "ext");
+      const compatible = photo => {
+        const span = String(photo.year || "").match(/\d{4}/g);
+        if (!years.length || !span || years[0] > span.at(-1) || years.at(-1) < span[0]) return false;
+        if (photo.category !== "皮卡") return true;
+        const beds = String(photo.bed || "").match(/\d+(?:\.\d+)?/g)?.map(Number);
+        return cab(values.CAB) && cab(values.CAB) === cab(photo.cab) && beds?.length &&
+          Number(values.BED) >= Math.min(...beds) - 0.051 && Number(values.BED) <= Math.max(...beds) + 0.051;
+      };
+      for (const photo of [...exact, ...candidates.filter(compatible)]) matches.set(photo.sha, photo);
+    }
+    return [...matches.values()];
+  }
+  function deliverySection(record) {
+    const photos = deliveryImages(record);
+    if (!photos.length) return "";
+    return '<section class="vehicle-detail-section"><h3>车型交付效果图</h3><div class="delivery-images">' + photos.map(photo => {
+      const query = new URLSearchParams({task:photo.task, dim:photo.dimension, category:photo.category, model:photo.model, images:"effect"});
+      const label = [photo.model, photo.year, photo.cab, photo.bed, photo.view].filter(Boolean).join(" · ");
+      return `<a href="/ru-delivery/gallery?${escapeHtml(query.toString())}"><img loading="lazy" src="/ru-delivery/thumb/${photo.sha}" alt="${escapeHtml(label)}">${escapeHtml(label)} ↗</a>`;
+    }).join("") + "</div></section>";
+  }
+  function resultCellMarkup(record, column) {
+    const value = tableColumnValue(record, column.key);
+    const potential = sameColumn(column.key, "市场潜力");
+    if (potential || isSalesTotalColumn(column.key)) {
+      const total = modelMetricsByRecord.get(record)?.[column.key];
+      const unit = potential ? "分" : "辆";
+      const title = `当前记录 / 车型合计：${value || "—"} / ${total ?? "—"} ${unit}`;
+      return `<td class="sales-total-cell${potential ? " potential-cell" : ""}" title="${escapeHtml(title)}">${metricMarkup(modelMetricText(record, column.key), column.key)}</td>`;
+    }
+    if (column.dimension) {
+      return dimensionCell(column, value, recordSources(record).length ? "来源车型最大值" : "实车尺寸");
     }
     if (column.size) return `<td class="fitment-cell">${fitmentCell(record)}</td>`;
     if (sameColumn(column.key, "SHAPE") && value) {
-      return `<td class="shape-cell" tabindex="0" data-shape="${escapeHtml(value)}"><span>${escapeHtml(value)}</span></td>`;
+      return `<td class="shape-cell" tabindex="0" data-shape="${escapeHtml(value)}" aria-label="${escapeHtml(shapeText(value))}"><span>${escapeHtml(shapeText(value))}</span></td>`;
     }
-    if (sameColumn(column.key, "CODE") && value) {
-      return `<td class="code-cell"><strong>${escapeHtml(value)}</strong></td>`;
-    }
-    const vehicleField = ["MAKE", "MODEL", "版本", "TYPE", "YEAR", "CAB", "BED", "销量合计"].some((key) => sameColumn(column.key, key));
+    const vehicleField = ["MAKE", "MODEL", "版本", "TYPE", "YEAR", "CAB", "BED", "BED-TYPE", "销量合计"].some((key) => sameColumn(column.key, key));
+    const compact = ["MAKE","MODEL","版本"].includes(column.key);
     const vehicleAttrs = vehicleField ? ' class="vehicle-detail-cell"' : "";
-    return `<td${sameColumn(column.key, "MODEL") ? " data-model-cell" : ""}${vehicleAttrs}>${escapeHtml(value || "")}</td>`;
+    const photo = sameColumn(column.key, "MODEL") ? deliveryImages(record)[0] : null;
+    const mark = photo ? `<button type="button" class="delivery-mark" data-photo="${escapeHtml(photo.sha)}" aria-label="预览车型图片">图</button>` : "";
+    return `<td title="${escapeHtml(value || "")}"${sameColumn(column.key, "MODEL") ? " data-model-cell" : ""}${vehicleAttrs}>${compact ? `<span class="identity-label" title="${escapeHtml(value || "")}">${escapeHtml(value || "")}</span>` : escapeHtml(value || "")}${mark}</td>`;
   }
 
   function sizeHeaderLabelMarkup(column) {
-    if (column.size) return `<div class="fitment-heading"><abbr title="${window.SizeViewerRules.FITMENT_ZONES.map(zone => zone.label).join("；")}。色带仅表达长度关系。">尺码适配</abbr> <button type="button" data-size-open-filter="SIZE">尺码筛选</button><button type="button" data-size-open-filter="长度余量">余量筛选</button></div>`;
+    if (column.size) return `<div class="fitment-heading"><abbr title="${window.SizeViewerRules.FITMENT_ZONES.map(zone => zone.label).join("；")}。色带仅表达长度关系。">尺码适配</abbr> <button type="button" data-size-open-filter="SIZE" data-fit-filter aria-expanded="${["SIZE","长度余量"].includes(searchState.openFilter)}">筛选${["SIZE","长度余量"].some(k => hasColumnFilterValue(searchState.columnFilters[k])) ? " ●" : ""}</button></div>`;
     const isFiltered = hasColumnFilterValue(searchState.columnFilters[column.key]);
     const isOpen = searchState.openFilter === column.key;
     const sortState = headerSortState(column.key);
@@ -2341,32 +2625,35 @@
     if (column.size && searchState.openFilter === "长度余量") return sizeHeaderFilterMarkup({ key: "长度余量", alignRight: true }, tableColumns);
     if (searchState.openFilter !== column.key) return "";
     const key = escapeHtml(column.key);
-    const sortState = headerSortState(column.key);
+    const sortState = sameColumn(filterDraft.sortField, column.key) ? filterDraft.sortDirection : "none";
     const sortButton = (direction, label) => `<button type="button" class="filter-pop-sort-button${sortState === direction ? " is-active" : ""}" data-size-sort-set="${key}" data-sort-direction="${direction}">${label}</button>`;
-    const sortRow = `
+    const fitTabs = ["SIZE","长度余量"].includes(column.key) ? `<div class="fit-filter-tabs" role="group" aria-label="筛选条件">${["SIZE","长度余量"].map(k => `<button type="button" data-size-open-filter="${k}" aria-pressed="${k === column.key}" ${k === column.key ? "disabled" : ""}>${k === "SIZE" ? "尺码" : "余量（" + searchState.dimensionUnit.toUpperCase() + "）"}</button>`).join("")}</div>` : "";
+    const sortRow = `${fitTabs}
       <div class="filter-pop-section filter-pop-sort" role="group" aria-label="排序">
         ${sortButton("asc", "↑ 升序")}${sortButton("desc", "↓ 降序")}
         <button type="button" class="filter-pop-sort-button" data-size-sort-set="${key}" data-sort-direction=""${sortState === "none" ? " disabled" : ""}>不排序</button>
       </div>`;
-    const isFiltered = hasColumnFilterValue(searchState.columnFilters[column.key]);
+    const isFiltered = hasColumnFilterValue(draftValue(column.key));
     const clearButton = `<button type="button" class="filter-pop-link" data-filter-clear="${key}"${isFiltered ? "" : " disabled"}>清除筛选</button>`;
+    const footer = `<div class="filter-confirm-actions"><button type="button" data-filter-cancel>取消</button><button type="button" data-filter-apply>确定</button></div>`;
     const align = column.alignRight ? " align-right" : "";
     if (isRangeFilterColumn(column.key)) {
-      const value = typeof searchState.columnFilters[column.key] === "object" ? searchState.columnFilters[column.key] : {};
+      const value = typeof draftValue(column.key) === "object" ? draftValue(column.key) : {};
       return `
         <div class="header-filter-popover${align}" role="dialog" aria-label="${key} 排序与筛选">
           ${sortRow}
           <div class="filter-pop-section">
-            <div class="filter-pop-title"><span>数值范围${isSalesTotalColumn(column.key) ? "（辆）" : ""}（含边界，回车生效）</span>${clearButton}</div>
+            <div class="filter-pop-title"><span>数值范围${isSalesTotalColumn(column.key) ? "（辆）" : ""}（含边界）</span>${clearButton}</div>
             <div class="range-inputs">
               <input type="number" step="${sameColumn(column.key, "市场潜力") ? "any" : "0.1"}" data-size-range-filter="${key}" data-range-side="min" value="${escapeHtml(value.min || "")}" placeholder="最小" aria-label="最小值">
               <input type="number" step="${sameColumn(column.key, "市场潜力") ? "any" : "0.1"}" data-size-range-filter="${key}" data-range-side="max" value="${escapeHtml(value.max || "")}" placeholder="最大" aria-label="最大值">
             </div>
           </div>
+          ${footer}
         </div>
       `;
     }
-    const selected = arrayFilterValue(searchState.columnFilters[column.key]);
+    const selected = arrayFilterValue(draftValue(column.key));
     const options = sizeFilterOptions(column, tableColumns).filter((option) => option.value);
     const query = searchState.filterSearch.trim().toLowerCase();
     const matchesQuery = (option) => !query || option.label.toLowerCase().includes(query);
@@ -2374,8 +2661,8 @@
       <div class="header-filter-popover${align}" role="dialog" aria-label="${key} 排序与筛选">
         ${sortRow}
         <div class="filter-pop-section">
-          <div class="filter-pop-title"><span>${selected.length ? `已选 ${formatCount(selected.length)} 项` : `共 ${formatCount(options.length)} 项`}</span>${clearButton}</div>
-          <input class="filter-pop-search" type="search" data-filter-search="${key}" value="${escapeHtml(searchState.filterSearch)}" placeholder="搜索选项，回车只看结果" autocomplete="off" aria-label="搜索 ${key} 选项">
+          <div class="filter-pop-title"><span data-filter-count>${selected.length ? `已选 ${formatCount(selected.length)} 项` : `共 ${formatCount(options.length)} 项`}</span>${clearButton}</div>
+          <input class="filter-pop-search" type="search" data-filter-search="${key}" value="${escapeHtml(searchState.filterSearch)}" placeholder="搜索选项" autocomplete="off" aria-label="搜索 ${key} 选项">
           <div class="header-option-scroll">
             ${options.map((option) => `
               <label class="header-multi-option"${matchesQuery(option) ? "" : " hidden"}>
@@ -2390,6 +2677,7 @@
             <button type="button" class="filter-pop-link" data-filter-invert="${key}">反选可见项</button>
           </div>
         </div>
+        ${footer}
       </div>
     `;
   }
@@ -2532,56 +2820,11 @@
   }
 
   function bindSizeTableFilters() {
-    app.querySelectorAll("[data-size-table-filter]").forEach((select) => {
-      if (select.dataset.bound === "true") return;
-      select.dataset.bound = "true";
-      select.addEventListener("change", () => {
-        const key = select.dataset.sizeTableFilter;
-        cancelHeaderFilterClose();
-        if (select.value) {
-          searchState.columnFilters[key] = select.value;
-        } else {
-          delete searchState.columnFilters[key];
-        }
-        searchState.openFilter = key;
-        searchState.resultPage = 1;
-        updateSearchResults();
-      });
-    });
-    app.querySelectorAll("[data-size-multi-filter]").forEach((input) => {
-      if (input.dataset.bound === "true") return;
-      input.dataset.bound = "true";
-      input.addEventListener("change", () => {
-        updateMultiColumnFilter(input.dataset.sizeMultiFilter);
-      });
-    });
-    app.querySelectorAll("[data-size-range-filter]").forEach((input) => {
-      if (input.dataset.bound === "true") return;
-      input.dataset.bound = "true";
-      input.addEventListener("keydown", (event) => {
-        if (event.key === "Enter") input.dispatchEvent(new Event("change"));
-      });
-      input.addEventListener("change", () => {
-        const key = input.dataset.sizeRangeFilter;
-        const side = input.dataset.rangeSide;
-        const current = typeof searchState.columnFilters[key] === "object" ? searchState.columnFilters[key] : {};
-        const next = { ...current, [side]: input.value };
-        cancelHeaderFilterClose();
-        if (next.min || next.max) {
-          searchState.columnFilters[key] = next;
-        } else {
-          delete searchState.columnFilters[key];
-        }
-        searchState.openFilter = key;
-        searchState.resultPage = 1;
-        updateSearchResults();
-      });
-    });
     app.querySelectorAll("[data-result-limit]").forEach((control) => {
       if (control.dataset.bound === "true") return;
       control.dataset.bound = "true";
       control.addEventListener("change", () => {
-        searchState.resultLimit = Math.min(maxResultPageSize, Math.max(1, Number(control.value) || 200));
+        searchState.resultLimit = Math.min(maxResultPageSize, Math.max(1, Number(control.value) || 50));
         searchState.resultPage = 1;
         searchState.resetResultScroll = true;
         updateSearchResults();
@@ -2600,19 +2843,23 @@
     });
   }
 
-  function updateMultiColumnFilter(key) {
-    const values = Array.from(app.querySelectorAll(`[data-size-multi-filter="${cssEscape(key)}"]:checked`))
-      .map((input) => input.value)
-      .filter(Boolean);
-    cancelHeaderFilterClose();
-    if (values.length) {
-      searchState.columnFilters[key] = uniqueInOrder(values);
-    } else {
-      delete searchState.columnFilters[key];
+  // Only the confirmation action copies these edits into the table state.
+  let filterDraft = { filters: {} };
+
+  function draftValue(key) {
+    return Object.hasOwn(filterDraft.filters, key) ? filterDraft.filters[key] : searchState.columnFilters[key];
+  }
+
+  function applyHeaderFilter() {
+    for (const [key, value] of Object.entries(filterDraft.filters)) {
+      if (hasColumnFilterValue(value)) searchState.columnFilters[key] = value;
+      else delete searchState.columnFilters[key];
     }
-    searchState.openFilter = key;
+    searchState.sortField = filterDraft.sortField;
+    searchState.sortDirection = filterDraft.sortDirection;
     searchState.resultPage = 1;
-    updateSearchResults();
+    searchState.resetResultScroll = true;
+    closeHeaderFilter(true);
   }
 
   function hasColumnFilterValue(value) {
@@ -2645,7 +2892,11 @@
         event.stopPropagation();
         const key = button.dataset.sizeOpenFilter;
         searchState.filterSearch = "";
-        searchState.openFilter = searchState.openFilter === key ? "" : key;
+        const closing = searchState.openFilter === key || (button.hasAttribute("data-fit-filter") && searchState.openFilter === "长度余量");
+        if (!button.closest(".fit-filter-tabs")) {
+          filterDraft = { filters: {}, sortField: searchState.sortField, sortDirection: searchState.sortDirection };
+        }
+        searchState.openFilter = closing ? "" : key;
         updateSearchResults();
         if (searchState.openFilter) {
           app.querySelector(".header-filter-popover .filter-pop-search, .header-filter-popover input[data-range-side='min']")?.focus({ preventScroll: true });
@@ -2666,9 +2917,8 @@
       button.dataset.bound = "true";
       button.addEventListener("click", () => {
         const direction = button.dataset.sortDirection;
-        searchState.sortField = direction ? button.dataset.sizeSortSet : "";
-        searchState.sortDirection = direction || "asc";
-        searchState.resultPage = 1;
+        filterDraft.sortField = direction ? button.dataset.sizeSortSet : "";
+        filterDraft.sortDirection = direction || "asc";
         updateSearchResults();
       });
     });
@@ -2690,55 +2940,62 @@
       });
       input.addEventListener("keydown", (event) => {
         if (event.key !== "Enter") return;
-        // 回车：只保留可见项（搜索结果）作为筛选条件
         event.preventDefault();
-        setColumnFilterFromVisible(input.dataset.filterSearch, "only");
+        applyHeaderFilter();
       });
     });
-    app.querySelectorAll("[data-filter-clear]").forEach((button) => {
-      if (button.dataset.bound === "true") return;
-      button.dataset.bound = "true";
-      button.addEventListener("click", () => {
-        delete searchState.columnFilters[button.dataset.filterClear];
-        searchState.filterSearch = "";
-        searchState.resultPage = 1;
-        updateSearchResults();
-      });
+    const pop = app.querySelector(".header-filter-popover");
+    if (!pop || pop.dataset.editBound) return;
+    pop.dataset.editBound = "true";
+    const key = searchState.openFilter;
+    const boxes = Array.from(pop.querySelectorAll("[data-size-multi-filter]"));
+    const ranges = Array.from(pop.querySelectorAll("[data-size-range-filter]"));
+    const saveEdits = () => {
+      const value = ranges.length
+        ? Object.fromEntries(ranges.map(input => [input.dataset.rangeSide, input.value]))
+        : boxes.filter(box => box.checked).map(box => box.value);
+      filterDraft.filters[key] = value;
+      pop.querySelector("[data-filter-clear]").disabled = !hasColumnFilterValue(value);
+      const count = pop.querySelector("[data-filter-count]");
+      if (count) count.textContent = value.length ? `已选 ${formatCount(value.length)} 项` : `共 ${formatCount(boxes.length)} 项`;
+    };
+    pop.addEventListener("change", event => {
+      if (event.target.matches("[data-size-multi-filter]")) saveEdits();
     });
-    app.querySelectorAll("[data-filter-select-visible], [data-filter-invert]").forEach((button) => {
-      if (button.dataset.bound === "true") return;
-      button.dataset.bound = "true";
-      button.addEventListener("click", () => {
-        const key = button.dataset.filterSelectVisible || button.dataset.filterInvert;
-        setColumnFilterFromVisible(key, button.dataset.filterInvert ? "invert" : "add");
-      });
+    pop.addEventListener("input", event => {
+      if (event.target.matches("[data-size-range-filter]")) saveEdits();
     });
+    pop.addEventListener("keydown", event => {
+      if (event.key === "Enter" && event.target.matches("[data-size-range-filter]")) {
+        event.preventDefault();
+        applyHeaderFilter();
+      }
+    });
+    pop.querySelector("[data-filter-clear]").onclick = () => {
+      boxes.forEach(box => box.checked = false);
+      ranges.forEach(input => input.value = "");
+      saveEdits();
+    };
+    pop.querySelectorAll("[data-filter-select-visible], [data-filter-invert]").forEach(button => {
+      button.onclick = () => {
+        for (const box of boxes) {
+          if (!box.closest("label").hidden) box.checked = button.hasAttribute("data-filter-invert") ? !box.checked : true;
+        }
+        saveEdits();
+      };
+    });
+    pop.querySelector("[data-filter-apply]").onclick = applyHeaderFilter;
+    pop.querySelector("[data-filter-cancel]").onclick = () => closeHeaderFilter(true);
   }
 
-  function setColumnFilterFromVisible(key, mode) {
-    const options = Array.from(app.querySelectorAll(`.header-filter-popover [data-size-multi-filter="${cssEscape(key)}"]`));
-    const visible = options.filter((input) => !input.closest(".header-multi-option").hidden);
-    const selected = new Set(arrayFilterValue(searchState.columnFilters[key]));
-    if (mode === "only") {
-      selected.clear();
-      visible.forEach((input) => selected.add(input.value));
-    } else {
-      visible.forEach((input) => {
-        if (mode === "invert" && selected.has(input.value)) selected.delete(input.value);
-        else selected.add(input.value);
-      });
-    }
-    if (selected.size) searchState.columnFilters[key] = [...selected];
-    else delete searchState.columnFilters[key];
-    searchState.resultPage = 1;
-    updateSearchResults();
-  }
-
-  function closeHeaderFilter() {
+  function closeHeaderFilter(restoreFocus = false) {
     if (!searchState.openFilter) return;
+    const key = searchState.openFilter === "长度余量" ? "SIZE" : searchState.openFilter;
     searchState.openFilter = "";
     searchState.filterSearch = "";
+    filterDraft = { filters: {} };
     updateSearchResults();
+    if (restoreFocus) app.querySelector(`[data-size-open-filter="${cssEscape(key)}"]`)?.focus({ preventScroll: true });
   }
 
   function cycleHeaderSort(key) {
@@ -2767,9 +3024,10 @@
   function bindSizeLinkedRows() {
     app.querySelectorAll("[data-vehicle-detail]").forEach((row) => {
       row.addEventListener("click", (event) => {
-        if (event.target.closest("[data-detail-open]")) { event.preventDefault(); event.stopPropagation(); }
+        const button = event.target.closest("[data-detail-open]");
+        if (button) { event.preventDefault(); event.stopPropagation(); }
         else if (event.target.closest("button, input, a, select, summary")) return;
-        openVehicleDetail(detailRecords[Number(row.dataset.vehicleDetail)], row);
+        openVehicleDetail(detailRecords[Number(row.dataset.vehicleDetail)], button || row);
       });
       row.addEventListener("keydown", (event) => {
         if (event.target !== row || (event.key !== "Enter" && event.key !== " ")) return;
@@ -2782,8 +3040,185 @@
 
   let detailRecords = [];
   let vehicleDialog;
+  let activeDetailRow;
   function detailRecordAttrs(record) {
     return `data-vehicle-detail="${detailRecords.push(record) - 1}"`;
+  }
+
+  const detailHistoryDimensions = [["车长", "lengthMm"], ["车宽", "widthMm"], ["车高", "heightMm"]];
+
+  function detailHistoryMarkup(records, anchors, format, showModel, highlightCurrent) {
+    if (!records.length) return "";
+    const groups = new Map();
+    for (const record of records) {
+      const structure = [record.type || (record.kind === "pick" ? "皮卡" : "结构待核"), record.cab, record.bed && `货斗 ${record.bed}`].filter(Boolean).join(" · ");
+      if (!groups.has(structure)) groups.set(structure, []);
+      for (const interval of record.intervals) {
+        groups.get(structure).push({record, ...interval, selected:anchors.has(record.recordKey)});
+      }
+    }
+    const ordered = [...groups].sort((a,b) => Number(b[1].some(x=>x.selected)) - Number(a[1].some(x=>x.selected)) || a[0].localeCompare(b[0]));
+    return ordered.map(([structure, entries]) => {
+      const spans = [];
+      for (const entry of entries.sort((a,b) => a.startYear-b.startYear || a.endYear-b.endYear)) {
+        const r = entry.record;
+        const config = [r.version, r.generation, r.seats && `${r.seats} 座`].filter(Boolean).join(" · ");
+        const key = JSON.stringify([config, r.lengthMm, r.widthMm, r.heightMm, entry.selected]);
+        const last = spans[spans.length-1];
+        if (last && last.key === key && last.endYear + 1 === entry.startYear) last.endYear = entry.endYear;
+        else spans.push({...entry, config, key});
+      }
+      const caption = [showModel && `${records[0].make} ${records[0].model}`, structure].filter(Boolean).join(" · ");
+      const first = Math.min(...spans.map(s => s.startYear));
+      const last = Math.max(...spans.map(s => s.endYear));
+      const x = year => first === last ? 231 : 60 + 342 * (year - first) / (last - first);
+      const graphs = detailHistoryDimensions.map(([label, field]) => {
+        const samples = spans.filter(s => Number.isFinite(s.record[field]));
+        if (!samples.length) return "";
+        const ranges = [];
+        for (const span of samples.filter(s => s.selected)) {
+          const prior = ranges.at(-1);
+          if (prior && span.startYear <= prior.end + 1) prior.end = Math.max(prior.end, span.endYear);
+          else ranges.push({start:span.startYear, end:span.endYear});
+        }
+        const focusYears = ranges.map(r => r.start === r.end ? r.start : `${r.start}–${r.end}`).join("、");
+        const bands = ranges.map(r => {
+          const pad = first === last ? 6 : Math.min(5, 114 / (last - first));
+          const left = x(r.start) - pad, right = x(r.end) + pad;
+          return `<g class="history-focus-band" aria-hidden="true"><rect x="${left}" y="5" width="${right-left}" height="73"/><path d="M${left} 74v4H${right}v-4"/></g>`;
+        }).join("");
+        const values = samples.map(s => s.record[field]);
+        const low = Math.min(...values), high = Math.max(...values);
+        const y = value => low === high ? 42 : 68 - 52 * (value - low) / (high - low);
+        const grid = [...new Set([low, high])].map(v =>
+          `<line class="history-grid" x1="56" x2="405" y1="${y(v)}" y2="${y(v)}"/><text x="48" y="${y(v)+4}" text-anchor="end">${escapeHtml(format.measurement(v))}</text>`).join("");
+        const previous = new Map();
+        const points = new Map();
+        const marks = samples.map(s => {
+          const v = s.record[field], yy = y(v);
+          const key = JSON.stringify([s.record.version,s.record.seats]);
+          const prev = previous.get(key);
+          previous.set(key, s);
+          const line = prev && prev.endYear + 1 === s.startYear &&
+            !samples.some(other => other !== s && other !== prev && other.record.version === s.record.version &&
+              other.record.seats === s.record.seats && other.startYear <= s.startYear && other.endYear >= prev.endYear)
+            ? `M${x(prev.endYear)} ${y(prev.record[field])}L${x(s.startYear)} ${yy}` : "";
+          const years = s.startYear === s.endYear ? s.startYear : `${s.startYear}–${s.endYear}`;
+          const current = highlightCurrent && s.selected;
+          const description = [`${years} 年`, s.config, `${label} ${format.measurement(v)} ${format.unit}`, current && "当前记录"].filter(Boolean).join(" · ");
+          const start = x(s.startYear), end = x(s.endYear);
+          const position = s.startYear + "|" + v;
+          if (!points.has(position)) points.set(position, {index:points.size, x:start, y:yy, descriptions:new Set()});
+          points.get(position).descriptions.add(description);
+          const outline = current && start < end
+            ? `<rect class="history-range-outline" x="${start}" y="${yy-2.5}" width="${end-start}" height="5" rx="2.5"/>` : "";
+          return `<g class="history-mark${current ? " is-current" : ""}"><title>${escapeHtml(description)}</title><path d="${line}M${start} ${yy}H${end}"/>${outline}<circle cx="${start}" cy="${yy}" r="${current ? 4 : 2.5}"/></g>`;
+        }).join("");
+        const hits = [...points.values()].map(point =>
+          `<circle class="history-hit" data-history-point="${point.index}" tabindex="0" role="button" aria-label="${escapeHtml([...point.descriptions].join("\n"))}" cx="${point.x}" cy="${point.y}" r="9"/>`).join("");
+        const years = [...new Set([first,...(last-first >= 8 ? [Math.round((first+last)/2)] : []),last])];
+        const ticks = years.map(year => `<text x="${x(year)}" y="93" text-anchor="middle">${year}</text>`).join("");
+        const occupied = [];
+        const labeled = new Set();
+        const pointLabels = [...samples].sort((a,b)=>Number(b.selected)-Number(a.selected)).map(s => {
+          const point = points.get(s.startYear + "|" + s.record[field]);
+          if (labeled.has(point.index)) return "";
+          const value = format.measurement(s.record[field]);
+          const half = Math.max(11,String(value).length*3.5);
+          const cx = Math.min(424-half,Math.max(52+half,x(s.startYear)));
+          const cy = y(s.record[field]);
+          for (const dy of [-8,17,-21,30]) {
+            const baseline = cy+dy;
+            if (baseline < 10 || baseline > 80) continue;
+            if (occupied.some(p=>Math.abs(p.x-cx)<p.half+half+3 && Math.abs(p.y-baseline)<13)) continue;
+            occupied.push({x:cx,y:baseline,half});
+            labeled.add(point.index);
+            return `<text class="history-point-value" data-history-label="${point.index}" x="${cx}" y="${baseline}" text-anchor="middle">${escapeHtml(value)}</text>`;
+          }
+          return "";
+        }).join("");
+        return `<figure data-history-col="${field}"><figcaption><b>${label}</b>${focusYears ? `<span class="history-focus-key">重点年份 ${focusYears}</span>` : ""}</figcaption><svg viewBox="0 0 428 100" role="group" aria-label="${escapeHtml(caption)} ${label}，${first}–${last}">${bands}${grid}${marks}${ticks}${hits}${pointLabels}</svg><div class="history-tooltip" role="tooltip" hidden></div></figure>`;
+      }).join("");
+      return `<section class="history-curves"><h4>${escapeHtml(caption)}</h4>${graphs}</section>`;
+    }).join("");
+  }
+
+  function bindHistoryPoints(body) {
+    let activeTip;
+    const selector = "[data-history-point], [data-history-label]";
+    const hide = () => {
+      if (activeTip) activeTip.hidden = true;
+      activeTip = null;
+    };
+    const show = target => {
+      const marker = target.closest(selector);
+      if (!marker) return;
+      const figure = marker.closest("figure");
+      const index = marker.dataset.historyPoint ?? marker.dataset.historyLabel;
+      const point = figure.querySelector(`[data-history-point="${index}"]`);
+      hide();
+      const tip = figure.querySelector(".history-tooltip");
+      tip.textContent = point.getAttribute("aria-label");
+      tip.hidden = false;
+      activeTip = tip;
+      const box = figure.getBoundingClientRect(), dot = point.getBoundingClientRect();
+      const left = dot.left + dot.width / 2 - box.left - tip.offsetWidth / 2;
+      tip.style.left = Math.max(4, Math.min(box.width - tip.offsetWidth - 4, left)) + "px";
+      const above = dot.top - tip.offsetHeight - 4;
+      const top = above >= body.closest(".vehicle-detail-body").getBoundingClientRect().top ? above : dot.bottom + 4;
+      tip.style.top = top - box.top + "px";
+    };
+    for (const type of ["pointerover", "focusin"]) {
+      body.addEventListener(type, event => show(event.target));
+    }
+    for (const type of ["pointerout", "focusout"]) {
+      body.addEventListener(type, event => {
+        if (event.target.closest(selector)) hide();
+      });
+    }
+    body.onclick = event => event.target.closest(selector) ? show(event.target) : hide();
+    body.onkeydown = event => {
+      if (event.key === "Escape" && activeTip) {
+        event.preventDefault();
+        event.stopPropagation();
+        hide();
+      } else if ((event.key === "Enter" || event.key === " ") && event.target.matches("[data-history-point]")) {
+        event.preventDefault();
+        show(event.target);
+      }
+    };
+  }
+
+  async function renderDetailHistory(record, section, format) {
+    const refs = evolutionRefs(record);
+    const modelKeys = uniqueInOrder(refs.map(evolutionModelKey));
+    const anchors = new Set(evolutionHistoryKeys(record));
+    const body = section.querySelector("[data-detail-history-body]");
+    try {
+      const history = await loadEvolutionHistory(modelKeys);
+      if (!section.isConnected) return;
+      const records = evolutionData.dedupeRecords(history.records.map(item =>
+        evolutionData.normalizeRecord(item, { source: recordSourceName(item), group: history.group })));
+      const dated = records.filter(item => item.intervals.length && detailHistoryDimensions.some(([, field]) => item[field] !== null));
+      const allYears = section.querySelector("[data-history-all]");
+      const hasSelected = dated.some(item => anchors.has(item.recordKey));
+      allYears.checked = true;
+      allYears.disabled = !hasSelected;
+      const render = () => {
+        const visible = allYears.checked ? dated : dated.filter(item => anchors.has(item.recordKey));
+        body.innerHTML = visible.length ? modelKeys.map(key =>
+          detailHistoryMarkup(visible.filter(item => item.modelKey === key), anchors, format, modelKeys.length > 1, allYears.checked && hasSelected)).join("") :
+          '<p class="detail-note">暂无可绘制的年份尺寸记录。</p>';
+      };
+      allYears.onchange = render;
+      bindHistoryPoints(body);
+      render();
+      section.querySelector(".history-options").hidden = !dated.length;
+    } catch {
+      body.textContent = "尺寸历史加载失败。";
+    } finally {
+      body.removeAttribute("aria-busy");
+    }
   }
 
   function openVehicleDetail(record, trigger, tab = "vehicle") {
@@ -2793,11 +3228,21 @@
       vehicleDialog.className = "vehicle-detail-drawer";
       vehicleDialog.setAttribute("aria-labelledby", "vehicle-detail-title");
       document.body.appendChild(vehicleDialog);
-      vehicleDialog.addEventListener("click", event => {
-        if (event.target !== vehicleDialog) return;
-        const box = vehicleDialog.getBoundingClientRect();
-        if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) vehicleDialog.close();
-      });
+      if ("closedBy" in vehicleDialog) {
+        vehicleDialog.closedBy = "any";
+      } else {
+        const isBackdrop = event => {
+          const box = vehicleDialog.getBoundingClientRect();
+          return event.target === vehicleDialog && (event.clientX < box.left || event.clientX >= box.right);
+        };
+        let pressedBackdrop = false;
+        vehicleDialog.addEventListener("pointerdown", event => { pressedBackdrop = isBackdrop(event); });
+        vehicleDialog.addEventListener("pointercancel", () => { pressedBackdrop = false; });
+        vehicleDialog.addEventListener("click", event => {
+          if (pressedBackdrop && isBackdrop(event)) vehicleDialog.close();
+          pressedBackdrop = false;
+        });
+      }
     }
     const detailMeasurement = value => {
       if (!cleanField(value) || !Number.isFinite(Number(value))) return "—";
@@ -2807,37 +3252,88 @@
     const detailFormat = {measurement:detailMeasurement,unit:searchState.dimensionUnit.toUpperCase()};
     const sources = recordSources(record);
     const shape = resultColumnValue(record, "SHAPE") || unique(sources.map(s => cleanField(s.SHAPE)).filter(Boolean)).join(" / ");
+    const reviewedIds = unique([record.values?.["DIMENSION-ID"], ...sources.map(s => s["DIMENSION-ID"])].filter(id => id && shapeReviews[id]));
+    const reviewNotes = reviewedIds.map(id => {
+      const review = shapeReviews[id];
+      const status = {CONFLICT: "年款或车身记录有冲突，仅供参考", PROBABLE: "有对应样车资料", INFERRED: "按车系或结构推定"}[review.status];
+      const alternates = review.alternates.length ? " · 其他可能车形 " + review.alternates.join("、") : "";
+      const link = /^https?:\/\//.test(review.source) ? ` · <a href="${escapeHtml(review.source)}" target="_blank" rel="noopener noreferrer">查看来源</a>` : "";
+      return `<p class="detail-note">${escapeHtml(review.year + " · " + status + alternates)}${link}</p>`;
+    });
     const fit = fitmentForRecord(record);
-    const fields = ["CODE", "TYPE", "版本", "YEAR", "CAB", "BED", "销量合计", "市场潜力"].map(key => {
+    const code = cleanField(resultColumnValue(record,"CODE"));
+    const fields = ["TYPE", "版本", ...(record.tableVersion !== undefined ? ["代际"] : []), "YEAR", "CAB", "BED", "BED-TYPE", ...(record.kind === "pick" ? ["车形", "前宽系数", "匹配车长-MM", "插片指数"] : []), "销量合计", "市场潜力"].map(key => {
       const raw = resultColumnValue(record,key);
-      const value = key === "市场潜力" ? formatPotential(raw) : key === "销量合计" && raw ? Number(raw).toLocaleString("en-US") : raw;
-      return value ? `<div><dt>${escapeHtml(key === "销量合计" ? "销量合计（辆）" : key)}</dt><dd>${escapeHtml(value)}</dd></div>` : "";
+      const label = key === "版本" && record.tableVersion !== undefined ? "完整版本" : key === "销量合计" ? "销量（辆）" : key;
+      const metric = modelMetricColumns.includes(key);
+      const value = metric ? modelMetricText(record, key, key === "销量合计" ? formatVehicleCount : formatPotential) : raw;
+      return value && value !== "—" ? `<div><dt>${escapeHtml(label)}</dt><dd${metric ? ' title="当前记录 / 车型合计"' : ""}>${metric ? metricMarkup(value, key) : escapeHtml(value)}</dd></div>` : "";
     }).join("");
+    const field = key => cleanField(record.values?.[key]);
+    const familyDetails = field("车系") ? `<dl class="vehicle-detail-fields">${["车系","标准MODEL","车身形式","标准版本"].map(key => `<div><dt>${key}</dt><dd>${escapeHtml(field(key) || "—")}</dd></div>`).join("")}</dl>` : "";
+    const basis = field("成员口径");
+    const intervals = basis === "独立成员组合" ? unique(sources.map(s => s.MODEL)).map(model => {
+      const covered = new Set(sources.filter(s => s.MODEL === model).flatMap(s => window.SizeViewerData.expandYears(s.YEAR)));
+      const missing = window.SizeViewerData.expandYears(record.year).filter(y => !covered.has(y));
+      return model + " · 实际年份 " + [...covered].sort().join("、") + (missing.length ? " · 仅区间扩张 " + missing.join("、") : "");
+    }) : [];
     const rule = exactSizeRule(record);
-    vehicleDialog.innerHTML = `<header class="vehicle-detail-head"><div><p>VEHICLE ATLAS / ${escapeHtml(recordSourceName(record))}</p><h2 id="vehicle-detail-title">${escapeHtml([record.make,record.model].filter(Boolean).join(" "))}</h2><span>${escapeHtml(record.year || resultColumnValue(record,"YEAR") || "车型记录")}${sources.length ? ` · ${sources.length} 条来源记录` : ""}</span></div><button type="button" data-detail-close aria-label="关闭车型详情" autofocus>×</button></header>
-      <nav class="vehicle-detail-tabs" aria-label="详情内容"><button data-detail-tab="vehicle" aria-pressed="${tab === "vehicle"}">车型详情</button><button data-detail-tab="fitment" aria-pressed="${tab === "fitment"}">尺码匹配对比</button></nav>
+    vehicleDialog.innerHTML = `<header class="vehicle-detail-head"><div><p>VEHICLE ATLAS / ${escapeHtml(recordSourceName(record))}</p><h2 id="vehicle-detail-title">${escapeHtml([record.make,record.model].filter(Boolean).join(" "))}</h2><span>${escapeHtml(record.year || resultColumnValue(record,"YEAR") || "车型记录")}${sources.length ? ` · ${sources.length} 条来源记录` : ""}</span>${code ? `<span class="detail-code">CODE <strong>${escapeHtml(code)}</strong></span>` : ""}</div><button type="button" data-detail-close aria-label="关闭车型详情" autofocus>×</button></header>
+      <div class="detail-action-row"><nav class="vehicle-detail-tabs" aria-label="详情内容"><button data-detail-tab="vehicle" aria-pressed="${tab === "vehicle"}">车辆参数</button><button data-detail-tab="fitment" aria-pressed="${tab === "fitment"}">尺码对比</button>${evolutionOn() ? '<button type="button" data-detail-tab="analysis" data-detail-dashboard aria-pressed="false">车系分析</button>' : ""}</nav><details class="vehicle-other-actions"><summary>复制资料</summary><div>${[["车型信息",copyTextForRecord(record)],["长宽高",copyDimensionsForRecord(record)],["车型编码",resultColumnValue(record,"CODE")]].filter(([,value])=>value).map(([name,value])=>`<button type="button" data-copy-text="${escapeHtml(value)}">复制${name}</button>`).join("")}</div></details><span data-detail-status role="status"></span></div>
       <div class="vehicle-detail-body"><div data-detail-panel="vehicle" ${tab !== "vehicle" ? "hidden" : ""}>
         <div class="vehicle-dimensions">${["L-MM","W-MM","H-MM"].map((key,i)=>`<div><span>${["车长","车宽","车高"][i]} / ${searchState.dimensionUnit.toUpperCase()}</span><strong>${escapeHtml(detailMeasurement(resultColumnValue(record,key)))}</strong></div>`).join("")}</div>
-        ${sources.length ? '<p class="detail-note">压缩记录的长、宽、高分别取来源记录最大值。</p>' : ""}<dl class="vehicle-detail-fields">${fields}</dl>
-        <section class="vehicle-detail-section"><h3>车形 SHAPE</h3>${shape ? shapeMarkup(shape) : '<p class="detail-note">暂无车形信息</p>'}</section>
-        ${sources.length ? `<section class="vehicle-detail-section"><h3>来源车型 · ${sources.length}</h3><div class="detail-source-list">${sources.map(s=>`<article><strong>${escapeHtml(s.MODEL || record.model)} <small>${escapeHtml(s.YEAR)}</small></strong><span>${escapeHtml([s.TYPE,s.CAB,s.BED,s.SHAPE].filter(Boolean).join(" · "))}</span><span>${["L-MM","W-MM","H-MM"].map(k=>escapeHtml(detailMeasurement(s[k]))).join(" × ")} ${searchState.dimensionUnit.toUpperCase()}</span></article>`).join("")}</div></section>` : ""}
-      </div><div data-detail-panel="fitment" ${tab !== "fitment" ? "hidden" : ""}><div class="detail-fitment-title"><div><span>当前匹配</span><h3>${escapeHtml(fit.currentSize || "未匹配")}</h3></div><span>车长 ${escapeHtml(detailMeasurement(fit.length))} ${searchState.dimensionUnit.toUpperCase()}</span></div>${window.SizeViewerRules.fitmentDetailMarkup(fit,detailFormat)}${rule ? `<details class="detail-rule"><summary>查看当前尺码规则</summary>${sizeRuleMarkup({...rule, exact:true, size:fit.currentSize, rows:[rule.row], matchSizes:[rule.matchSize]})}</details>` : ""}</div></div>
-      <footer class="vehicle-detail-footer"><details class="vehicle-other-actions"><summary>其他操作</summary><div>${[["车型信息",copyTextForRecord(record)],["长宽高",copyDimensionsForRecord(record)],["代号",resultColumnValue(record,"CODE")]].filter(([,value])=>value).map(([name,value])=>`<button type="button" data-copy-text="${escapeHtml(value)}">复制${name}</button>`).join("")}</div></details>${evolutionOn() ? `<a href="${escapeHtml(dashboardHref(evolutionModelKey(record)))}" data-detail-dashboard>车型 Dashboard ↗</a>` : ""}<span data-detail-status role="status"></span></footer>`;
+        ${sources.length ? '<p class="detail-note">压缩记录的长、宽、高分别取来源记录最大值。</p>' : ""}
+        ${evolutionOn() ? `<section class="vehicle-detail-section detail-history"><header><h3>历年尺寸 · ${detailFormat.unit}</h3><div class="history-options" hidden><label><input type="checkbox" aria-label="全年代" data-history-all>全年代</label><label><input type="checkbox" aria-label="车宽" data-history-width>车宽</label><label><input type="checkbox" aria-label="车高" data-history-height>车高</label></div></header><div data-detail-history-body aria-busy="true"><p class="detail-note">正在加载尺寸历史…</p></div></section>` : ""}
+        <div data-detail-photos hidden></div>
+        ${recordSourceName(record) === "US" && record.make === "Audi" && /^(A6|S6|RS6)(?:$|[ /])/.test(record.model) ? '<p><a href="us-a6-family.html">A6 车系、标准车型、车身与原始编码核对 ↗</a></p>' : ""}
+        ${familyDetails}${basis ? `<p>${escapeHtml(basis)}</p>` : ""}${intervals.map(item => `<p>${escapeHtml(item)}</p>`).join("")}<dl class="vehicle-detail-fields">${fields}</dl>
+        ${record.tableVersion !== undefined && /\bL\d{3,5}\s+W\d{3,5}\s+H\d{3,5}\b/i.test(resultColumnValue(record,"版本")) ? '<p class="detail-note">版本中的 L、W、H 分别表示车长、车宽、车高，单位为毫米。尺寸库用这组数值区分重名记录。</p>' : ""}
+        <section class="vehicle-detail-section"><h3>车形 SHAPE</h3>${shape ? shapeMarkup(shape) : '<p class="detail-note">暂无车形信息</p>'}${unique(reviewNotes).join("")}</section>
+      </div><div data-detail-panel="fitment" ${tab !== "fitment" ? "hidden" : ""}><div class="detail-fitment-title"><div><span>当前匹配</span><h3>${escapeHtml(fit.currentSize || "未匹配")}</h3></div><span>车长 ${escapeHtml(detailMeasurement(fit.length))} ${searchState.dimensionUnit.toUpperCase()}</span></div>${window.SizeViewerRules.fitmentDetailMarkup(fit,detailFormat)}${rule ? `<details class="detail-rule"><summary>查看当前尺码规则</summary>${sizeRuleMarkup({...rule, exact:true, size:fit.currentSize, rows:[rule.row], matchSizes:[rule.matchSize]})}</details>` : ""}</div>${evolutionOn() ? '<div data-detail-panel="analysis" hidden></div>' : ""}</div>
+`;
     vehicleDialog.querySelector("[data-detail-close]").onclick = () => vehicleDialog.close();
     vehicleDialog.querySelectorAll("[data-detail-tab]").forEach(button => button.onclick = () => {
       vehicleDialog.querySelectorAll("[data-detail-tab]").forEach(b => b.setAttribute("aria-pressed", String(b === button)));
       vehicleDialog.querySelectorAll("[data-detail-panel]").forEach(panel => panel.hidden = panel.dataset.detailPanel !== button.dataset.detailTab);
+      vehicleDialog.querySelector(".vehicle-other-actions").open = false;
+      if (button.dataset.detailTab === "analysis") {
+        const panel = vehicleDialog.querySelector('[data-detail-panel="analysis"]');
+        if (!panel.firstChild) {
+          const frame = document.createElement("iframe");
+          frame.title = "车系分析";
+          frame.src = dashboardHref(evolutionModelKey(record));
+          panel.append(frame);
+        }
+      }
       vehicleDialog.querySelector(".vehicle-detail-body").scrollTop = 0;
     });
     vehicleDialog.querySelectorAll("[data-copy-text]").forEach(button => button.onclick = async () => {
       const status = vehicleDialog.querySelector("[data-detail-status]");
-      try { await writeClipboardText(button.dataset.copyText); status.textContent = "已复制"; }
+      try { await writeClipboardText(button.dataset.copyText); status.textContent = "已复制"; button.closest("details").open = false; }
       catch { status.textContent = "复制失败，请重试"; }
     });
-    const link = vehicleDialog.querySelector("[data-detail-dashboard]");
-    if (link) link.onclick = () => { link.href = rememberDashboardReturn(link.href); };
-    vehicleDialog.onclose = () => trigger?.isConnected && trigger.focus({preventScroll:true});
+
+    const row = trigger?.closest("[data-vehicle-detail]");
+    if (row) {
+      activeDetailRow?.classList.remove("is-active-detail");
+      activeDetailRow = row;
+      row.classList.add("is-active-detail");
+    }
+    vehicleDialog.onclose = () => {
+      if (trigger?.isConnected) trigger.focus({ preventScroll: true });
+    };
     vehicleDialog.showModal();
+    const photoSlot = vehicleDialog.querySelector("[data-detail-photos]");
+    deliveryReady?.then(() => {
+      if (!photoSlot.isConnected) return;
+      const photos = deliverySection(record);
+      if (photos) {
+        photoSlot.innerHTML = photos;
+        photoSlot.hidden = false;
+      }
+    });
+    const history = vehicleDialog.querySelector(".detail-history");
+    if (history) renderDetailHistory(record, history, detailFormat);
   }
 
   async function copyResultRow(row) {
@@ -2886,6 +3382,7 @@
   }
 
   function sizeColumnFilterValue(record, key) {
+    if (key === "版本") return tableColumnValue(record, key);
     if (sameColumn(key, "SOURCE")) return sourceFilterValue(record);
     if (sameColumn(key, "MAKE")) return record.make;
     if (sameColumn(key, "MODEL")) return record.model || resultColumnValue(record, key);
@@ -2971,13 +3468,50 @@
     });
   }
 
+  function shapeText(value) {
+    return String(value || "").split("/").map(cleanField).filter(Boolean).map(k => shapeLabels[k]?.label || k).join("／");
+  }
+
+  // Roof, rear opening and deck are the features that distinguish the cover profiles.
+  // Side elevations share a wheel baseline so roof height and overhang remain comparable.
+  const profiles = {
+    STREAMLINE_CLASSIC: [25,92,8,"M4 35Q6 23 28 22Q45 3 61 5Q78 5 91 16L116 31Q121 36 111 40H8Z","M34 22Q48 6 59 8L62 21ZM64 8Q77 10 88 21H67Z","M8 30Q23 18 36 29M66 24V34M84 31Q99 23 113 33"],
+    AMPHIBIOUS: [26,91,8,"M5 22L22 27L33 23H81L109 18L116 22L106 37L85 41H30L15 35Z","M36 23L32 9L34 8L39 23Z","M11 28Q54 42 110 25M47 25V18H51L55 25M70 24V18H75"],
+    CHASSIS_CAB: [25,98,8,"M5 36V24L18 17L26 6H49V32H115V37H6Z","M21 20L29 9H43V20Z","M43 23V31M55 29H113M67 30V34M88 30V34"],
+    SPECIAL_BODY: [25,95,8,"M4 37V24L16 17L24 7H44V30H49V13L65 6H98L112 16V35L103 38H5Z","M19 20L27 10H39V20Z","M53 17L69 10H96M66 15V28M74 15V28M104 18V30M45 33H55"],
+    TRACTOR_CAB: [25,77,8,"M5 36L7 20L19 6H48L53 14V30H86L93 34V38H6Z","M12 21L23 10H42V21Z","M44 24V32M57 28H79L81 30H57M8 29H15"],
+    ANTIQUE_CAR: [22,89,9,"M9 39V24H29L37 22V8L35 7V4Q53 1 72 6L75 10H71V27L87 24Q97 23 102 33L99 39H80L74 41H36L31 34H11Z","M41 9H65V24H41ZM68 10H70V20H68Z","M11 24V36M15 24V32M19 24V31M25 23V30M8 34Q19 19 31 30L39 38H70L78 30Q91 19 102 32M39 39H73M46 27V35H65V26"],
+    FAT_FENDER: [25,91,8,"M4 37Q4 27 14 24Q22 19 41 18Q48 6 61 5Q76 3 87 14L99 22Q111 25 112 35Q111 41 100 41H14Q3 41 4 37Z","M47 18Q53 8 62 8L65 8V18ZM69 8Q78 8 86 18H69Z","M6 34Q13 20 25 21Q38 21 42 35Q46 39 56 38H76Q77 26 90 25Q104 24 110 36M45 22V33Q46 36 65 35L66 21M8 28L15 26M9 31L15 29"],
+    FULL_SIZE_CLASSIC: [25,101,7,"M2 32L7 26L39 23L51 12L74 12L89 23L118 17L115 27L121 30L120 38L4 39Z","M44 23L54 14H62V23ZM65 14H73L84 23H65Z","M4 29H35M32 31L85 29L116 22M63 25V35M92 34Q103 29 110 35M2 36H13M112 34H121"],
+    LOW_FASTBACK: [24,95,7,"M4 35Q9 27 34 25Q49 11 65 12Q82 13 107 27L115 30V38H6Z","M40 25Q53 13 65 15Q79 16 94 25Z","M70 17L75 25M40 28L43 34H71"],
+    LOW_NOTCHBACK: [24,94,7,"M4 34L11 28L39 25L53 13H72L85 24H111L116 29V38H5Z","M45 25L55 15H70L80 24Z","M64 16V24M41 29L44 35H76M87 26H109"],
+    SPORT_LIFTBACK: [23,89,7,"M5 35Q8 27 26 23L42 11Q52 6 66 10L94 20L105 22L102 27L108 32L104 39H5Z","M32 23L46 13Q56 10 65 13L84 21Z","M58 13L61 22M98 24L86 30M39 27L42 35H66"],
+    STANDARD_SEDAN: [23,92,7,"M4 34L9 26L30 23L44 10H69L83 21L106 23L113 30V39H5Z","M35 23L46 13H55V22ZM59 13H68L78 21H59Z","M32 26L35 35H78L80 24M58 24V35"],
+    COMPACT_HATCH: [23,71,7,"M7 33L12 25L24 21L37 9Q47 6 62 8L74 11L84 25V38H7Z","M29 21L39 11H49V22ZM53 11L66 12L73 22H53Z","M52 25V34M76 15L80 27M10 29H17"],
+    TALL_BOX: [24,89,7,"M6 37L9 25L19 20L28 5Q29 3 37 3H91L99 7L102 39H6Z","M23 21L31 7H42V21ZM47 7H66V21H47ZM71 7H90L94 21H71Z","M45 24V35M70 24V35M97 19V31M12 26H18"],
+    WAGON: [23,94,7,"M4 34L9 26L31 23L43 10L96 10L105 17L110 38H4Z","M36 23L45 13H55V23ZM59 13H75V23H59ZM79 13H95L100 22H79Z","M58 25V35M79 24L76 34M45 8H91"],
+    SLOPED_CROSSOVER: [25,92,8,"M5 33L9 22L28 18L42 7Q53 2 67 5Q84 8 101 19L109 23V36L101 39H11Z","M32 19L46 9Q53 6 58 7V19ZM62 7Q79 10 92 18L63 20Z","M37 24L42 33H75L82 22M60 22V32"],
+    BOXY_SUV: [23,91,9,"M4 36V21L25 18L31 5H94L102 9V39H5Z","M29 18L35 8H48V19ZM53 8H70V19H53ZM75 8H93V19H75Z","M6 26H14M48 22V33M72 22V34M96 12V29M35 3H89"],
+    PICKUP: [24,98,8,"M3 36V24L9 20H29L39 6H62L69 21H115V38H4Z","M34 19L42 9H49V19ZM53 9H60L64 19H53Z","M68 22V35M73 23H110M51 22V34H38M5 26H14"]
+  };
+  function silhouette(shape) {
+    const geometry = profiles[shape];
+    if (!geometry) return '<svg class="shape-sketch" viewBox="0 0 126 52" aria-hidden="true"><rect x="24" y="9" width="78" height="33" rx="5" fill="none" stroke="currentColor" stroke-dasharray="4 3"/><text x="63" y="32" text-anchor="middle" fill="currentColor" font-size="18">?</text></svg>';
+    const [front,rear,r,body,glass,trim] = geometry;
+    const wheels = [front,rear].map(x => {
+      const spokes = shape === "ANTIQUE_CAR" ? [0,45,90,135].map(deg =>
+        `<path d="M${x-r+1} 38h${2*r-2}" transform="rotate(${deg} ${x} 38)"/>`).join("") : "";
+      return `<circle cx="${x}" cy="38" r="${r}" fill="var(--t-panel,white)"/>${spokes}<circle cx="${x}" cy="38" r="${r*.45}" fill="currentColor" fill-opacity=".24"/>`;
+    }).join("");
+    return `<svg class="shape-sketch" viewBox="0 0 126 52" aria-hidden="true"><g stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round"><path d="${body}" fill="currentColor" fill-opacity=".16"/><path d="${glass}" fill="currentColor" fill-opacity=".34"/><path d="${trim}" fill="none" stroke-width="1"/>${wheels}</g></svg>`;
+  }
   function shapeMarkup(value) {
     const shapes = value.split("/").map(cleanField).filter(Boolean);
     const items = shapes.map((shape) => {
       const info = shapeLabels[shape];
-      return `<div class="shape-reference-item"><strong>${escapeHtml(info?.label || shape)}</strong><code>${escapeHtml(shape)}</code><p>${escapeHtml(info?.description || "暂无中文说明")}</p></div>`;
+      return `<div class="shape-reference-item">${silhouette(info?.code || shape)}<strong>${escapeHtml(info?.label || shape)}</strong><p>${escapeHtml(info?.description || "暂无中文说明")}</p></div>`;
     }).join("");
-    const note = shapes.length > 1 ? "该记录覆盖的年份含多种车形" : "车罩外形分类，不参与尺码计算";
+    const note = shapes.length > 1 ? "该记录覆盖的年份含多种车形" : "车罩外形分类";
     return `<div class="size-reference-meta">车形 SHAPE</div>${items}<div class="shape-reference-note">${note}</div>`;
   }
 
@@ -3146,6 +3680,7 @@
   }
 
   function resultColumnValue(record, column) {
+    if (sameColumn(column, "SHAPE")) return cleanField(record.values.SHAPE) || unique(recordSources(record).map(source => cleanField(source.SHAPE)).filter(Boolean)).join(" / ");
     if (sameColumn(column, "MODEL")) return record.values[column] || record.model || "";
     if (sameColumn(column, "MAKE")) return record.make || "";
     if (sameColumn(column, "CONST")) return configuredRecordValue(record, "const") || record.construct || record.values.CONST || record.values.CONSTRUCT || "";
@@ -3176,9 +3711,46 @@
     return Number.isFinite(number) ? number : null;
   }
 
+  function indexModelMetrics(full, compressed) {
+    const keyFor = record => JSON.stringify([recordKind(record), record.make, record.model]);
+    const totals = new Map();
+    for (const record of full) {
+      if (!record.model) continue;
+      const key = keyFor(record);
+      const total = totals.get(key) || {};
+      for (const column of modelMetricColumns) {
+        const amount = salesTotalNumber(resultColumnValue(record, column));
+        if (amount !== null) total[column] = (total[column] ?? 0) + amount;
+      }
+      totals.set(key, total);
+      modelMetricsByRecord.set(record, total);
+    }
+    for (const record of compressed) {
+      modelMetricsByRecord.set(record, totals.get(keyFor(record)));
+    }
+  }
+
+  function modelMetricText(record, column, format = isSalesTotalColumn(column) ? formatSalesTotal : formatPotential) {
+    const current = format(resultColumnValue(record, column));
+    const total = format(modelMetricsByRecord.get(record)?.[column]);
+    return current === "—" && total === "—" ? "—" : `${current}/${total}`;
+  }
+
+  function metricMarkup(text, column) {
+    const [current, total] = text.split("/");
+    if (!total) return escapeHtml(current);
+    const kind = isSalesTotalColumn(column) ? "sales" : "potential";
+    return `<span class="metric-pair metric-${kind}" aria-label="当前记录 ${escapeHtml(current)}，车型合计 ${escapeHtml(total)}"><b>${escapeHtml(current)}</b><span class="metric-divider">/</span><span class="metric-total">${escapeHtml(total)}</span></span>`;
+  }
+
   function formatPotential(value) {
     const number = salesTotalNumber(value);
     return number === null ? "—" : Math.round(number).toLocaleString("en-US");
+  }
+
+  function formatVehicleCount(value) {
+    const number = salesTotalNumber(value);
+    return number === null ? "—" : number.toLocaleString("en-US");
   }
 
   function formatSalesTotal(value) {
@@ -3217,7 +3789,7 @@
       const normalized = cleanField(key).toUpperCase();
       if (seen.has(normalized)) return false;
       seen.add(normalized);
-      return !sameColumn(key, "MAKE") && !sameColumn(key, "SHAPE");
+      return !sameColumn(key, "MAKE") && !sameColumn(key, "CODE");
     }).map((key) => ({ key, label: sameColumn(key, "CONST") ? "CONST" : key }));
     return sortSizeFields(fields);
   }
@@ -3282,6 +3854,7 @@
   }
 
   function compareSortValues(left, right, field) {
+    if (field === "版本") return compareValues(tableColumnValue(left, field), tableColumnValue(right, field));
     if (isSizeColumn(field)) {
       return compareSizeValues(resultColumnValue(left, field), resultColumnValue(right, field));
     }
@@ -3445,7 +4018,7 @@
   }
 
   function resultHeaderClass(column) {
-    if (column.dimension) return `dimension-heading size-sticky-heading ${sizeStickyClass(column.key)}`;
+    if (column.dimension) return "measure-heading";
     if (isLengthMarginColumn(column.key)) return `dimension-heading size-sticky-heading ${sizeStickyClass(column.key)}`;
     if (column.size) return "size-heading size-sticky-heading size-sticky-size";
     return "";
@@ -3489,14 +4062,18 @@
   }
 
   function columnWidthCap(column) {
-    return isWrappableColumn(column) ? Infinity : 180;
+    return ({ MAKE: 120, MODEL: 195, "版本": 160, SHAPE: 170, TYPE: 105, CAB: 100, BED: 60 })[column] || 138;
+  }
+
+  function tableColumnValue(record, column) {
+    if (column === "MAKE") return record.make || "";
+    if (column === "版本" && record.tableVersion !== undefined) return record.tableVersion;
+    return resultColumnValue(record, column);
   }
 
   function cellDisplayText(record, column) {
-    if (sameColumn(column, "MAKE")) return record.make || "";
-    const value = resultColumnValue(record, column);
-    if (sameColumn(column, "市场潜力")) return formatPotential(value);
-    if (isSalesTotalColumn(column)) return formatSalesTotal(value) || "-";
+    const value = tableColumnValue(record, column);
+    if (isSalesTotalColumn(column) || sameColumn(column, "市场潜力")) return modelMetricText(record, column);
     if (isLengthMarginColumn(column)) return lengthMarginDisplay(value) || "-";
     if (isDimensionColumn(column)) return dimensionDisplay(column, value) || "-";
     if (isSizeColumn(column)) return value || "NULL";
@@ -3531,16 +4108,16 @@
     const excess = columns.reduce((total, column) => total + pixels(column), 0) - available;
     const flexible = columns.filter((column) => !searchState.columnWidths[column.key] && !column.evolution && !column.dimension);
     if (excess <= 0) {
-      // 余下的几像素由表格 width: max(100%, …) 补满
-      const slack = -excess;
-      const total = flexible.reduce((sum, column) => sum + pixels(column), 0);
-      if (slack <= 0 || !total) return;
-      flexible.forEach((column) => {
-        column.width = `${Math.floor(pixels(column) + slack * pixels(column) / total)}px`;
-      });
+      const fitment = flexible.find(column => column.size);
+      if (fitment) fitment.width = `${Math.floor(pixels(fitment) - excess)}px`;
       return;
     }
-    const floor = (column) => column.size ? 168 : sameColumn(column.key,"MODEL") ? 115 : sameColumn(column.key,"CODE") ? 90 : sameColumn(column.key,"CAB") ? 85 : Math.max(60, Math.min(100, headerColumnWidth(column.label)));
+    const pickup = columns.some(column => sameColumn(column.key, "BED-TYPE"));
+    const minimums = { MAKE: pickup ? 112 : 128, MODEL: pickup ? 96 : 115, CAB: pickup ? 70 : 85, BED: 52 };
+    const floor = (column) => {
+      if (column.size) return pickup ? 145 : 168;
+      return minimums[column.key] ?? Math.max(60, Math.min(100, headerColumnWidth(column.label)));
+    };
     const room = flexible.map((column) => Math.max(0, pixels(column) - floor(column)));
     const totalRoom = room.reduce((total, value) => total + value, 0);
     if (!totalRoom) return;
@@ -3559,9 +4136,14 @@
   }
 
   function autoColumnWidth(column, label, records = [], hasToggle = false) {
+    if (isSalesTotalColumn(column)) return "116px";
+    if (sameColumn(column,"市场潜力")) return "104px";
+    const identityWidth = {MAKE:150, MODEL:142, "版本":108}[column];
+    if (identityWidth) return identityWidth + "px";
+    if (sameColumn(column, "SHAPE")) return "108px";
     if (isSizeColumn(column)) return "228px";
     const header = headerColumnWidth(label);
-    // 展开开关列（CODE，或无 CODE 时的 MAKE）带三角 + 来源条数（两位数徽标）+ 900 粗体，多留位置，避免徽标被挤到第二行
+    // 展开开关列（MAKE）带三角 + 来源条数（两位数徽标）+ 900 粗体，多留位置，避免徽标被挤到第二行
     const toggle = hasToggle ? 48 : 0;
     // SHAPE 以小字显示（viewer.css .shape-cell 0.78em），按缩小后的宽度留位置
     const scale = sameColumn(column, "SHAPE") ? 0.8 : 1;
@@ -3692,7 +4274,7 @@
   }
 
   function queryVehicleCodes() {
-    return searchTokens(searchState.query).map(decodeVehicleCode).filter(Boolean);
+    return parseGlobalSearch(searchState.query).branches.flat().map(decodeVehicleCode).filter(Boolean);
   }
 
   function vehicleCodeHint() {
@@ -3703,8 +4285,12 @@
 
   function loadVehicleCodes() {
     if (!vehicleCodesPromise) {
-      vehicleCodesPromise = fetchJsonWithRetry(config.vehicleCodesPath || "data/generated/vehicle-codes.json")
-        .then((payload) => { vehicleCodes = payload.codes || {}; })
+      vehicleCodesPromise = fetchJsonWithRetry(config.vehicleCodesPath || "data/generated/vehicle-codes.json", 3, { cache: "no-cache" })
+        .then((payload) => {
+          vehicleCodes = payload.codes || {};
+          makeAliases = payload.make_aliases || {};
+          modelGroups = payload.model_groups || [];
+        })
         .catch(() => { vehicleCodes = {}; });  // 代码表缺失时退回普通文本检索（压缩代号页仍可按 CODE 列精确匹配）
     }
     return vehicleCodesPromise;
@@ -3714,16 +4300,17 @@
   // 否则按查询提到的 MAKE/MODEL（viewer-data.js queryVehicleKind）。识别为皮卡时同时切到全量表（keepView：首屏 URL 指定了视图）。
   // 识别结果与上次相同则不再切换，用户切换后继续输入不会被拉回。
   async function applyQueryVehicleKind({ keepView = false } = {}) {
-    const tokens = searchQueryTokens(searchState.query);
-    if (!tokens.length) {
-      lastAutoKind = "";
-      return;
-    }
-    await loadVehicleCodes();
-    const codeKinds = uniqueInOrder(queryVehicleCodes().flatMap((code) => code.kinds));
-    const kind = codeKinds.length
-      ? (codeKinds.includes(searchState.vehicleKind) ? searchState.vehicleKind : codeKinds[0])
-      : queryVehicleKind(tokens, vehicleCodes);
+    const query = searchState.query;
+    const {branches} = parseGlobalSearch(query);
+    if (branches.length) await loadVehicleCodes();
+    if (query !== searchState.query) return;
+    const kinds = [...new Set(branches.map(tokens => {
+      const codeKinds = tokens.flatMap(token => decodeVehicleCode(token)?.kinds || []);
+      if (codeKinds.length) return codeKinds.includes(searchState.vehicleKind) ? searchState.vehicleKind : codeKinds[0];
+      return queryVehicleKind(tokens, vehicleCodes, makeAliases, modelGroups);
+    }))];
+    const mixed = branches.length > 1 && (kinds.length !== 1 || !kinds[0]);
+    const kind = mixed ? "all" : kinds[0] || (searchState.vehicleKind === "all" ? "nonpick" : "");
     if (kind === lastAutoKind) return;
     lastAutoKind = kind;
     if (!kind) return;
@@ -3743,7 +4330,7 @@
       syncTableModeUrl();
     }
     const toggle = (selector, key, value) => app.querySelectorAll(selector).forEach((button) => {
-      const active = button.dataset[key] === value;
+      const active = button.dataset[key] === value || (key === "vehicleKind" && value === "all");
       button.classList.toggle("is-active", active);
       button.setAttribute("aria-pressed", active ? "true" : "false");
     });
@@ -3780,12 +4367,14 @@
       const shell = frame.closest(".frame-shell");
       const state = frameStates.get(frame) || { width: 2000, height: 1800 };
       const availableWidth = shell.clientWidth;
-      const scale = availableWidth / state.width;
+      const original = chartOriginalSize && shell.closest(".size-charts-panel");
+      const scale = original ? 1 : Math.min(1, availableWidth / state.width);
+      shell.classList.toggle("chart-native", Boolean(original));
 
       frame.style.width = `${state.width}px`;
       frame.style.height = `${state.height}px`;
       frame.style.transform = `scale(${scale})`;
-      shell.style.height = `${Math.ceil(state.height * scale)}px`;
+      shell.style.height = `${Math.ceil(state.height * scale) + (original && state.width > availableWidth ? 18 : 0)}px`;
     });
   }
 
@@ -3802,13 +4391,38 @@
     closeHeaderFilter();
   });
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && searchState.openFilter) closeHeaderFilter();
+    if (event.key === "Escape" && searchState.openFilter) closeHeaderFilter(true);
   });
   document.fonts?.ready.then(() => {
     textWidthCache.clear();
     if (app.querySelector(".size-results-table")) updateSearchResults();
   });
+  // Only the ECS site shares an origin with the delivery service.
+  if (location.pathname === "/car/size-match.html") {
+    deliveryReady = loadDelivery().then(() => {
+      if (app.querySelector(".size-results-table")) updateSearchResults();
+    }).catch(error => console.warn("车型图片索引暂不可用", error));
+  }
   loadViewConfig().then(() => Promise.all([loadSizeReferences(), loadSizeRules()])).then(() => {
+    if (config.comparisonPage || config.dashboardPage) {
+      if (window === window.top) {
+        const url = new URL(location.href);
+        url.pathname = url.pathname.replace(/[^/]+$/, "size-match.html");
+        url.searchParams.set("analysis",config.dashboardPage ? "dashboard" : "compare");
+        location.replace(url);
+        return;
+      }
+      const closeDrawer = () => parent.postMessage("close-match-analysis",location.origin);
+      document.addEventListener("keydown",event=>{
+        if (event.key === "Escape" && !document.querySelector("dialog[open]")) closeDrawer();
+      });
+      document.addEventListener("click",event=>{
+        const link = event.target.closest("a[href]");
+        if (link && new URL(link.href).pathname.endsWith("/size-match.html")) {
+          event.preventDefault();closeDrawer();
+        }
+      });
+    } else if (location.pathname.endsWith("/size-match.html")) mountAnalysisDrawer();
     if (config.comparisonPage) return startComparison();
     if (config.dashboardPage) return startDashboard();
     restoreDashboardReturn();

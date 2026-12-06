@@ -1,12 +1,14 @@
-# 整理尺寸库 Agent
+# 01.整理尺寸库 · dimension-library
 
-正式入口 `python code/build_pipeline.py`。只读00/output区域候选与自身data规则，在临时工作区建库，使用RunBatch发布登记的稳定交付。评估年份由data/build_config.json固定，不写data，不读取旧output。US历史源标记为未重新核实；EU_ID迁移.csv仍为维护规则，校验与当前ID全集一致。下游只读本节点output。历史artifact不可修改。
+从 00 登记的区域候选构建 US、EU、RU 尺寸库。先查 [来源说明](data/来源.md)，评估年份由 `data/build_config.json` 确定；原始市场和历史导入的未核实限制随记录承接。
 
-US组合名称成员规则在data/us/model_members.json。Audi拆分规则及证据在data/us/audi_a7_split.json、audi_a7_evidence.json；pending不替换正式记录。US_ID迁移.csv只登记已生效映射，尚无替换时只有表头；US_拆分候选.csv与US_拆分待核.csv均为内部待核接口，不代表已核实尺寸或上市年份。不得复制合并记录尺寸和销量给成员。
+US 组合成员、2dr/Raptor 身份、皮卡精确替换及迁移分别查 `data/us/` 的 `model_members.json`、`model_identity.json`、`pickup_replacements.json` 和区域映射。源身份可保留原拼写；迁移须区分有效替换、按年份一对多和旧 ID 停用。Audi 专项仅使用冻结证据；逐成员逐年尺寸和市场依据齐备后才替换。候选与待核留在各自接口。完整参考全集归 M0。
 
-皮卡配置核定替换维护于 data/us/pickup_replacements.json。US_ID迁移.csv 的新 ID 为空时表示旧身份停用，按年份分段的一对多迁移须结合适用年份读取。
+## MODEL、车身形式与版本
 
+- 按销售市场和车型年使用原厂车系目录的命名层级。来源中的完整 MODEL、编码及尺寸 ID 用于回查；标准 MODEL 的归类单独登记。
+- 一般配置、驱动和套件放入版本，车身称呼放入车身形式。仅在原厂将某个衍生系列作为独立产品，且与基础系列在同一时期分别推出、更新或销售演进时，将其登记为独立 MODEL。核对记录写明市场、重叠年份、两条产品线及原厂资料。名称多一个词、尺码不同或历史改名本身不足以拆 MODEL；证据不足保留原名并标待核。
+- 用户指定的特殊门数优先独立，例如美国 Wrangler 2dr。按明确门数证据登记，保留原始记录并与普通版分别检索。其余特殊门数按用户指定的车型和市场登记；仅有 Coupe 等结构描述时不推断门数。
+- 美国 Audi 例：A6 e-tron 与 S6 e-tron 可分别检索，Sportback 保留在原厂全名与车身形式；A6 allroad 独立，quattro 记配置。具体年份沿用各记录的市场证据。参见 [Audi USA 电动车目录](https://www.audiusa.com/en/models/electric-models/) 和 [A6 allroad](https://www.audiusa.com/en/models/a6/a6-allroad/2026/overview/)。
 
-原始vehicles/trimslate全集由M0车型年覆盖维护，不再位于本节点data/data_source，也不反向读取M0。Audi拆分仅使用data/us/audi_a7_reference_years.csv中冻结的38条现有专项线索，来源哈希登记在audi_a7_evidence.json；该冻结不表示市场年份已核实。车型名称规则.json向下游提供本节点维护的显式组合成员/别名，避免直接访问data。正式入口以根pipeline.json的run为准，旧引擎只在隔离适配器中运行。
-
-2026-11-17按用户批准，data/us/model_identity.json将显式2dr和Raptor版本提升到MODEL；其他版本不提升，Raptor R保留版本R。保留源DIMENSION-ID，维持尺寸、形状及销量证据承接；身份字符串不再要求以当前字段重新生成。不据此声称新核实尺寸。
+[业务页面](车型尺寸库.html) · [集中接口及清单](../../json/dimension-library/) · [仓库运行约定](../../AGENTS.md)

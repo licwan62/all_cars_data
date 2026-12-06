@@ -91,3 +91,16 @@ def test_public_outputs_must_be_explicit_registered_and_publishable():
         "c: public_outputs 的 图.xlsx 不是可发布类型（.csv/.json）",
         "c: public_outputs 的 未登记.csv 不在 outputs",
     ]
+
+
+def test_node_root_json_is_rejected_but_nested_json_is_allowed(tmp_path, monkeypatch):
+    monkeypatch.setattr(validator, "ROOT", tmp_path)
+    entry = {"id": "sample", "path": "nodes/sample", "code_dir": None, "run": [], "tests": None}
+    directory = tmp_path / entry["path"]
+    (directory / "data").mkdir(parents=True)
+    (directory / "data" / "规则.json").write_text("{}", encoding="utf-8")
+    assert validator.check_code_layout([entry]) == []
+
+    (directory / "loose.JSON").write_text("{}", encoding="utf-8")
+    errors = validator.check_code_layout([entry])
+    assert len(errors) == 1 and "loose.JSON" in errors[0]

@@ -1,0 +1,98 @@
+@font-face { font-family: D-DIN-PRO; font-weight: 400; src: url('../fonts/D-DIN-PRO-400-Regular.woff2') format('woff2'); }
+@font-face { font-family: D-DIN-PRO; font-weight: 700; src: url('../fonts/D-DIN-PRO-700-Bold.woff2') format('woff2'); }
+:root { --page-width: 1501px; --page-height: 1501px; }
+* { box-sizing: border-box; }
+html,body { margin: 0; color: #111; background: #fff; }
+main { width: 1501px; height: 1501px; padding: 0px;
+  display: grid; gap: 8px; grid-template-columns: repeat(5,minmax(0,1fr));
+  align-items: start; font: 15px/1.04 'D-DIN-PRO',Arial,sans-serif;
+  --brand-color: #1a77bb; }
+main.pickup { grid-template-columns: repeat(4,minmax(0,1fr)); font-size: 16px;
+  --brand-color: #d57b32; }
+main.with-hero { grid-template-rows: 164px auto; row-gap: 9px; }
+.hero { grid-column: 1/-1; align-self: stretch; display: grid; grid-template-columns: 56fr repeat(4,11fr);
+  gap: 6px; background: #071f3c; color: #fff; font-family: Arial,sans-serif; }
+.hero-copy { align-self: center; padding: 4px 18px 4px 22px; }
+.hero-copy h1 { margin: 0; font-size: 45px; line-height: 1.03; white-space: nowrap; }
+.hero-copy h1 b { color: #49a9ee; }
+.hero-copy h1 span { display: block; font-weight: 400; font-size: 38px; }
+.hero-copy p { margin: 13px 0 0; color: #62b7f2; font-size: 17px; font-weight: 700; }
+.vehicle-card { display: grid; grid-template-rows: 30px 76px 1fr; justify-items: center;
+  align-items: center; background: white; min-width: 0; }
+.vehicle-card strong, .vehicle-card span { color: #fff; background: var(--category); }
+.vehicle-card strong { border-radius: 3px; padding: 2px 6px; font-size: 16px; white-space: nowrap; }
+.vehicle-card canvas { width: 100%; height: 71px; }
+.vehicle-card span { display: grid; place-items: center; width: 100%; height: 100%;
+  font-size: 20px; font-weight: 700; }
+article { min-width: 0; }
+section + section { margin-top: 8px; }
+h2 { margin: 0; padding: 3px 21px; min-height: 29px; background: var(--brand-color);
+  color: #fff; text-align: center; position: relative; text-transform: uppercase;
+  display: flex; align-items: center; justify-content: center;
+  font: 700 19px/1.12 Arial,sans-serif; overflow-wrap: anywhere; }
+h2 img { position: absolute; width: 18px; height: 18px; object-fit: contain;
+  right: 3px; top: 50%; transform: translateY(-50%); opacity: .8; }
+h2 img.added-logo { width: 26px; height: 20px; right: 4px; opacity: .82; filter: brightness(0) invert(1); }
+h2 img.tonal-logo { filter: url(#white-tonal-logo); }
+h2 img.globe-logo { clip-path: ellipse(44% 40%); }
+.logo-filters { position: absolute; width: 0; height: 0; overflow: hidden; }
+h2 small { font-size: 13px; font-weight: 400; white-space: nowrap; }
+.pickup-title { display: grid; grid-template-columns: minmax(0, 1fr) 48%;
+  padding: 5px 9px; gap: 7px; background: var(--brand-color); }
+.pickup h2 { display: flex; flex-direction: column; align-items: stretch; align-self: stretch; justify-content: center;
+  font: 700 23px/1 'D-DIN-PRO',Arial,sans-serif; min-height: 62px;
+  padding: 0; text-align: left; text-transform: uppercase; }
+.pickup h2 .pickup-make { display: block; margin-bottom: 3px;
+  font-size: 15px; letter-spacing: .4px; }
+.pickup h2 .pickup-model { display: block; white-space: nowrap; }
+.pickup-title-aside { display: grid; grid-template-rows: minmax(32px, 1fr) auto; min-width: 0; }
+.pickup-logo { display: flex; justify-content: flex-end; align-items: center; }
+.pickup-title img { position: static; width: 49px; height: 34px; transform: none; }
+.model-notes { color: #fff; border-top: 1px solid #ffffffb8; padding-top: 3px;
+  font: 700 10px/1.2 'D-DIN-PRO',Arial,sans-serif; text-align: right; }
+.model-notes span { display: block; white-space: nowrap; }
+td.size sup { margin-left: 3px; font-size: .7em; }
+table { border-collapse: separate; border-spacing: 0; table-layout: fixed; width: 100%; }
+th, td { border-right: 1px solid white; border-bottom: 1px solid white; }
+th:last-child, td:last-child { border-right: 0; }
+th { height: 23px; padding: 1px 3px; font: 700 14px/1 Arial,sans-serif; white-space: nowrap;
+  color: #f1f1f1; background: #33363a; text-align: center; }
+td { height: var(--row-height); padding: 2px 3px; vertical-align: middle; text-align: center;
+  overflow-wrap: anywhere; background: #f5f5f5; }
+.nonpickup td { padding-block: 1px; }
+.dark td { background: #e2e1df; }
+td.model, .pickup td.version { text-align: left; }
+.pickup-guide td.guide { padding: 0; background: #d57b32; }
+.pickup-guide a { display: grid; place-items: center; min-height: calc(var(--row-height) - 1px);
+  padding-inline: 2px; color: #fff; text-decoration: none; white-space: nowrap;
+  font-size: 14px; font-weight: 700; }
+.pickup-guide a:hover, .pickup-guide a:focus-visible { text-decoration: underline; }
+.pickup section:target h2 { box-shadow: inset 0 0 0 2px #111; }
+td.year { padding-inline: 2px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+td.type { font-size: 14px; padding-inline: 2px; }
+.pickup td.cab { padding-inline: 2px; }
+.pickup td.bed { white-space: nowrap; padding-inline: 1px; }
+.unbroken { white-space: nowrap; }
+td.size { font-size: 16px; font-weight: 700; color: #fff; background: #6b7280; }
+.nonpickup td.size { font-size: 14px; }
+td.size-a { background: #1777c8; } td.size-c { background: #d62828; }
+td.size-h { background: #00a6a6; } td.size-s { background: #f28c28; }
+td.T1 { background: #557b96; }
+td.T2 { background: #2f6e9f; }
+td.T3 { background: #0d5386; }
+td.T4 { background: #a26666; }
+td.T5 { background: #b04949; }
+td.T6 { background: #a21820; }
+td.T7 { background: #705699; }
+main.pickup { width: 1800px; height: 1800px; padding: 10px; --row-height: 32px; }
+main.nonpickup { --row-height: 26px; }
+.pickup .model-head th { text-align:left; background:#e9d9cc; color:#30251e; padding-left:6px; }
+.pickup th.size, td.size { overflow-wrap:anywhere; }
+.pickup .pickup-title { display:flex; align-items:center; justify-content:space-between; min-height:42px; }
+.pickup .pickup-title h2 {min-height:0;}
+.pickup .pickup-title img { position:static; max-height:32px; }
+.vehicle-card { grid-template-rows: 1fr 38px; }
+.vehicle-card canvas { height:85px; }
+td .row-note { display:block; font-size:0.83em; }
+
+.pickup td.bed { white-space: normal; }

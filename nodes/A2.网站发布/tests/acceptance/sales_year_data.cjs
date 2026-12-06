@@ -13,7 +13,7 @@ const match = read(path.join(generated,'size-match-data.json'));
 assert.equal(manifest.origin.a0_version,match.origin.a0_version);
 let rows = 0, missing = 0;
 const snapshots = new Map();
-for(const source of match.sources.filter(source=>['US','HNT','TM','TM_拆分'].includes(source.name))) {
+for(const source of match.sources.filter(source=>['US','TM'].includes(source.name))) {
   const snapshot = [];
   for(const group of source.make_groups) {
     const full = read(path.join(generated,group.records_path)).records;
@@ -35,6 +35,6 @@ for(const source of match.sources.filter(source=>['US','HNT','TM','TM_拆分'].i
   }
   snapshots.set(source.name,snapshot.sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b))));
 }
-for(const source of ['HNT','TM','TM_拆分']) assert.deepEqual(snapshots.get(source),snapshots.get('US'),`US/${source} annual market totals differ`);
+for(const source of ['TM']) assert.deepEqual(snapshots.get(source),snapshots.get('US'),`US/${source} annual market totals differ`);
 assert.equal(rows,manifest.record_count);
 console.log(`PASS annual sales: ${rows} dimension identities; ${manifest.atom_count} atoms; ${missing} null values; US and all three stores agree`);

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import csv
+import json
 from pathlib import Path
 
 
@@ -9,6 +10,11 @@ SOURCE = PROJECT.parent / "00.自动化尺寸抓取器" / "output" / "US" / "00_
 
 
 def load_rows(make: str, model: str) -> list[dict[str, str]]:
+    current = PROJECT.parents[1] / "json/dimension-crawler/US/00_US尺寸库.json"
+    if current.is_file():
+        table = json.loads(current.read_bytes())
+        rows = (dict(zip(table["columns"], values)) for values in table["rows"])
+        return [row for row in rows if row["MAKE"] == make and row["MODEL"] == model]
     with SOURCE.open(encoding="utf-8-sig", newline="") as handle:
         return [
             row for row in csv.DictReader(handle)

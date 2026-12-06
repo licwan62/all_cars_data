@@ -1,6 +1,8 @@
 """按代表年份构建全记录 SHAPE 稳定交付物；正式生成不默认联网。"""
 from __future__ import annotations
 
+import csv
+import re
 import gzip
 import json
 import sys
@@ -13,7 +15,8 @@ PROJECT = Path(__file__).resolve().parents[1]
 ROOT = PROJECT.parents[1]
 sys.path.insert(0, str(ROOT / "lib"))
 from artifact_batch import RunBatch
-from cover_shape_contract import SHAPE_FIELDS, SHAPE_LABELS, SHAPE_STATUSES
+from cover_shape_names import CHINESE_NAMES
+from cover_shape_contract import SHAPE_FIELDS, SHAPE_STATUSES
 from cover_shape.cli import csv_write, jsonl_write
 from cover_shape.evidence import load_evidence
 from cover_shape.ingest import digest, read_table
@@ -48,6 +51,58 @@ def load_inputs(batch):
             "source_sha": digest(source_path), "source_path": source_path}
 
 
+def publish_shape_names(rows, source, rules):
+    """按完整原始年份段及车身结构套用已登记的经典车规则。"""
+    by_id = {item["DIMENSION-ID"]: item for item in source}
+    for row in rows:
+        vehicle = by_id[row["DIMENSION-ID"]]
+        years = [int(y) for y in re.findall(r"\d{4}", vehicle["YEAR"])]
+        matches = [rule for rule in rules if vehicle["MAKE"] == rule["MAKE"]
+                   and vehicle["MODEL"] == rule["MODEL"] and vehicle["结构"] in rule["结构"].split("|")
+                   and years and int(rule["起年"]) <= min(years) <= max(years) <= int(rule["止年"])]
+        if len(matches) > 1:
+            raise ValueError(f"经典车规则重叠：{vehicle['DIMENSION-ID']}")
+        if matches:
+            rule = matches[0]
+            row.update(SHAPE=rule["SHAPE"], SHAPE_STATUS="INFERRED", SHAPE_METHOD="classic_profile",
+                       SHAPE_YEAR=str(min(years)), SHAPE_ALTERNATES="[]",
+                       SHAPE_SOURCE=json.dumps([rule["来源"]], ensure_ascii=False))
+        elif (years and max(years) < 1950 and row["SHAPE"] == "STANDARD_SEDAN"
+              and row.get("SHAPE_METHOD") != "representative_evidence"
+              and vehicle["结构"] not in {"Pickup", "SUV", "Van", "Truck"}):
+            row.update(SHAPE="经典车外形待核", SHAPE_STATUS="UNKNOWN", SHAPE_METHOD="classic_profile_review",
+                       SHAPE_ALTERNATES=json.dumps(["常规三厢"], ensure_ascii=False))
+        else:
+            row["SHAPE"] = CHINESE_NAMES[row["SHAPE"]]
+            row["SHAPE_ALTERNATES"] = json.dumps([CHINESE_NAMES[k] for k in json.loads(row["SHAPE_ALTERNATES"])], ensure_ascii=False)
+
+
+def apply_reviewed_shapes(rows, reviews):
+    """逐条承接已核对的来源身份；样车照片与跨年推断分别登记。"""
+    by_id = {row["DIMENSION-ID"]: row for row in rows}
+    seen = set()
+    for review in reviews:
+        key = review["DIMENSION-ID"]
+        if key in seen or key not in by_id:
+            raise ValueError(f"车形复核记录的身份重复或缺失：{key}")
+        seen.add(key)
+        row = by_id[key]
+        label, status = review["SHAPE"], review["状态"]
+        alternates = [v for v in review["备选车形"].split("|") if v]
+        if (label not in CHINESE_NAMES.values() or status not in {"PROBABLE", "INFERRED", "CONFLICT"}
+                or any(v not in CHINESE_NAMES.values() or v == label for v in alternates)
+                or not review["依据年份"].isdigit() or not review["来源"] or not review["依据说明"]):
+            raise ValueError(f"车形复核标签或状态错误：{key}")
+        if row["SHAPE"] != review["原分类"]:
+            raise ValueError(f"复核前的车形已经变化：{key}")
+        sources = [review["来源"]]
+        if review["图片"]:
+            sources.append(review["图片"])
+        row.update(SHAPE=label, SHAPE_YEAR=review["依据年份"], SHAPE_STATUS=status,
+                   SHAPE_METHOD="reviewed_profile", SHAPE_ALTERNATES=json.dumps(alternates, ensure_ascii=False),
+                   SHAPE_SOURCE=json.dumps(sources, ensure_ascii=False))
+
+
 def produce(batch, inputs=None, queue_overrides=None):
         inputs = inputs or load_inputs(batch)
         source, legacy, reference, evidence = (inputs[k] for k in ("source", "legacy", "reference", "evidence"))
@@ -65,9 +120,13 @@ def produce(batch, inputs=None, queue_overrides=None):
         queue = refresh_queue(groups, audit, {r["DIMENSION-ID"]: r for r in rows}, previous, inputs["queue_policy"])
         tasks = open_tasks(queue, inputs["queue_policy"])
         jsonl_write(batch.output("shape_research_queue.jsonl"), queue)
+        with (PROJECT / "data/cover_shape/classic_profiles.csv").open(encoding="utf8", newline="") as handle:
+            publish_shape_names(rows, source, list(csv.DictReader(handle)))
+        with (PROJECT / "data/cover_shape/reviewed_profiles.csv").open(encoding="utf8", newline="") as handle:
+            apply_reviewed_shapes(rows, csv.DictReader(handle))
         checks = {"exact_source_order_and_coverage": [r["DIMENSION-ID"] for r in rows] == [r["DIMENSION-ID"] for r in source],
                   "unique_ids": len({r["DIMENSION-ID"] for r in rows}) == len(rows),
-                  "all_have_class": all(r["SHAPE"] in SHAPE_LABELS - {"UNKNOWN"} for r in rows),
+                  "all_have_class": all(r["SHAPE"] in set(CHINESE_NAMES.values()) - {"待核车形"} for r in rows),
                   "valid_status": all(r["SHAPE_STATUS"] in SHAPE_STATUSES for r in rows),
                   "complete_metadata": all(all(str(r[k]) for k in SHAPE_FIELDS) for r in rows),
                   "source_unchanged": digest(source_path) == before}
@@ -89,7 +148,7 @@ def produce(batch, inputs=None, queue_overrides=None):
                                       "open_tasks": len(tasks), "open_sample_years": sum(len(r["suggested_sample_years"]) for r in tasks),
                                       "family_cache_rules": len(inputs["family_cache"]),
                                       "attempted_families": sum(r["attempts"] > 0 for r in queue)},
-                   "limitations": "原型几何先验与尺寸补齐是推断；20 条尺寸缺失/无效记录归 OTHER，未补猜尺寸"}
+                   "limitations": "原型几何先验与尺寸补齐为推断；样车仅代表所列年份、车体，缺失尺寸按原记录保留。"}
         batch.output("cover_shape_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
         batch.extra("REPORT.md", compress=False).write_text(
             "# 全记录代表年 SHAPE\n\n" + json.dumps(summary, ensure_ascii=False, indent=2) +

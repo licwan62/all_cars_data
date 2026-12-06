@@ -2,11 +2,11 @@
 
 通过 Playwright 或 OpenClaw 控制 ChatGPT，按 TSV 文件、行或批次执行车型 fitment 数据补全。项目支持配置驱动、多轮对话、断点恢复、四设备固定分片、尺寸组冲突协调和最终全局审计。
 
-当前推荐入口是 `run_from_config.ps1`。直接调用 `qclaw_fitment_automation.ps1` 仅用于兼容旧工作流。
+本页说明联网采集。离线候选和节点运行方式见 [节点约定](AGENTS.md)。联网采集入口是 `run_from_config.ps1`。直接调用 `qclaw_fitment_automation.ps1` 仅用于兼容旧工作流。
 
 ## 接入尺寸数据流水线
 
-抓取器的最终 TSV 放入 `01.整理尺寸库/data/eu/<批次>/` 后，由 01 节点建库（`python code/build_dimension_library.py --region eu`），下游只读取 01 的 `output/`。原单向导出脚本 `src/export_eu_pipeline.py` 依赖已退役的 `EU尺码分析` 目录并反向调用下游，已归档到 `archive/src/`。
+00 的候选来源由 `data/candidate_sources.json` 登记。01 按流水线登记读取 00 的集中 JSON。原单向导出脚本 `src/export_eu_pipeline.py` 依赖已退役的 `EU尺码分析` 目录并反向调用下游，已归档到 `archive/src/`。
 
 ## 项目结构
 
@@ -16,7 +16,7 @@ qclaw_fitment_automation/
 │   └── QClaw.Runtime.psm1       # 原子写入、备份恢复、固定运行清单
 ├── prompts/                     # 可独立版本化和哈希的提示词模板
 ├── requirements/                # EU、US、摩托车等数据契约与任务规则
-├── configs/                     # 可跨任务重复调用的 requirement 配置预设
+├── data/configs/                     # 可跨任务重复调用的 requirement 配置预设
 ├── src/
 │   ├── load_fitment_config.py   # YAML 与 requirement 合约校验
 │   ├── merge_partition_tables.py# 分片完成检查、合并和最终审计
@@ -25,7 +25,7 @@ qclaw_fitment_automation/
 ├── tests/                       # 无真实浏览器 PowerShell smoke tests
 ├── tests_py/                    # Python 纯逻辑测试
 ├── workspaces/                  # 输入及本地运行状态
-├── playwright_browser_bridge.js
+├── browser/                     # Playwright 桥接脚本和 npm 依赖清单
 ├── qclaw_fitment_automation.ps1 # 浏览器和对话编排
 ├── run_from_config.ps1          # 推荐入口
 ├── run_from_config.sh           # macOS/Linux 快捷入口
@@ -36,20 +36,20 @@ qclaw_fitment_automation/
 
 ## 共享配置预设
 
-`configs/` 中的 YAML 是长期落盘、可重复调用的配置。它们分别绑定对应的
-`requirements/` 数据契约，运行时通过 `-ProjectPath` 指向具体任务目录：
+`data/configs/` 中的 YAML 是长期落盘、可重复调用的配置。现有三份预设的 `data_contract.requirement` 仍是旧相对路径。首次使用时，将所选预设复制为任务工作目录的 `config.yaml`，把该字段设为本节点 `requirements/<对应文件>.md` 的绝对路径。先检查工作配置，再用 `-ProjectPath` 指向存放 input 的同一任务目录。以下示例在节点目录执行。
 
 ```powershell
+python src/load_fitment_config.py ..\..\work\us-fitment\config.yaml
 pwsh -File .\run_from_config.ps1 `
-  -ConfigPath .\configs\us_edmund.yaml `
-  -ProjectPath .\artifacts\2026-09-17_03_添加mg品牌
+  -ConfigPath ..\..\work\us-fitment\config.yaml `
+  -ProjectPath ..\..\work\us-fitment
 ```
 
 可用预设：
 
-- `configs/us_edmund.yaml`：美国汽车，英寸尺寸；
-- `configs/moto.yaml`：摩托车，毫米尺寸；
-- `configs/eu_autodata.yaml`：EU Ktype，100 行分批和独立尺寸组表。
+- `data/configs/us_edmund.yaml`：美国汽车，英寸尺寸；
+- `data/configs/moto.yaml`：摩托车，毫米尺寸；
+- `data/configs/eu_autodata.yaml`：EU Ktype，100 行分批和独立尺寸组表。
 
 任务目录统一把输入 TSV 放在 `input/` 下；输出、回复、表格、checkpoint、日志和
 摘要都会写回该任务目录。共享预设要求显式传入 `-ProjectPath`，防止误扫其他任务。
@@ -64,19 +64,20 @@ pwsh -File .\run_from_config.ps1 `
 首次安装：
 
 ```powershell
-Set-Location D:\Home\Scripts\fitment_sheet_generation\projects\qclaw_fitment_automation
+Set-Location "nodes/00.自动化尺寸抓取器"
 python -m pip install PyYAML
-npm install
-npx playwright install chromium
+npm ci --prefix browser
+npm --prefix browser run browser:install
 ```
 
 macOS 可先安装 PowerShell：
 
 ```bash
 brew install --cask powershell
+cd "nodes/00.自动化尺寸抓取器"
 python3 -m pip install PyYAML
-npm install
-npx playwright install chromium
+npm ci --prefix browser
+npm --prefix browser run browser:install
 ```
 
 ### Windows 与 macOS 命令语法
@@ -86,13 +87,13 @@ npx playwright install chromium
 Windows PowerShell：
 
 ```powershell
-Set-Location D:\Home\Scripts\fitment_sheet_generation\projects\qclaw_fitment_automation
+Set-Location "nodes/00.自动化尺寸抓取器"
 ```
 
 macOS Terminal（zsh/bash）：
 
 ```bash
-cd /path/to/fitment_sheet_generation/projects/qclaw_fitment_automation
+cd "nodes/00.自动化尺寸抓取器"
 ```
 
 两种终端的续行符和路径写法不同：

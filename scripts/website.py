@@ -10,12 +10,20 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", nargs="?", choices=["build", "publish", "release", "ecs-only"], default="build",
+    parser.add_argument("action", nargs="?", choices=["build", "publish", "release", "ecs-only", "build-layout", "build-fitment", "publish-layout"], default="build",
                         help="build=local; publish=validated candidate; release=build+ECS; ecs-only=alias for publish")
+    parser.add_argument("directory", nargs="?", type=Path, help="ECS baseline for build-layout, or verified A2 batch for publish-layout")
     args = parser.parse_args()
     nodes = json.loads((ROOT / "pipeline.json").read_text(encoding="utf-8"))["nodes"]
     node = next(n for n in nodes if n["id"] == "website-publish")
     project = ROOT / node["path"]
+    if args.action in {"build-layout", "build-fitment", "publish-layout"}:
+        if args.directory is None:
+            parser.error(f"{args.action} needs a directory")
+        subprocess.run([sys.executable, str(project / "src/layout_release.py"), args.action, str(args.directory.resolve())], check=True)
+        return 0
+    if args.directory is not None:
+        parser.error("directory is only used by build-layout, build-fitment and publish-layout")
     if args.action in {"build", "release"}:
         subprocess.run([sys.executable, str(ROOT / "scripts/run_nodes.py"), "--nodes", node["id"]], cwd=ROOT, check=True)
     if args.action != "build":

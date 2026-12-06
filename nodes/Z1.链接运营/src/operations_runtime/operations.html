@@ -141,13 +141,18 @@ function render() {
   sortRows();
   const table=element('table',''),head=element('thead',''),header=element('tr','');
   const labels={'广告活动':'车型','可用库存':'当前库存','点击量':'点击','订单量':'订单','定制标记':'定制版型'};
+  table.classList.add("node-sheet");
   for(const field of displayedColumns()){
-    const th=element('th',''),button=element('button',(labels[field]||field)+($('sortField').value===field?(descending?' ↓':' ↑'):''));
-    button.onclick=()=>{
-      if(!$('sortField').querySelector(`option[value="${field}"]`))$('sortField').append(Object.assign(element('option',field),{value:field}));
-      if($('sortField').value===field)descending=!descending;else {$('sortField').value=field;descending=true;}
-      render();
-    };th.append(button);header.append(th);
+    header.append(sheet.heading(field, labels[field] || field, {
+      direction: $('sortField').value===field ? (descending ? -1 : 1) : 0,
+      sort() {
+        const choice=$('sortField');
+        if (![...choice.options].some(option=>option.value===field)) choice.add(new Option(field,field));
+        if (choice.value===field) descending=!descending;
+        else { choice.value=field; descending=true; }
+        render();
+      }
+    }));
   }
   head.append(header);table.append(head);const body=element('tbody','');
   for(const row of filtered){
@@ -166,7 +171,8 @@ function render() {
       if(field==='广告活动')td.className='model';if(field==='SKU')td.className='sku';tr.append(td);
     }body.append(tr);
   }
-  table.append(body);$('records').replaceChildren(filtered.length?table:element('div','当前范围暂无记录','empty'));
+  table.append(body);$('records').replaceChildren(table);
+  if (!filtered.length) $('records').append(element('div','当前范围暂无记录','empty'));
   $('count').textContent=`${filtered.length} 条记录`;
   $('sortDirection').textContent=descending?'降序 ↓':'升序 ↑';
   const summary=$('summary');summary.replaceChildren();
@@ -175,12 +181,13 @@ function render() {
   }
   updatePlanSummary();
 }
+const sheet=createNodeSheet(filter,(row,field)=>field==="最终发货量"?finalAmount(row):row[field],()=>allRows);
 function filter() {
   const link=$('link').value,batch=$('batch').value,q=$('search').value.trim().toLowerCase(),state=$('stateFilter').value;
-  filtered=allRows.filter(r=>{
+  filtered=sheet.apply(allRows.filter(r=>{
     const stateMatches=state==='all'||(state==='planned'&&finalAmount(r)>0)||(state==='available'&&allowed(r))||(state==='pending'&&!allowed(r)&&!r['停发原因'])||(state==='stopped'&&r['停发原因'])||(state==='clicked'&&Number(r['点击量']||r['点击'])>0)||(state==='ordered'&&Number(r['订单量']||r['销量'])>0);
     return stateMatches&&(link==='全部'||r['链接']===link)&&(!batch||r['批次']===batch||(r['来源批次']||'').split('；').includes(batch))&&(!q||Object.values(r).some(v=>String(v).toLowerCase().includes(q)));
-  });render();$('drawer').classList.add('hidden');
+  }));render();$('drawer').classList.add('hidden');
 }
 // Balance quantities under per-row caps, then round by largest remainder.
 function allocateInventory(total, candidates, caps, stocks, scores) {
@@ -386,7 +393,7 @@ $('stateFilter').onchange=filter;$('sortField').onchange=()=>{render();};$('sort
 $('shipmentDate').value=shipmentDate;$('shipmentDate').onchange=()=>{shipmentDate=$('shipmentDate').value;save();updatePlanSummary();};
 $('link').onchange=refresh;$('batch').onchange=filter;$('search').oninput=filter;
 $('close').onclick=()=>$('drawer').classList.add('hidden');document.onkeydown=e=>{if(e.key==='Escape')$('drawer').classList.add('hidden');};
-for(const view of views){const button=element('button',view.label);button.dataset.file=view.file;button.onclick=()=>{selected=view.file;$('stateFilter').value='all';refresh();};$('navigation').append(button);}
+for(const view of views){const button=element('button',view.label);button.dataset.file=view.file;button.onclick=()=>{sheet.reset();selected=view.file;$('stateFilter').value='all';refresh();};$('navigation').append(button);}
 $('version').textContent='数据版本 '+report.manifest.version;
 if(target!==null)$('budget').value=target;
 refresh().catch(error=>{$('records').textContent='加载失败 '+error.message;console.error(error);});

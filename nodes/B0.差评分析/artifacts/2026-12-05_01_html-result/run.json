@@ -1,0 +1,164 @@
+{
+  "schema_version": 2,
+  "batch": "nodes/B0.差评分析/artifacts/2026-12-05_01_html-result",
+  "version": "20261205_01",
+  "description": "html-result",
+  "created_at": "2026-12-05T20:04:19+08:00",
+  "finished_at": "2026-12-05T20:04:23+08:00",
+  "command": [
+    "build_node_html.py"
+  ],
+  "inputs": [
+    {
+      "node": "negative-review-analysis",
+      "path": "nodes/B0.差评分析",
+      "version": "20261112_01",
+      "file": "差评分析表.json",
+      "versioned_file": "差评分析表-20261112_01.json",
+      "artifact_file": "nodes/B0.差评分析/artifacts/2026-11-12_01_json-interface-migration/output/差评分析表-20261112_01.json",
+      "sha256": "2ae470c594f4ec3d6d74e3474bc4c8a86c1d01c4a14b80b39509579a01b339b1"
+    },
+    {
+      "node": "negative-review-analysis",
+      "path": "nodes/B0.差评分析",
+      "version": "20261112_01",
+      "file": "耳位分析表.json",
+      "versioned_file": "耳位分析表-20261112_01.json",
+      "artifact_file": "nodes/B0.差评分析/artifacts/2026-11-12_01_json-interface-migration/output/耳位分析表-20261112_01.json",
+      "sha256": "b0951bd61993a171be221e3e9d8396a804664842b71b512ff886525265509caa"
+    },
+    {
+      "node": "negative-review-analysis",
+      "path": "nodes/B0.差评分析",
+      "version": "20261112_01",
+      "file": "皮卡驾驶室货斗分析表.json",
+      "versioned_file": "皮卡驾驶室货斗分析表-20261112_01.json",
+      "artifact_file": "nodes/B0.差评分析/artifacts/2026-11-12_01_json-interface-migration/output/皮卡驾驶室货斗分析表-20261112_01.json",
+      "sha256": "1372aff7958343f0e1888b8f89afbb02a43143deafd505e7f61fb7cacde6c8dd"
+    },
+    {
+      "file": "json/negative-review-analysis/manifest.json",
+      "artifact_file": "nodes/B0.差评分析/artifacts/2026-11-12_01_json-interface-migration/output/manifest-20261112_01.json",
+      "sha256": "2a699f177395a917953526005c11b0a76b8d44f9682e4f1ce7b6ad57cba627ba",
+      "copied_because": "json/negative-review-analysis/manifest.json 未登记 manifest.json"
+    }
+  ],
+  "rules": {
+    "data_dir": null,
+    "files": []
+  },
+  "code": {
+    "git_commit": "3840d9ea5aa592b65828675155eabb6ffa33b0b5",
+    "files": [
+      {
+        "file": "lib/artifact_batch.py",
+        "sha256": "fa1a63cdd17366ec9f2f9ed2c136ce0eaea81befd77d3b2e4d6ef8abe482a5d7"
+      },
+      {
+        "file": "lib/content_store.py",
+        "sha256": "318074dae395569eb9e01c468cba9f072303a40d40303afd9d22f3643d682930"
+      },
+      {
+        "file": "lib/cover_shape_contract.py",
+        "sha256": "8141f2bb254c7695f4946ce65bb4ef94554b9bc9e4f5167b11207caf828b8c41"
+      },
+      {
+        "file": "lib/full_table_schema.py",
+        "sha256": "72ca5b6f20db4cbaa7f0d528d9f7a37eabbf294fc706dabffd59a713c58b74b4"
+      },
+      {
+        "file": "lib/id_scheme.py",
+        "sha256": "15fe6b656434986a57bf037cc885632b1efdea66571f92c4139e5a47bc4e4a44"
+      },
+      {
+        "file": "lib/json_interface.py",
+        "sha256": "5aae24c8f28b512f2b593d4ee40a837b264c295b5f63b335fee893034a6edbd1",
+        "artifact_file": "nodes/A2.网站发布/artifacts/2026-12-05_01_website-layout/code/lib/json_interface.py"
+      },
+      {
+        "file": "lib/materials.py",
+        "sha256": "6bc0d0f60c9ee6a3e53f237a68572ab596116cdb8ba5059057e09e743ff5b139"
+      },
+      {
+        "file": "lib/model_identity.py",
+        "sha256": "b1bcc25d2b8ab6110083e030f9acf555dbfe6689f742cd021aa30465edac5872"
+      },
+      {
+        "file": "lib/model_members.py",
+        "sha256": "c2a80869017ba2a68e73f7eb754ce6f0714b74a55be743b657bb4a4c7b7ae6e8"
+      },
+      {
+        "file": "lib/node_html.py",
+        "sha256": "27a8202876cbca64a6badc7352c54649000ab41dba73f220133a8cc51b58391c",
+        "artifact_file": "nodes/00.自动化尺寸抓取器/artifacts/2026-12-05_01_html-result/code/lib/node_html.py"
+      },
+      {
+        "file": "lib/node_paths.py",
+        "sha256": "278bd0fc0d8468be7a6130a3f92a423b075e329a011c1ee2bf1f7ac6b1a61783"
+      },
+      {
+        "file": "lib/pipeline_contract.py",
+        "sha256": "0e43c0763737043207e57a2dfbb811aed0798182d9964891b01adc6de1d23d84"
+      },
+      {
+        "file": "lib/regional_size_common.py",
+        "sha256": "18da1f56f69fa04d53de595e691fecb81f604bb1b6db667a787e443097c26725"
+      },
+      {
+        "file": "lib/rules_snapshot.py",
+        "sha256": "7eb9f174b1ca80b93522c22af54b7dfbf32b099f04b4361530f29ad3514b18b6"
+      },
+      {
+        "file": "lib/vehicle_doors.py",
+        "sha256": "7946ad372a20d7fb2709095d8e3fa1ce9211b3769bf622dbbb509dba9b6f4ceb"
+      },
+      {
+        "file": "nodes/B0.差评分析/src/__init__.py",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "file": "nodes/B0.差评分析/src/build_ear_position_summary.py",
+        "sha256": "baae93498f8762d79f64d9fc631c59cb93c1d05d5de386914c81f2b1e6cd08f4"
+      },
+      {
+        "file": "nodes/B0.差评分析/src/build_pickup_cab_bed_summary.py",
+        "sha256": "b65d00d64f9f62ef446941c4e2b7b6effa3d8fb25cd7e57fc184ebaf9afaa388"
+      },
+      {
+        "file": "nodes/B0.差评分析/src/build_size_analysis_summary.py",
+        "sha256": "b2df6786115a146e544b5fbef31b18d6ded861749743399e9578763bfeffd0e3"
+      },
+      {
+        "file": "nodes/B0.差评分析/src/run.py",
+        "sha256": "c7de5968a8b8d570bfd60dc81eb7d8244588f78d84d834ccf784dd32c344b834"
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "file": "差评与适配问题.html",
+      "versioned_file": "差评与适配问题-20261205_01.html",
+      "artifact_file": "nodes/B0.差评分析/artifacts/2026-12-05_01_html-result/output/差评与适配问题-20261205_01.html",
+      "content_reference": true,
+      "sha256": "badc1aaa40a6d263160f1c9f9e2622495cfc176fec3a2d950640145be714ef68",
+      "bytes": 54806,
+      "rows": null
+    },
+    {
+      "file": "html_manifest.json",
+      "versioned_file": "html_manifest-20261205_01.json",
+      "artifact_file": "nodes/B0.差评分析/artifacts/2026-12-05_01_html-result/output/html_manifest-20261205_01.json",
+      "content_reference": true,
+      "sha256": "f759c7425c2f61e9372fa1b633871edbde388a594efd7780f8eb23712d49b589",
+      "bytes": 1921,
+      "rows": null
+    }
+  ],
+  "extras": [],
+  "extra_records": [],
+  "status": {
+    "status": "passed",
+    "purpose": "html-presentation",
+    "data_verified": false
+  }
+}

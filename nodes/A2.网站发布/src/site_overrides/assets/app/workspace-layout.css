@@ -1,0 +1,113 @@
+/* Shared control and table geometry on the matching, reference and chart pages. */
+@media (max-width:760px) {
+  #app .search-panel .search-result-toolbar { display:flex; flex-flow:row wrap; align-content:start; height:auto; }
+}
+#app { --control-height: 34px; --result-height: 32px; }
+#app .size-chart-filters, #app .size-chart-filters label,
+#app .workspace-controls, #app .search-result-toolbar, #app .match-context,
+#app .lazy-load-scope, #app .lazy-load-scope label, #app .vehicle-kind-field,
+#app .model-dashboard-picker, #app .global-search, #app .result-view-toggle,
+#app .size-chart-jumps, #app .unit-toggle {
+  align-items: center;
+}
+#app .size-chart-filters, #app .size-chart-jumps {
+  display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0;
+}
+#app .size-charts-header { display: grid; gap: 10px; padding: 14px 16px; }
+#app .size-charts-header h1 { margin: 0; line-height: 1.25; }
+#app .size-chart-filters label, #app .lazy-load-scope label:not([hidden]),
+#app .vehicle-kind-field, #app .workspace-controls .global-search label {
+  display: inline-flex; align-items: center; gap: 6px; margin: 0;
+}
+#app .size-chart-filters select, #app .size-chart-jumps a,
+#app .workspace-controls :is(input,select,button), #app .search-result-toolbar :is(button,select,nav a),
+#app .model-dashboard-picker > button, #app .ref-filters :is(button,input,select) {
+  box-sizing: border-box; height: var(--control-height); min-height: var(--control-height);
+  margin-block: 0; padding-block: 0; line-height: normal;
+}
+#app .size-chart-jumps a, #app .workspace-controls button, #app .search-result-toolbar :is(button,nav a) {
+  display: inline-flex; align-items: center; justify-content: center;
+}
+#app .workspace-controls :is(.unit-toggle,.result-view-toggle), #app .search-result-toolbar :is(.unit-toggle,.result-view-toggle) {
+  display: inline-flex; box-sizing: border-box; height: var(--control-height); padding: 0; border: 0; gap: 0;
+}
+#app .workspace-controls .global-search label { height: var(--control-height); box-sizing: border-box; padding-block: 0; }
+#app .workspace-controls .global-search-input { height: 100%; min-height: 0; }
+#app .search-result-toolbar, #app .workspace-controls { row-gap: 6px; margin-block: 4px; }
+#app .ref-scopes { display: block; }
+#app .ref-scope-grid { display: flex; gap: 6px; flex-wrap: wrap; }
+#app .ref-scope { min-width: 8rem; }
+#app .size-results-table tbody tr, #app .size-results-table tbody td {
+  height: var(--result-height); box-sizing: border-box; vertical-align: middle;
+}
+#app .size-results-table tbody td {
+  padding: 0 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15;
+  overflow-wrap: normal; word-break: normal;
+}
+#app .size-results-table .measure-value {
+  text-align: right; font: inherit; font-variant-numeric: tabular-nums;
+}
+#app .size-results-table .shape-cell span { white-space: nowrap; }
+#app .size-results-table .source-toggle { height: 26px; align-items: center; }
+#app .size-results-table .fitment-trigger {
+  display: flex; align-items: center; justify-content: flex-start; gap: 6px;
+  height: 26px; min-height: 0; padding: 0; overflow: hidden;
+}
+#app .size-results-table .fitment-trigger > span { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+#app .size-results-table .fitment-trigger b { font-size: 14px; white-space: nowrap; }
+#app .size-results-table .fitment-trigger small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#app .size-results-table .fitment-trigger > svg { display: none; }
+@media (max-width: 760px) {
+  #app .size-chart-jumps { gap: 5px; }
+  #app .ref-scope { min-width: 0; flex: 1 1 40%; }
+}
+
+
+#app .workspace-controls select, #app .search-result-toolbar select, #app .size-chart-filters select,
+#app .ref-filters select { align-items: center; line-height: 1.25; }
+#app .size-results-table .source-toggle { min-height: 0; }
+#app .size-results-table .shape-cell { font-size: 0.9em; }
+
+#app .size-chart-jumps { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 3px; min-width: 0; }
+#app .size-chart-jumps a { flex: none; }
+#app .size-charts-header { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+
+#app .size-results-table :is(td,th) { border-right:1px solid #dce5e7; border-bottom:1px solid #dce5e7; }
+#app .size-results-table[data-unit="mm"], #app [data-size-unit="mm"] { --unit-line:#c59b42; }
+#app .size-results-table[data-unit="cm"], #app [data-size-unit="cm"] { --unit-line:#489587; }
+#app .size-results-table[data-unit="in"], #app [data-size-unit="in"] { --unit-line:#638fc4; }
+#app [data-size-unit][aria-pressed="true"] { border-bottom:2px solid var(--unit-line); }
+#app .fitment-trigger[data-chart-family] { width:100%; position:relative; padding-bottom:4px; }
+#app .fit-length-line { position:absolute; inset:auto 0 2px; height:2px; background:#e1e6e9; pointer-events:none; }
+#app .fit-length-line i { position:absolute; height:100%; }
+#app .fit-length-line i.zone-orange { background:#ce9a25!important; }
+#app .fit-length-line i.actual-length { width:6px;height:6px;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:#cf263e;box-shadow:0 0 0 1px white; }
+#app .fitment-trigger[data-chart-family] b {color:#596471}
+#app .fitment-trigger[data-chart-family="a"] b {color:#176cae}
+#app .fitment-trigger[data-chart-family="c"] b {color:#bd2525}
+#app .fitment-trigger[data-chart-family="h"] b {color:#007979}
+#app .fitment-trigger[data-chart-family="s"] b {color:#a85810}
+#app .fit-filter-tabs {display:flex;gap:4px;margin-bottom:6px}
+#app .fit-filter-tabs button {flex:1;padding:4px;background:white;border:1px solid #b9cacb;border-radius:5px;cursor:pointer}
+#app .fit-filter-tabs [aria-pressed="true"] {background:#e4f0ec;color:#145849;font-weight:700;opacity:1}
+
+#app .source-outline-list {width:max-content;max-width:100%}
+#app .source-outline-list li {flex:0 0 auto}
+#app .source-outline-list .source-outline-node {box-sizing:border-box;min-width:54px;width:max-content;padding-inline:10px 14px;gap:5px;white-space:nowrap}
+#app .source-outline-list .source-outline-node span:last-child {overflow:visible;text-overflow:clip}
+
+#app .size-results-table td.measure-value {text-align:center}
+.size-reference-floating > img {width:100%;height:148px;object-fit:contain}
+.shape-reference-item {position:relative}
+#app .size-results-table td.measure-value {
+  font-weight:700; text-align:center;
+  background-image:linear-gradient(to right,color-mix(in srgb,var(--unit-line) 24%,transparent) var(--measure-fill),transparent var(--measure-fill))!important;
+}
+#app .size-results-table :is(.identity-label,.source-toggle-make) {
+  display:block; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+#app .size-results-table td[data-model-cell]:has(.delivery-mark) {padding-inline-end:27px;position:sticky}
+#app .size-results-table td[data-model-cell] .delivery-mark {position:absolute;inset-inline-end:4px;top:50%;transform:translateY(-50%);cursor:zoom-in;border:0}
+.shape-reference-item {display:flow-root}
+.shape-reference-item code {display:block}
+.shape-reference-item .shape-sketch {float:right;width:100px;height:46px;margin:0 0 2px 6px;color:var(--t-accent,#356d72);pointer-events:none}

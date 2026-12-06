@@ -130,8 +130,9 @@ def _calculate(
     source_dir: Path,
     parameters_path: Path,
     rule_path: Path,
-    allowed_sizes: Iterable[str] | None = None,
+    mappings: list[tuple[str, str]] | None = None,
 ) -> pd.DataFrame:
+    allowed_sizes = [match for match, _ in mappings] if mappings is not None else None
     result = analysis.calculate(
         source_dir,
         config_dir=parameters_path.parent,
@@ -146,7 +147,8 @@ def _calculate(
     parameters, rules = analysis._read_csv(parameters_path), analysis._read_csv(rule_path)
     result, _ = adjust(result, parameters, rules, allowed_sizes)
     result, _ = apply_gray_matching(result, parameters, rules, allowed_sizes)
-    return result
+    from shape_exclusions import rematch
+    return rematch(result, "US", parameters, rules, mappings)
 
 
 def us_rows(result: pd.DataFrame) -> pd.DataFrame:
@@ -222,7 +224,7 @@ def main() -> int:
 
         for shop_name, mappings in shops.items():
             store_result = _calculate(
-                source_dir, config_dir, rule_path, allowed_sizes=[item[0] for item in mappings]
+                source_dir, config_dir, rule_path, mappings
             )
             store_result = fill_trims(apply_shipping_sizes(store_result, mappings), trim.trims)
             if store_result["DIMENSION-ID"].tolist() != full_result["DIMENSION-ID"].tolist():

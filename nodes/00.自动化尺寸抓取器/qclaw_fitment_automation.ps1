@@ -452,10 +452,11 @@ function Initialize-PlaywrightRuntime {
 
     $node = Get-Command node -ErrorAction SilentlyContinue
     if (-not $node) { throw "找不到 Node.js。Playwright 模式需要 Node.js 18 或更高版本。" }
-    $bridgePath = Join-Path $ScriptRoot "playwright_browser_bridge.js"
-    $playwrightModule = Join-Path (Join-Path $ScriptRoot "node_modules") "playwright"
+    $browserRoot = Join-Path $ScriptRoot "browser"
+    $bridgePath = Join-Path $browserRoot "playwright_browser_bridge.js"
+    $playwrightModule = Join-Path (Join-Path $browserRoot "node_modules") "playwright"
     if (-not (Test-Path -LiteralPath $playwrightModule -PathType Container)) {
-        throw "Playwright 依赖尚未安装。请在 $ScriptRoot 运行：npm install；npx playwright install chromium"
+        throw "Playwright 依赖尚未安装。请在 $browserRoot 运行 npm ci，然后运行 npm run browser:install"
     }
 
     if ([string]::IsNullOrWhiteSpace($script:PlaywrightProfilePath)) {

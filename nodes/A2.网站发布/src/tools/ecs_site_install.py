@@ -87,6 +87,9 @@ def install_release(archive: Path, archive_sha: str, live: Path, releases: Path)
             current_manifest = current.parent / MANIFEST
             old_raw = current_manifest.read_bytes()
             old = read_release(old_raw)
+            parent = release.get("parent_manifest_sha256")
+            if parent and hashlib.sha256(old_raw).hexdigest() != parent and old["files"] != files:
+                raise ValueError("The active site changed after layout validation; rebuild against its current release")
             if datetime.fromisoformat(old["published_at"]) > datetime.fromisoformat(release["published_at"]):
                 raise ValueError("ECS is already serving a newer site release")
             if old["files"] == files and same_files(current, files):

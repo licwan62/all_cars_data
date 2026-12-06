@@ -1244,6 +1244,23 @@ def build_non_pickup_high_new(
     ):
         atom_positions.setdefault(atom_key, []).append(position)
     atom_records = atoms_work.drop(columns=["__MODEL_GROUP"]).to_dict("records")
+    # 老组合只有一份尺寸证据。成员投影只用于否决冲突，不参与来源、销量和年份覆盖。
+    family_facts = {}
+    family_for_group = {}
+    families_with_legacy = set()
+    combos = load_model_combo_map()
+    for atom in atom_records:
+        brand, model = normalize_text(atom["BRAND"]), normalize_text(atom["MODEL"])
+        members = split_model_expression(model)
+        families = {combos.get((brand.casefold(), member.casefold())) for member in members}
+        if len(families) != 1 or None in families:
+            continue
+        family = (brand, next(iter(families)))
+        family_for_group[(brand, model_combo_group(brand, model))] = family
+        if len(members) > 1:
+            families_with_legacy.add(family)
+        family_facts.setdefault(family, []).extend(dict(atom, MODEL=member) for member in members)
+    family_guards = {family: NonPickupMergeValidator(family_facts[family]) for family in families_with_legacy}
     total_groups = int(lossless_work.groupby(["BRAND", "__MODEL_GROUP"], dropna=False, sort=False).ngroups)
     completed_groups = 0
     merge_count = 0
@@ -1256,6 +1273,7 @@ def build_non_pickup_high_new(
         key_stats = stats.setdefault(key, {"attempts": 0, "successes": 0, "fallbacks": 0})
         if progress:
             progress.update(current_make=key[0], current_model=key[1], completed_models=completed_groups)
+        family_guard = family_guards.get(family_for_group.get(key))
         validator = NonPickupMergeValidator([atom_records[position] for position in atom_positions.get(key, [])], merge_rules)
         group = group.drop(columns=["__MODEL_GROUP"])
         working = group.sort_values(["START_YEAR", "year_start", "year_end", "MODEL", "BACKSIZE", "CONST", "VERSION"], kind="mergesort").reset_index(drop=True)
@@ -1279,6 +1297,14 @@ def build_non_pickup_high_new(
                     attempt_count += 1
                     merged = merge_non_pickup_high_records(left, right)
                     reason = validator.merge_reason(left_index, right_index, merged)
+                    if not reason and left["MODEL"] != right["MODEL"] and (key[0], merged["MODEL"]) in atom_positions:
+                        reason = "组合名称已有未拆分的原始记录"
+                    if not reason and family_guard:
+                        for index in family_guard.matched_atoms(merged):
+                            _, member, year, _, _, _, size = family_guard.atoms[index]
+                            if size != merged["BACKSIZE"]:
+                                reason = f"{member} {year} 与家族记录的尺码 {size} 冲突"
+                                break
                     log_base = {
                         "压缩类型": "非皮卡",
                         "阶段": "高度压缩两两组合",

@@ -40,6 +40,8 @@ def adjust(frame, parameters, rules, allowed_sizes=None, *, config=None, shapes=
     analysis._require_columns(shapes, ["DIMENSION-ID", "COUNTRY", "SHAPE", "SHAPE_STATUS"], "SHAPE调整来源")
     if shapes["DIMENSION-ID"].duplicated().any():
         raise ValueError("SHAPE调整来源 DIMENSION-ID 不唯一")
+    from cover_shape_names import CHINESE_NAMES
+    allowed_shapes = {CHINESE_NAMES.get(name, name) for name in config["shapes"]}
     lookup = shapes.loc[shapes["COUNTRY"].eq("US")].set_index("DIMENSION-ID")
     base_matcher = analysis.SizeMatcher(parameters, rules, allowed_sizes=allowed_sizes)
     size_column = "内部尺码" if "内部尺码" in rules else "尺码"
@@ -57,7 +59,7 @@ def adjust(frame, parameters, rules, allowed_sizes=None, *, config=None, shapes=
         if rid not in lookup.index:
             raise ValueError(f"SHAPE调整缺少精确US来源：{rid}")
         shape = lookup.loc[rid]
-        if row["分类"] not in config["categories"] or row["结构"] not in config["structures"] or shape["SHAPE"] not in config["shapes"]:
+        if row["分类"] not in config["categories"] or row["结构"] not in config["structures"] or CHINESE_NAMES.get(shape["SHAPE"], shape["SHAPE"]) not in allowed_shapes:
             continue
         height = pd.to_numeric(row.get("H-MM"), errors="coerce")
         if pd.isna(height) or height <= 0 or height > config["height_max_mm"]:

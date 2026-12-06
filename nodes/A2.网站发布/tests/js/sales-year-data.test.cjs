@@ -27,7 +27,7 @@ test('US/store reuse shards, selected models only, cache and retry failed reques
   const key=source=>D.modelKey(source,'nonpick','Test','One');
   await assert.rejects(load([key('US')]),/network/);
   const us=await load([key('US')]);
-  const store=await load([key('HNT')]);
+  const store=await load([key('TM')]);
   assert.deepEqual(us,store);
   assert.deepEqual(us.records,{a:[[2025,0]]});
   assert.deepEqual(calls,['data/sales.json','data/one.json','data/one.json']);

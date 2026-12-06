@@ -105,6 +105,18 @@
     function chart(name,option,height){
       const node=el(`[data-compare-chart="${name}"]`);node.style.height=`${height}px`;
       if(!charts.has(name))charts.set(name,window.echarts.init(node,null,{renderer:"canvas"}));
+      const style=getComputedStyle(document.documentElement);
+      const ink=style.getPropertyValue("--t-text").trim()||"#25374a";
+      const muted=style.getPropertyValue("--t-muted").trim()||"#536577";
+      const grid=style.getPropertyValue("--t-line").trim()||"#dae2ea";
+      for(const axis of [option.xAxis,option.yAxis]){
+        axis.axisLabel={...axis.axisLabel,color:muted};
+        axis.nameTextStyle={color:ink};
+        axis.splitLine={lineStyle:{color:grid}};
+      }
+      Object.assign(option.tooltip,{backgroundColor:style.getPropertyValue("--t-panel").trim()||"white",borderColor:grid,textStyle:{color:ink}});
+      const total=option.series.find(item=>item.id==="compare-total");
+      if(total)total.lineStyle.color=ink;
       const instance=charts.get(name);instance.resize();instance.setOption(option,{notMerge:true});
     }
     function render(){
@@ -139,7 +151,7 @@
     el("[data-compare-group]").onchange=()=>{state.groupBy=el("[data-compare-group]").value;render();};el("[data-compare-unit]").onchange=()=>{state.unit=el("[data-compare-unit]").value;render();};el("[data-compare-metric]").onchange=()=>{state.metric=el("[data-compare-metric]").value;render();};el("[data-compare-structure]").onchange=()=>{state.filter=el("[data-compare-structure]").value;render();};
     function years(){const range=C.extent(state.records),a=Number(el("[data-compare-from]").value),b=Number(el("[data-compare-to]").value);if(!range||!Number.isFinite(a)||!Number.isFinite(b))return;state.from=Math.max(range[0],Math.min(range[1],Math.floor(Math.min(a,b))));state.to=Math.max(range[0],Math.min(range[1],Math.floor(Math.max(a,b))));render();}
     ["from","to"].forEach(k=>el(`[data-compare-${k}]`).onchange=years);el("[data-compare-years]").onclick=()=>{[state.from,state.to]=C.extent(state.records);render();};
-    let timer;const resize=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(state.records.length&&!el("[data-compare-results]").hidden)render();},120);};window.addEventListener("resize",resize);window.addEventListener("pagehide",()=>{window.removeEventListener("resize",resize);clearTimeout(timer);charts.forEach(c=>c.dispose());scatterView?.dispose();},{once:true});
+    let timer;const resize=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(state.records.length&&!el("[data-compare-results]").hidden)render();},120);};const themeObserver=new MutationObserver(resize);themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:["data-car-theme"]});window.addEventListener("resize",resize);window.addEventListener("pagehide",()=>{themeObserver.disconnect();window.removeEventListener("resize",resize);clearTimeout(timer);charts.forEach(c=>c.dispose());scatterView?.dispose();},{once:true});
     selectedUi();catalog();
     try{if(!window.echarts)await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src=options.echartsSrc;script.onload=resolve;script.onerror=()=>reject(new Error("图表资源加载失败，请刷新重试"));document.head.appendChild(script);});if(state.selected.length)await run();}catch(error){el("[data-compare-status]").textContent=error.message;}
   }

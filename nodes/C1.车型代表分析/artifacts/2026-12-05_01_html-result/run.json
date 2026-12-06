@@ -1,0 +1,152 @@
+{
+  "schema_version": 2,
+  "batch": "nodes/C1.车型代表分析/artifacts/2026-12-05_01_html-result",
+  "version": "20261205_01",
+  "description": "html-result",
+  "created_at": "2026-12-05T20:04:40+08:00",
+  "finished_at": "2026-12-05T20:04:43+08:00",
+  "command": [
+    "build_node_html.py"
+  ],
+  "inputs": [
+    {
+      "node": "representative-model",
+      "path": "nodes/C1.车型代表分析",
+      "version": "20261112_01",
+      "file": "代表车型.json",
+      "versioned_file": "代表车型-20261112_01.json",
+      "artifact_file": "nodes/C1.车型代表分析/artifacts/2026-11-12_01_json-interface-migration/output/代表车型-20261112_01.json",
+      "sha256": "180b810800f7e346049b63d06e35e0c68719ecb014dab8901128e27bf6b18300"
+    },
+    {
+      "node": "representative-model",
+      "path": "nodes/C1.车型代表分析",
+      "version": "20261112_01",
+      "file": "代表车型.tsv.json",
+      "versioned_file": "代表车型.tsv-20261112_01.json",
+      "artifact_file": "nodes/C1.车型代表分析/artifacts/2026-11-12_01_json-interface-migration/output/代表车型.tsv-20261112_01.json",
+      "sha256": "c3bb597a6c5a3fef5e8f860ba7704c52d496129117b64fc0b8e8b344b72ebd07"
+    },
+    {
+      "node": "representative-model",
+      "path": "nodes/C1.车型代表分析",
+      "version": "20261112_01",
+      "file": "代表车型报告.json",
+      "versioned_file": "代表车型报告-20261112_01.json",
+      "artifact_file": "nodes/C1.车型代表分析/artifacts/2026-11-12_01_json-interface-migration/output/代表车型报告-20261112_01.json",
+      "sha256": "1a441f52cf9b4f6768a2a5b1bf5954a1f31e3accb6a771125abb0e535e475c7a"
+    },
+    {
+      "file": "json/representative-model/manifest.json",
+      "artifact_file": "nodes/C1.车型代表分析/artifacts/2026-11-12_01_json-interface-migration/output/manifest-20261112_01.json",
+      "sha256": "8a425cd24a64135c4d225590d442f337f558344ef2a79269f69b00e6834a2be7",
+      "copied_because": "json/representative-model/manifest.json 未登记 manifest.json"
+    }
+  ],
+  "rules": {
+    "data_dir": null,
+    "files": []
+  },
+  "code": {
+    "git_commit": "3840d9ea5aa592b65828675155eabb6ffa33b0b5",
+    "files": [
+      {
+        "file": "lib/artifact_batch.py",
+        "sha256": "fa1a63cdd17366ec9f2f9ed2c136ce0eaea81befd77d3b2e4d6ef8abe482a5d7"
+      },
+      {
+        "file": "lib/content_store.py",
+        "sha256": "318074dae395569eb9e01c468cba9f072303a40d40303afd9d22f3643d682930"
+      },
+      {
+        "file": "lib/cover_shape_contract.py",
+        "sha256": "8141f2bb254c7695f4946ce65bb4ef94554b9bc9e4f5167b11207caf828b8c41"
+      },
+      {
+        "file": "lib/full_table_schema.py",
+        "sha256": "72ca5b6f20db4cbaa7f0d528d9f7a37eabbf294fc706dabffd59a713c58b74b4"
+      },
+      {
+        "file": "lib/id_scheme.py",
+        "sha256": "15fe6b656434986a57bf037cc885632b1efdea66571f92c4139e5a47bc4e4a44"
+      },
+      {
+        "file": "lib/json_interface.py",
+        "sha256": "5aae24c8f28b512f2b593d4ee40a837b264c295b5f63b335fee893034a6edbd1",
+        "artifact_file": "nodes/A2.网站发布/artifacts/2026-12-05_01_website-layout/code/lib/json_interface.py"
+      },
+      {
+        "file": "lib/materials.py",
+        "sha256": "6bc0d0f60c9ee6a3e53f237a68572ab596116cdb8ba5059057e09e743ff5b139"
+      },
+      {
+        "file": "lib/model_identity.py",
+        "sha256": "b1bcc25d2b8ab6110083e030f9acf555dbfe6689f742cd021aa30465edac5872"
+      },
+      {
+        "file": "lib/model_members.py",
+        "sha256": "c2a80869017ba2a68e73f7eb754ce6f0714b74a55be743b657bb4a4c7b7ae6e8"
+      },
+      {
+        "file": "lib/node_html.py",
+        "sha256": "27a8202876cbca64a6badc7352c54649000ab41dba73f220133a8cc51b58391c",
+        "artifact_file": "nodes/00.自动化尺寸抓取器/artifacts/2026-12-05_01_html-result/code/lib/node_html.py"
+      },
+      {
+        "file": "lib/node_paths.py",
+        "sha256": "278bd0fc0d8468be7a6130a3f92a423b075e329a011c1ee2bf1f7ac6b1a61783"
+      },
+      {
+        "file": "lib/pipeline_contract.py",
+        "sha256": "0e43c0763737043207e57a2dfbb811aed0798182d9964891b01adc6de1d23d84"
+      },
+      {
+        "file": "lib/regional_size_common.py",
+        "sha256": "18da1f56f69fa04d53de595e691fecb81f604bb1b6db667a787e443097c26725"
+      },
+      {
+        "file": "lib/rules_snapshot.py",
+        "sha256": "7eb9f174b1ca80b93522c22af54b7dfbf32b099f04b4361530f29ad3514b18b6"
+      },
+      {
+        "file": "lib/vehicle_doors.py",
+        "sha256": "7946ad372a20d7fb2709095d8e3fa1ce9211b3769bf622dbbb509dba9b6f4ceb"
+      },
+      {
+        "file": "nodes/C1.车型代表分析/src/build_size_representatives.py",
+        "sha256": "752d7513e03f226f56969b43d0ecc213e3687c3191fd4b7d37d5788120d9d9b6"
+      },
+      {
+        "file": "nodes/C1.车型代表分析/src/sync_eagle_representatives.py",
+        "sha256": "a69899da2fe96bf088ce45ab51371adea2d23d947140eb85f006dae10e0cc3a3"
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "file": "代表车型分析.html",
+      "versioned_file": "代表车型分析-20261205_01.html",
+      "artifact_file": "nodes/C1.车型代表分析/artifacts/2026-12-05_01_html-result/output/代表车型分析-20261205_01.html",
+      "content_reference": true,
+      "sha256": "c79fa538f3e59d557ea7d6cd9a548f8e29a3c19f1d5556a959a594da0caf8fed",
+      "bytes": 59555,
+      "rows": null
+    },
+    {
+      "file": "html_manifest.json",
+      "versioned_file": "html_manifest-20261205_01.json",
+      "artifact_file": "nodes/C1.车型代表分析/artifacts/2026-12-05_01_html-result/output/html_manifest-20261205_01.json",
+      "content_reference": true,
+      "sha256": "481659702492cb75a0bbc4a1852c13736bb86c093f937f8a5a39fd84fb2c49cb",
+      "bytes": 1919,
+      "rows": null
+    }
+  ],
+  "extras": [],
+  "extra_records": [],
+  "status": {
+    "status": "passed",
+    "purpose": "html-presentation",
+    "data_verified": false
+  }
+}

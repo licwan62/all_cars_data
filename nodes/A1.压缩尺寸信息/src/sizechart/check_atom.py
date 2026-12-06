@@ -281,7 +281,8 @@ def build_non_pickup_record_lookup(compress_df: pd.DataFrame) -> dict[tuple[str,
         make = normalize_text(record.get("MAKE", ""))
         # 原子 MODEL 可能本身就是组合名（A0 的 A3/S3），与拆开的单车型一起登记
         full_model = normalize_text(record.get("MODEL", ""))
-        models = dict.fromkeys([*split_model_expression(full_model), full_model])
+        models = ([full_model] if record.get("成员口径") == "组合原始记录·待拆分" else
+                  dict.fromkeys([*split_model_expression(full_model), full_model]))
         for model in models:
             key = (make, model)
             item = dict(record)

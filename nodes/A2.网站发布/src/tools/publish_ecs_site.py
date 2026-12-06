@@ -131,7 +131,7 @@ def check_protected_site(url: str) -> int:
     return 2
 
 
-def publish_candidate(source: Path, target: dict, files: list[dict]) -> dict:
+def publish_candidate(source: Path, target: dict, files: list[dict], *, parent_manifest: str | None = None) -> dict:
     url = site_url(target)
     inventory = {item["path"]: item["sha256"] for item in files}
     if len(inventory) != len(files) or "size-match.html" not in inventory:
@@ -140,6 +140,7 @@ def publish_candidate(source: Path, target: dict, files: list[dict]) -> dict:
         "publisher": PUBLISHER,
         "published_at": datetime.now(timezone.utc).isoformat(timespec="microseconds"),
         "files": inventory,
+        **({"parent_manifest_sha256": parent_manifest} if parent_manifest else {}),
     }, sort_keys=True, ensure_ascii=False).encode("utf-8")
     release = read_release(raw)
     result = upload_release(source, target, raw, release)

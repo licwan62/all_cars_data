@@ -1,0 +1,362 @@
+/* Site UI palettes. Chart size bands, the actual-length dot and unit borders
+   retain their domain-specific hues. Print uses the original chart styling. */
+@media screen {
+[data-car-theme="blue"] {--t-bg:#edf2f8;--t-panel:#fff;--t-alt:#f6f9fc;--t-head:#e1eaf6;--t-text:#192c44;--t-muted:#475f7a;--t-line:#bdcadb;--t-accent:#184ea2;--t-on:#fff;--t-radius:7px}
+[data-car-theme="green"] {--t-bg:#e8f1ec;--t-panel:#fcfefa;--t-alt:#f0f6f0;--t-head:#daeae0;--t-text:#17392e;--t-muted:#496858;--t-line:#b7cdbf;--t-accent:#086447;--t-on:#fff;--t-radius:14px}
+[data-car-theme="paper"] {--t-bg:#f1e8d8;--t-panel:#fffaf0;--t-alt:#f8f0e2;--t-head:#ebdfcb;--t-text:#3e3025;--t-muted:#715b47;--t-line:#cebea6;--t-accent:#873d23;--t-on:#fff;--t-radius:3px}
+[data-car-theme="iris"] {--t-bg:#efecf8;--t-panel:#fdfbff;--t-alt:#f5f0fb;--t-head:#e8dff4;--t-text:#332842;--t-muted:#655574;--t-line:#cabfd8;--t-accent:#68439b;--t-on:#fff;--t-radius:11px}
+[data-car-theme="night"] {--t-bg:#111923;--t-panel:#1b2735;--t-alt:#202f40;--t-head:#2c3b50;--t-text:#e5edf7;--t-muted:#b5c5d8;--t-line:#485c72;--t-accent:#9ac8ff;--t-on:#102742;--t-radius:7px}
+html[data-car-theme] {--ink:var(--t-text);--muted:var(--t-muted);--paper:var(--t-bg);--panel:var(--t-panel);--line:var(--t-line);--accent:var(--t-accent);--accent-dark:var(--t-accent);--glass-ink:var(--t-text);--glass-line:var(--t-line);--glass-pane:var(--t-panel);--glass-accent:var(--t-accent);--control-radius:var(--t-radius);--glass-edge:none;color-scheme:light}
+html[data-car-theme="night"] {color-scheme:dark}
+html[data-car-theme],html[data-car-theme] body {background:var(--t-bg)!important;color:var(--t-text)}
+html[data-car-theme] :is(.car-island,.car-island::before,.ci-pop,.search-panel,.ref-card,.ref-rule,.ref-shipment,.ref-results,.ref-scopes,.ref-heading,.ref-filters,.size-charts-header,.size-charts-panel,.pattern-board,.pattern-parameters,:where(#document),.results-table-wrap,dialog,.drawer-panel,.header-filter-popover,.global-search-options,.settings-dialog,.settings-menu-panel,.model-picker-menu,.size-reference-floating,.evo-tooltip,.scatter-tooltip,.bf-content,.bf-import,.bf-header,.vehicle-detail-head,.vehicle-detail-footer,.vehicle-detail-body,.vehicle-detail-section,.evo-header,.evo-overlay,.vehicle-detail-fields,.search-pagination) {background:var(--t-panel)!important;color:var(--t-text);border-color:var(--t-line);border-radius:var(--t-radius)}
+html[data-car-theme] .car-island::before {background:var(--t-panel)}
+html[data-car-theme] :is(button,select,input:not([type=checkbox],[type=radio]),textarea,.ci-pop a,.car-island a,.vehicle-other-actions summary) {color:var(--t-text);border-color:var(--t-line)}
+html[data-car-theme] :is(button,select,input:not([type=checkbox],[type=radio]),textarea) {background-color:var(--t-panel)}
+html[data-car-theme] :is(button[aria-pressed=true],button[aria-expanded=true],nav a[aria-current=page],.ci-pages,.is-active > button) {background:var(--t-accent)!important;color:var(--t-on)!important}
+html[data-car-theme] :is(.ref-rule,.ref-shipment,.ref-card,.search-panel,.size-charts-header) {box-shadow:0 2px 6px color-mix(in srgb,var(--t-text) 8%,transparent)}
+html[data-car-theme] #app .size-results-table :is(td,th),html[data-car-theme] body > details > summary {color:var(--t-text);background:var(--t-panel)}
+html[data-car-theme] #app .size-results-table tbody tr:nth-child(even) td {background:var(--t-alt)}
+html[data-car-theme] #app .size-results-table :is(thead th,tbody tr:hover td),html[data-car-theme] th {background:var(--t-head);color:var(--t-text)}
+html[data-car-theme] #app .size-results-table td:not(.measure-value) {border-color:var(--t-line)}
+html[data-car-theme] :is(.th-text,.shape-cell span,.fitment-trigger small,.shape-reference-item code,.shape-reference-note,.search-summary,.ci-pop label,.vehicle-detail-fields dt) {color:var(--t-muted)!important}
+html[data-car-theme] :is(.source-toggle,.source-toggle-make,[data-model-cell],a:not(.hero a,.pickup-guide a),.shape-sketch) {color:var(--t-accent)}
+html[data-car-theme] :focus-visible {outline:2px solid var(--t-accent);outline-offset:2px}
+html[data-car-theme] :is(.car-island,.theme-picker) {box-shadow:0 4px 18px color-mix(in srgb,var(--t-text) 13%,transparent)}
+html[data-car-theme] .theme-control {position:relative;flex:none;font:600 14px/1.4 system-ui}
+html[data-car-theme] body > .theme-control {position:fixed;top:10px;right:12px;z-index:85}
+html[data-car-theme] .theme-trigger {display:flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--t-line);background:var(--t-panel);color:var(--t-text);border-radius:var(--t-radius);cursor:pointer}
+.theme-trigger::before {content:"";width:12px;height:12px;border:1px solid currentColor;border-radius:50%;background:linear-gradient(90deg,var(--t-accent) 50%,transparent 50%)}
+.theme-picker[hidden] {display:none}
+.theme-picker {position:absolute;top:calc(100% + 7px);right:0;z-index:100;min-width:155px;margin:0;padding:6px;background:var(--t-panel);color:var(--t-text);border:1px solid var(--t-line);border-radius:var(--t-radius)}
+.theme-picker legend {position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+.theme-picker label {display:flex;align-items:center;gap:8px;padding:7px;border-radius:5px;color:inherit;cursor:pointer}
+.theme-picker label:hover,.theme-picker label:focus-within {outline:1px solid currentColor;outline-offset:-1px}
+.theme-picker input {accent-color:var(--t-accent);width:15px;height:15px;margin:0}
+.theme-sample {width:24px;height:17px;border:1px solid var(--t-line);border-radius:4px;background:linear-gradient(90deg,var(--t-accent) 0 30%,var(--t-head) 30% 65%,var(--t-panel) 65%)}
+html[data-car-theme] :is(main.nonpickup,main.pickup) td:not(.size,.guide,[class^=T]) {background:var(--t-panel);color:var(--t-text)}
+html[data-car-theme] :is(main.nonpickup,main.pickup) tr:nth-child(even) td:not(.size,.guide,[class^=T]) {background:var(--t-head)}
+html[data-car-theme="night"] :is(.vehicle-detail-section,.vehicle-detail-fields,.ref-results,.ref-card,.bf-dialog,.vehicle-detail-drawer,.ci-pop,.evo-overlay,.header-filter-popover) :is(h2,h3,h4,p,dt,dd,label,small,strong,summary) {color:var(--t-text)}
+html[data-car-theme="night"] :is(.vehicle-detail-fields div,.vehicle-dimensions div,.bf-steps,.ref-filters,.vehicle-detail-tabs,.ref-card,.detail-source-list article) {background:var(--t-alt)!important;color:var(--t-text)}
+html[data-car-theme="night"] #app .fitment-trigger b {color:#d0d8e5}
+html[data-car-theme="night"] #app .fitment-trigger[data-chart-family=a] b {color:#8ec6ff}
+html[data-car-theme="night"] #app .fitment-trigger[data-chart-family=c] b {color:#ff9899}
+html[data-car-theme="night"] #app .fitment-trigger[data-chart-family=h] b {color:#6eddd0}
+html[data-car-theme="night"] #app .fitment-trigger[data-chart-family=s] b {color:#ffbc77}
+html[data-car-theme="paper"] :is(.ref-heading h1,.size-charts-header h1,body > h1) {font-family:Georgia,"Songti SC",serif}
+html[data-car-theme] {--control-radius:7px;--control-edge:var(--t-line)}
+html[data-car-theme] #app .size-results-table th :is(.th-sort-button,.th-filter-button) {
+  background:transparent!important; box-shadow:none!important; border:0; border-radius:0!important;
+}
+html[data-car-theme] #app .th-sort-button {font-size:13px;font-weight:600;color:var(--t-text)}
+html[data-car-theme] #app .th-sort-button .th-text {color:inherit!important}
+html[data-car-theme] #app .size-results-table :is(td,th) {border-color:var(--t-line)}
+html[data-car-theme] #app .size-results-table td.measure-value {border-color:var(--t-line);box-shadow:none}
+html[data-car-theme] #app :is(.vehicle-kind-toggle,.unit-toggle,.result-view-toggle) {
+  display:inline-flex; align-items:center; gap:1px; padding:2px; background:var(--t-head); border:0; border-radius:8px;
+}
+html[data-car-theme] #app :is(.vehicle-kind-toggle,.unit-toggle,.result-view-toggle) button {
+  border:0; border-radius:6px!important; background:transparent; color:var(--t-muted); box-shadow:none;
+}
+html[data-car-theme] #app :is(.vehicle-kind-toggle,.unit-toggle,.result-view-toggle) button[aria-pressed=true] {
+  background:var(--t-panel)!important; color:var(--t-accent)!important; box-shadow:0 1px 3px #0003;
+}
+html[data-car-theme] #app .selection-actions:not([hidden]) {
+  position:fixed; inset:auto 8px max(5px,env(safe-area-inset-bottom)) 8px; z-index:34; margin:0;
+  padding:7px 12px; background:var(--t-panel); color:var(--t-text); border:1px solid var(--t-line);
+  box-shadow:0 2px 14px #0003; border-radius:10px;
+}
+html[data-car-theme] #app .search-panel:has(.selection-actions:not([hidden])) {padding-bottom:62px}
+@media(max-width:760px) {
+  html[data-car-theme] #app .search-panel:has(.selection-actions:not([hidden])) {padding-bottom:100px}
+  html[data-car-theme] #app .selection-buttons {flex-wrap:nowrap;overflow-x:auto;max-width:100%}
+  html[data-car-theme] #app .selection-buttons>* {flex:none}
+}
+html[data-car-theme] .ref-heading {padding:clamp(16px,2vw,26px)}
+html[data-car-theme] .ref-scopes {padding:12px}
+html[data-car-theme] .ref-filters {padding:12px;align-items:end}
+html[data-car-theme] .ref-card > button {padding:14px 16px;gap:9px}
+html[data-car-theme] .theme-picker label {box-sizing:border-box;width:100%;min-height:32px;color:var(--t-text)}
+html[data-car-theme] .theme-picker label:has(:checked) {background:var(--t-head)}
+html[data-car-theme="night"] {--control-edge:#526478;--ref-soft:#28394b;--ref-accent:#a4ceff}
+html[data-car-theme="night"] .reference-workspace {--ref-soft:#28394b;--ref-accent:#a4ceff}
+html[data-car-theme="night"] #app :is(.workspace-controls,.match-context,.search-result-toolbar,.result-limit-bar,.selection-actions,.header-filter-popover,.settings-dialog,.vehicle-detail-drawer,.bf-content,.ref-results,.ref-scopes,.evo-overlay) {
+  color:var(--t-text);border-color:var(--t-line);
+}
+html[data-car-theme="night"] #app :is(.workspace-controls,.search-result-toolbar,.selection-actions,.result-limit-bar,.header-filter-popover,.bf-content,.settings-dialog,.vehicle-detail-drawer,.ref-filters,.ref-scopes,.evo-overlay) :is(button,select,textarea,input:not([type=radio],[type=checkbox]),.selection-buttons a) {
+  background-color:var(--t-alt);background-image:none;color:var(--t-text);border-color:var(--t-line)
+}
+html[data-car-theme="night"] #app :is(.workspace-controls,.match-context,.search-result-toolbar,.result-limit-bar,.bf-content,.settings-dialog,.ref-scope,.vehicle-detail-fields) :is(label,small,span:not(.fit-length-line)) {color:inherit}
+html[data-car-theme="night"] #app :is(.search-summary,.global-search,.active-filter-chips,.selection-status,.ref-scope,.vehicle-kind-field,.lazy-load-scope,.match-context,.result-limit-bar) {color:var(--t-muted)}
+html[data-car-theme="night"] #app :is(.result-limit-bar,.selection-actions,.ref-scope,.model-picker-menu,.global-search,.global-search-options) {background:var(--t-panel)}
+html[data-car-theme="night"] #app :is(.search-summary span,.active-filter-chips button,.source-toggle em,.ref-count,.ref-tag) {color:var(--t-text)!important;background:var(--t-head);border-color:var(--t-line)}
+html[data-car-theme="night"] #app .metric-sales b {color:#aaccff}
+html[data-car-theme="night"] #app .metric-potential b {color:#88dfbc}
+html[data-car-theme="night"] #app :is(.metric-divider,.metric-total) {color:var(--t-muted)}
+html[data-car-theme="night"] :is(.shape-reference-item strong,.size-reference-meta,.vehicle-detail-body strong,.ref-scope strong,.ref-card strong,.ref-match,.selection-buttons a) {color:var(--t-text)}
+html[data-car-theme="night"] #app :is(.fitment-trigger,.source-toggle,.th-sort-button,.ref-rule>button) {background:transparent}
+html[data-car-theme="night"] #app :is(.size-results-table,.ref-filters,.vehicle-detail-body,.selection-actions,.workspace-controls,.search-result-toolbar) :is(button,select,input)::placeholder {color:var(--t-muted);opacity:1}
+html[data-car-theme="night"] #app :is(button,select):disabled {opacity:.62}
+html[data-car-theme="night"] #app :is(button[aria-pressed=true],.ref-scope.is-current,.selection-buttons [data-evolution-launch]) {color:var(--t-on)!important;background:var(--t-accent)!important}
+html[data-car-theme="night"] .ref-scope.is-current :is(strong,span) {color:inherit}
+html[data-car-theme="night"] ecs-site-switcher#ecs-switcher {background:#243443;color:#e4edf6}
+
+html[data-car-theme="night"] :is(.model-dashboard-picker label,.filter-chip strong,.filter-chip em,.bf-steps li,.vehicle-detail-head span,.vehicle-dimensions span,.detail-code,.detail-history-legend,.detail-history-scale span,.detail-history-years span,.vehicle-detail-fields .metric-total,.vehicle-detail-fields .metric-divider,.detail-source-list span,.detail-fitment-title span) {color:var(--t-muted)!important}
+html[data-car-theme="night"] :is(.vehicle-detail-footer a,.ref-match,.bf-steps li,.vehicle-detail-tabs button,.detail-history-plot,.ref-dialog,.ref-dialog section,.fitment-detail-chart) {background:var(--t-alt)!important;color:var(--t-text);border-color:var(--t-line)}
+html[data-car-theme="night"] :is(.metric-sales b,.sales-total-summary) {color:#aaccff!important}
+html[data-car-theme="night"] :is(.metric-potential b,.potential-total-summary) {color:#88dfbc!important}
+html[data-car-theme="night"] :is(.sales-total-summary,.potential-total-summary,.filter-chip em) {background:var(--t-head)!important;border-color:var(--t-line)}
+html[data-car-theme="night"] .bf-steps .is-active {color:var(--t-accent)!important}
+html[data-car-theme="night"] :is(.pattern-muted,.pattern-zoom-tools span,.pattern-param-list dt,.pattern-footnote,.pattern-canvas-note,.pattern-source summary,.sheet td,#status) {color:var(--t-muted)}
+html[data-car-theme="night"] :is(.pattern-param-list dd,.modes a,.pattern-zoom-tools,.pattern-source,.pattern-canvas-note,.sheet,.sheet .child) {background:var(--t-alt);color:var(--t-text);border-color:var(--t-line)}
+html[data-car-theme="night"] .sheet :is(.toggle,.flag),html[data-car-theme="night"] body>details strong {color:var(--t-accent)}
+
+}
+@media screen and (max-width:700px) {
+  html:has(#ecs-switcher) .car-island {top:calc(40px + env(safe-area-inset-top))}
+  html.car-glass:has(#ecs-switcher) body {padding-top:64px}
+}
+@media screen {
+  html[data-car-theme] ecs-site-switcher#ecs-switcher {top:max(10px,env(safe-area-inset-top));bottom:auto}
+  html[data-car-theme] :is(.workspace-controls,.search-result-toolbar,.car-island,.bf-header,.bf-actions,.ref-filters,.size-chart-filters,.selection-buttons) :is(button,select,a[role=button]) {
+    border:1px solid color-mix(in srgb,var(--t-line) 78%,var(--t-text));
+    box-shadow:inset 0 1px 0 color-mix(in srgb,white 16%,transparent),0 1px 3px #10182232;
+  }
+  html[data-car-theme] #app :is(.vehicle-kind-toggle,.unit-toggle,.result-view-toggle) button {box-shadow:inset 0 0 0 1px var(--t-line),0 1px 2px #0002}
+  html[data-car-theme] #app .fitment-trigger>span {display:flex;width:100%;justify-content:space-between;padding-inline:3px;box-sizing:border-box}
+  html[data-car-theme] #app .size-results-wrap {border:1px solid var(--t-line);background:var(--t-panel);box-shadow:none}
+  html[data-car-theme] .bf-dialog[open] {animation:car-drawer-in 180ms ease-out}
+  html[data-car-theme] dialog.bf-dialog:not(.bf-full) {width:min(760px,100vw);max-width:100vw}
+  @keyframes car-drawer-in {from{translate:24px 0;opacity:.35}to{translate:0;opacity:1}}
+  @media(prefers-reduced-motion:reduce){html[data-car-theme] :is(.bf-dialog,.vehicle-detail-drawer)[open]{animation:none}}
+  html[data-car-theme]:has(.size-results-wrap),html[data-car-theme] body:has(.size-results-wrap) {overflow:hidden}
+  html[data-car-theme] #app .search-panel:has(.size-results-wrap) {
+    position:fixed;inset:65px clamp(6px,1.5vw,26px) 6px;display:flex;flex-direction:column;min-height:0;margin:0;padding-bottom:0;
+  }
+  html[data-car-theme] #app .search-results:has(.size-results-wrap) {flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  html[data-car-theme] #app .search-results .size-results-wrap {flex:1;min-height:0;max-height:none;height:auto;overflow:auto}
+  html[data-car-theme] #app .search-panel:has(.size-results-wrap) .result-limit-bar {position:static;flex:none;margin:0;box-shadow:none}
+  html[data-car-theme] #app .search-panel:has(.size-results-wrap) .selection-actions:not([hidden]) {position:fixed;bottom:max(5px,env(safe-area-inset-bottom))}
+  html[data-car-theme] #app .search-panel:has(.size-results-wrap):has(.selection-actions:not([hidden])) {bottom:55px}
+  @media(max-width:700px){
+    html[data-car-theme] ecs-site-switcher#ecs-switcher {top:0}
+    html[data-car-theme]:has(#ecs-switcher) #app .search-panel:has(.size-results-wrap) {top:98px}
+    html[data-car-theme] #app .search-panel:has(.size-results-wrap):has(.selection-actions:not([hidden])) {bottom:98px}
+  }
+  html[data-car-theme=night] :is(.selection-scatter,.scatter-legend>span,.scatter-controls,.scatter-chart-wrap,[data-scatter-chart],.scatter-tooltip,.scatter-tip,.fitment-scatter,.bf-dialog,.bf-table,.bf-metrics>div,.bf-range,.size-chart-frame,.size-chart-sheet) {background-color:var(--t-panel)!important;color:var(--t-text);border-color:var(--t-line)}
+  html[data-car-theme=night] :is(.scatter-status,.scatter-controls span,.scatter-tooltip,.scatter-tip,.bf-muted,.bf-dialog pre,.bf-dialog canvas,.bf-status,[data-scatter-status],[data-scatter-scale],.fitment-scatter label,.fitment-scatter summary) {color:var(--t-muted)}
+  html[data-car-theme=night] .selection-scatter svg text {fill:var(--t-muted)}
+  html[data-car-theme=night] .selection-scatter svg line {stroke:var(--t-line)}
+  html[data-car-theme=night] .selection-scatter circle:is(:focus-visible,:hover) {stroke:var(--t-text)}
+  html[data-car-theme=night] :is(.bf-table table,.bf-table td,.bf-table th,.bf-dialog input,.bf-dialog select,.bf-dialog textarea,.bf-dialog button,.scatter-legend button) {color:var(--t-text);background-color:var(--t-alt);border-color:var(--t-line)}
+  html[data-car-theme=night] :is(.bf-dialog button.bf-primary,.bf-dialog button[aria-pressed=true],.bf-dialog .bf-steps li[aria-current]) {background:var(--t-head);color:var(--t-accent)!important;border-color:var(--t-accent)}
+  html[data-car-theme=night] :is(main.pickup,main.nonpickup,.vehicle-card,.ci-chart-scroll) {background:var(--t-panel);color:var(--t-text)}
+  html[data-car-theme=night] :is(main.pickup,main.nonpickup) :is(td,th) {border-color:var(--t-line)}
+  html[data-car-theme=night] .vehicle-card canvas {filter:invert(.88) hue-rotate(180deg)}
+  html[data-car-theme=night] .size-results-table tr:has([data-evolution-select]:checked) td {background-color:var(--t-head)!important}
+}
+@media screen {
+ html[data-car-theme=night] :is(.frame-shell,.size-chart-page,.size-chart-jumps a,.scatter-details,.evo-inline-legend,.compare-panel,.compare-card,.evo-dialog,.evo-panel,.compare-section) {background-color:var(--t-panel);color:var(--t-text);border-color:var(--t-line)}
+ html[data-car-theme=night] :is(.scatter-band-legend,.scatter-scale,.scatter-scale small,.scatter-details summary,.fitment-scatter h3,.fitment-scatter [data-scatter-records],.scatter-tooltip strong) {color:var(--t-text)}
+}
+@media screen {
+ html[data-car-theme] body:has(.size-results-wrap) {height:100dvh;min-height:0;box-sizing:border-box}
+ html[data-car-theme] .viewer-shell:has(.size-results-wrap) {min-height:0;height:auto}
+ html[data-car-theme=night] .compare-workspace :is(.dashboard-card,.compare-selection,.compare-analysis-controls,.compare-table-wrap th,.compare-model-options label,.compare-selected button) {background:var(--t-panel);color:var(--t-text);border-color:var(--t-line)}
+ html[data-car-theme=night] .compare-workspace :is(.compare-header p,.compare-status,.compare-basis,.compare-toolbar label,small,.compare-actions span,[data-compare-catalog-status]) {color:var(--t-muted)}
+ html[data-car-theme=night] .compare-workspace :is(.compare-model-options label:has(:checked),button[aria-pressed=true]) {background:var(--t-head);color:var(--t-accent)}
+}
+@media screen {
+ html[data-car-theme=night] #app .search-results {background:var(--t-panel);border-color:var(--t-line)}
+ html[data-car-theme=night] .dashboard-kpis article {background:var(--t-alt);border-color:var(--t-line)}
+ html[data-car-theme=night] .dashboard-kpis :is(strong,span,small),html[data-car-theme=night] :is(.scatter-explanation,.scatter-band-legend,.scatter-status,.evo-hint) {color:var(--t-text)}
+ html[data-car-theme=night] dialog.bf-dialog button[aria-pressed=true],html[data-car-theme=night] dialog.bf-dialog .bf-primary {background:var(--t-accent)!important;color:var(--t-on)!important}
+ html[data-car-theme=night] .pickup section:target h2 {box-shadow:inset 0 0 0 2px var(--t-accent)}
+ html[data-car-theme=night] .bf-range {background:linear-gradient(to right,#865456 0 7.14%,#735f7e 7.14% 14.28%,#387a64 14.28% 42.85%,#89743f 42.85% 71.42%,#436989 71.42%)}
+ html[data-car-theme=night] .bf-range span {background:var(--t-text)}
+}
+@media print { .theme-control {display:none!important} }
+@media screen {
+  html[data-car-theme] dialog.vehicle-detail-drawer {width:min(560px,100vw);box-sizing:border-box;color:var(--t-text)}
+  .history-options {display:flex;gap:.8rem}
+  .history-options label {display:inline-flex;gap:.35rem;align-items:center;cursor:pointer;font-size:13px}
+  .detail-history:not(:has([data-history-width]:checked)) [data-history-col="widthMm"],
+  .detail-history:not(:has([data-history-height]:checked)) [data-history-col="heightMm"] {display:none}
+  .history-table {width:100%;border-collapse:collapse;margin:0 0 12px;font-size:13px;font-variant-numeric:tabular-nums;color:var(--t-text)}
+  .history-table caption {text-align:left;padding:8px 0;font-weight:700;color:var(--t-text)}
+  .history-table :is(th,td) {padding:7px 8px;border-bottom:1px solid var(--t-line);text-align:right}
+  .history-table th:first-child {text-align:left;overflow-wrap:anywhere}
+  .history-table thead th {background:var(--t-head);font-weight:600}
+  .history-table tbody th {background:transparent;color:inherit}
+  .history-table [data-history-col="lengthMm"] {font-weight:700}
+  .history-table .history-selected :is(th,td) {background:var(--t-head);color:var(--t-text)}
+  .history-selected th:first-child {box-shadow:inset 3px 0 var(--t-accent)}
+  .history-current {margin-left:.45em;color:var(--t-accent);font-weight:700}
+  .history-config {display:block;color:var(--t-muted);font-weight:400}
+  html[data-car-theme=night] .vehicle-detail-drawer :is(.detail-note,.history-options label,.history-table caption,.history-table thead th) {color:#e5edf7}
+  html[data-car-theme=night] .vehicle-detail-drawer .history-current {color:#a6d4ff}
+  html[data-car-theme=night] .vehicle-detail-drawer .vehicle-dimensions strong {color:#f5f9ff}
+}
+
+@media screen {
+  .history-curves {border-top:1px solid var(--t-line);padding-block:10px}
+  .history-curves h4 {margin:0 0 6px;color:var(--t-text)}
+  .history-curves figure {margin:4px 0 10px;padding:8px;border-radius:6px;background:var(--t-alt)}
+  .history-curves figcaption {display:flex;align-items:baseline;justify-content:space-between;gap:8px;color:var(--t-text)}
+  .history-selected {font-size:12px;color:var(--t-accent)}
+  .history-curves svg {display:block;width:100%;height:auto}
+  .history-curves svg text {fill:var(--t-muted);font:11px system-ui}
+  .history-grid {stroke:var(--t-line);stroke-dasharray:3 4}
+  .history-mark {stroke:var(--t-accent);fill:var(--t-accent);stroke-width:1.8}
+  .history-mark path {fill:none}
+  .history-mark.is-current circle {stroke:var(--t-text);stroke-width:2}
+  html[data-car-theme] #app .search-panel > :is(.workspace-controls,.search-result-toolbar,.active-filter-chips) {flex:0 0 auto;height:auto;max-height:none;align-items:center}
+  html[data-car-theme] #app .active-filter-chips:not(:empty) {display:flex;flex-wrap:wrap;gap:4px;padding:4px 0 6px;min-height:max-content}
+  html[data-car-theme] #app .workspace-controls {gap:8px 14px;padding:4px 0 7px}
+  html[data-car-theme] #app .workspace-controls :is(button,select) {min-height:30px;padding-inline:9px;border-radius:6px;border:1px solid var(--t-line);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--t-text) 10%,transparent),0 1px 2px #0002}
+  html[data-car-theme] #app .workspace-controls button:is(.active,[aria-pressed=true]) {background:var(--t-accent)!important;color:var(--t-on)!important;border-color:var(--t-accent)}
+  html[data-car-theme] #app .workspace-controls button:focus-visible {outline:2px solid var(--t-accent);outline-offset:2px}
+}
+
+@media screen {
+  html[data-car-theme] dialog.analysis-drawer {position:fixed;inset:0 0 0 auto;width:min(900px,100vw);max-width:100vw;height:100dvh;max-height:none;margin:0;padding:0;border:0;border-left:1px solid var(--t-line);border-radius:0;box-sizing:border-box;overflow:hidden}
+  .analysis-drawer[open] {display:flex;flex-direction:column}
+  .analysis-drawer::backdrop {background:#0a132388}
+  .analysis-drawer header {display:flex;align-items:center;justify-content:space-between;padding:9px 16px;border-bottom:1px solid var(--t-line)}
+  .analysis-drawer iframe {border:0;flex:1;width:100%;min-height:0}
+  .evo-size-key {display:flex;flex-wrap:wrap;gap:6px;margin-block:8px;color:var(--t-muted)}
+  .evo-size-key span {background:var(--t-alt);border:1px solid var(--t-line);padding:4px 8px;border-radius:5px;font:12px system-ui}
+  .evo-size-key b {color:var(--t-text)}
+  html[data-car-theme=night] :is(.evo-detail,.evo-context,.evo-empty,.evo-detail-config,.evo-text-details,.evo-config-dialog,.evo-legend-list li,.pattern-canvas,nav.modes) {background:var(--t-alt)!important;color:var(--t-text)!important;border-color:var(--t-line)!important}
+  html[data-car-theme=night] :is(.evo-legend-list li.is-visible,.ci-pop a[aria-current=page],.evo-main-tabs [aria-selected=true],.modes .active) {background:var(--t-head)!important;color:var(--t-accent)!important;border-color:var(--t-accent)!important}
+  html[data-car-theme=night] :is(.evo-legend-label,.evo-detail-title,.evo-detail-head,.dashboard-dimensions strong,.evo-detail-config-name,.ci-desktop-label) {color:var(--t-text)!important}
+  html[data-car-theme=night] :is(.evo-detail,.evo-context,.evo-tooltip,.dashboard-dimensions,.evo-legend-list,.evo-meta) :is(small,em,span,p,td,th),
+  html[data-car-theme=night] :is(.evo-detail,.dashboard-dimensions,.evo-hint,.evo-context summary,.dashboard-card p) {color:var(--t-muted)}
+  html[data-car-theme=night] .evo-legend-list .evo-link {color:var(--t-accent);background:var(--t-panel)}
+}
+
+@media screen {
+  html[data-car-theme=night] main:is(.nonpickup,.pickup) td:not(.size,.guide) {background:var(--t-panel);color:var(--t-text)}
+  html[data-car-theme=night] main:is(.nonpickup,.pickup) .dark td:not(.size,.guide) {background:var(--t-alt)}
+  html[data-car-theme=night] .sheet :is(td,th) {border-color:var(--t-line)}
+  html[data-car-theme=night] .ci-pop a:is(:hover,:focus-visible),
+  html[data-car-theme=night] .ref-scope.is-current {background:var(--t-head)!important;color:var(--t-accent)!important}
+  html[data-car-theme=night] .ref-scope.is-current :is(strong,small,span) {color:inherit!important}
+}
+
+@media screen {
+  html[data-car-theme=night] body :is(td,th,.vehicle-card,.pickup-title) small {color:var(--t-muted)!important}
+}
+
+@media screen {
+ .detail-action-row {display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 clamp(12px,3vw,28px) 10px;position:relative;z-index:2}
+ .detail-action-row .vehicle-detail-tabs {margin:0}
+ .detail-action-row .vehicle-other-actions>div {top:calc(100% + 5px);bottom:auto;left:auto;right:0;z-index:3;background:var(--t-panel);border-color:var(--t-line)}
+ .detail-action-row [role=status] {font-size:12px;color:var(--t-muted)}
+ .vehicle-detail-body:has([data-detail-panel="analysis"]:not([hidden])) {display:flex;flex-direction:column;padding:0;min-height:0}
+ .vehicle-detail-body [data-detail-panel="analysis"]:not([hidden]) {display:flex;flex:1}
+ [data-detail-panel="analysis"] iframe {border:0;width:100%;flex:1;min-height:55dvh}
+}
+
+@media screen {
+ .detail-history .history-options {gap:5px}
+ .detail-history .history-options[hidden] {display:none}
+ .history-options label {position:relative;border:1px solid var(--t-line);border-radius:6px;padding:5px 9px;background:var(--t-alt);color:var(--t-muted);font-weight:600}
+ .history-options input {position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+ .history-options label::before {content:"＋";width:1em;text-align:center}
+ .history-options label:has(:checked) {background:var(--t-head);border-color:var(--t-accent);color:var(--t-text)}
+ .history-options label:has(:checked)::before {content:"✓";color:var(--t-accent)}
+ .history-options label:focus-within {outline:2px solid var(--t-accent);outline-offset:2px}
+ html[data-car-theme=night] .car-island,html[data-car-theme=night] .car-island::before {background:#0b141f!important;border-color:#304154}
+ html[data-car-theme=night] .car-island :is(.ci-pages,.ci-search,.ci-tools,.theme-trigger,.ci-primary a) {background:#142232!important;color:#dce6f1!important;border-color:#34475c}
+ html[data-car-theme=night] .car-island :is(.ci-primary a[aria-current=page],button[aria-expanded=true]) {background:#243f5a!important;color:#e9f5ff!important;box-shadow:inset 0 -2px #83bdf5}
+ html[data-car-theme=night] .car-island :is(.ci-primary a,button):hover {background:#203348!important;color:#fff!important}
+}
+
+@media screen {
+ html[data-car-theme] #app .source-toggle[aria-expanded=true] {background:var(--t-head)!important;color:var(--t-text)!important;box-shadow:inset 3px 0 var(--t-accent)}
+ html[data-car-theme] #app .source-toggle[aria-expanded=true] .source-toggle-make {color:var(--t-text)!important}
+ html[data-car-theme] #app .source-toggle .source-toggle-icon {border-left-color:var(--t-accent)}
+ html[data-car-theme] #app .source-toggle[aria-expanded=true] em {background:var(--t-panel);color:var(--t-accent)!important}
+ html[data-car-theme] #app .size-results-table .source-detail-row td {color:var(--t-text);background:var(--t-alt)}
+ html[data-car-theme] #app tr:has(.source-toggle[aria-expanded=true]) + .source-detail-row td {box-shadow:inset 0 2px var(--t-line)}
+ html[data-car-theme] #app .size-results-table .source-detail-row.is-last-source td {border-bottom:2px solid var(--t-line)}
+ html[data-car-theme] #app .source-detail-row td:first-child {border-inline-start:3px solid var(--t-accent)}
+}
+
+.history-curves figure {position:relative}
+.history-curves {--history-focus:#8b4900}
+[data-car-theme="night"] .history-curves {--history-focus:#ffca6a}
+.history-curves figcaption {flex-wrap:wrap}
+.history-focus-key {border-inline-start:5px solid var(--history-focus);padding-inline:7px;color:var(--history-focus);font:700 14px/1.5 system-ui}
+.history-focus-band {pointer-events:none}
+.history-focus-band rect {fill:var(--history-focus);fill-opacity:.18}
+.history-focus-band path {fill:none;stroke:var(--history-focus);stroke-width:2}
+.history-curves .history-mark.is-current circle,
+.history-curves .history-range-outline {fill:var(--t-alt);stroke:var(--t-accent);stroke-width:2}
+.history-curves .history-mark.is-current circle,.history-curves .history-range-outline {stroke:var(--history-focus)}
+.history-curves svg .history-point-value {fill:var(--t-text);font-size:9.5px;font-weight:550;paint-order:stroke;stroke:var(--t-alt);stroke-width:2px;stroke-linejoin:round;cursor:help}
+.history-hit {fill:transparent;stroke:none;cursor:help}
+.history-hit:focus-visible {stroke:var(--t-accent);stroke-width:1.5;stroke-dasharray:2 2;outline:none}
+.history-tooltip {
+  position:absolute;z-index:2;max-width:calc(100% - 8px);box-sizing:border-box;
+  padding:6px 9px;border:1px solid var(--t-line);border-radius:6px;
+  color:var(--t-text);background:var(--t-panel);box-shadow:0 3px 10px #0003;
+  font:600 12px/1.45 system-ui;white-space:pre-line;overflow-wrap:anywhere;pointer-events:none;
+}
+.detail-history header:has(.history-options) {flex-wrap:wrap;gap:6px}
+
+@media screen {
+  html[data-car-theme] .topic-page-heading {display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-block-end:16px}
+  .topic-page-heading h1 {margin:0}
+  .chart-scale-controls {display:inline-flex;align-items:center;gap:3px;padding:3px;background:var(--t-alt);border:1px solid var(--t-line);border-radius:8px}
+  html[data-car-theme] :is(.chart-scale-controls,.evo-body,.compare-workspace,.analysis-drawer>header) button,
+  html[data-car-theme] .topic-page-heading a {min-height:32px;padding:4px 10px;border:1px solid var(--t-line);border-radius:6px;background:var(--t-panel);color:var(--t-text);font:600 13px/1.3 system-ui;cursor:pointer}
+  html[data-car-theme] :is(.chart-scale-controls,.evo-body,.compare-workspace) button:is([aria-pressed=true],[aria-selected=true],.is-active) {background:var(--t-head);border-color:var(--t-accent);color:var(--t-accent)}
+  html[data-car-theme] :is(.evo-body,.compare-workspace,.chart-scale-controls,.topic-page-heading) :is(button,a,input):focus-visible {outline:2px solid var(--t-accent);outline-offset:2px}
+  html[data-car-theme] :is(.evo-body,.compare-workspace) button:disabled {opacity:.55;cursor:default}
+  html[data-car-theme] .evo-legend-list li {display:inline-flex;align-items:center;gap:6px;border:1px solid var(--t-line);border-radius:6px;background:var(--t-panel);color:var(--t-text)}
+  html[data-car-theme] .evo-legend-list li label {display:inline-flex;align-items:center;gap:5px;min-height:28px;cursor:pointer}
+  html[data-car-theme] .evo-legend-list li.is-visible {border-color:var(--t-accent);background:var(--t-head)}
+  html[data-car-theme] .evo-legend-list button {min-height:26px;font-size:12px}
+  :is(.compare-group-legend,.scatter-legend,.evo-size-key) {display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+  .size-charts-panel .frame-shell.chart-native {overflow-x:auto;overflow-y:hidden}
+  body.standalone-chart-page {width:100%!important;min-width:0!important;max-width:100%!important;margin-inline:0}
+  body.standalone-chart-page .standalone-chart-scroll {display:block!important;box-sizing:border-box;width:100%!important;min-width:0!important;max-width:100%;overflow-x:auto}
+  .standalone-chart-scroll :is(main.pickup,main.nonpickup) {zoom:var(--sheet-scale,1)}
+  .standalone-chart-controls {margin:6px 12px}
+}
+@media print {.standalone-chart-controls {display:none}}
+
+@media screen {
+  html[data-car-theme] body:has(nav.modes) > header {
+    background:var(--t-panel)!important;color:var(--t-text)!important;border:1px solid var(--t-line);
+  }
+  html[data-car-theme] body:has(nav.modes) > header h1 {color:var(--t-text)!important}
+  html[data-car-theme] body:has(nav.modes) > header p {color:var(--t-muted)!important}
+  html[data-car-theme] body:has(nav.modes) > header a.home {color:var(--t-accent)!important}
+}
+[data-car-theme] #app .header-filter-popover .filter-confirm-actions button[data-filter-apply] {
+  background:var(--t-accent)!important;color:var(--t-on)!important;border-color:var(--t-accent)!important
+}
+
+@media screen {
+  html[data-car-theme="night"] .bf-dialog :is(.bf-row-edit,.bf-car,.bf-file-options,.bf-table table,.bf-metrics > div) {
+    background:var(--t-alt);color:var(--t-text);border-color:var(--t-line)
+  }
+  html[data-car-theme="night"] .bf-dialog .bf-table :is(th,td) {background:var(--t-alt);color:var(--t-text);border-color:var(--t-line)}
+  html[data-car-theme="night"] .bf-dialog .bf-table th {background:var(--t-head)}
+  html[data-car-theme="night"] .bf-dialog .bf-bar button {color:white;background-color:var(--t-head)}
+  html[data-car-theme="night"] dialog.bf-dialog .bf-content button:is(.bf-primary,[aria-pressed="true"]) {
+    color:var(--t-on)!important;background:var(--t-accent)!important
+  }
+  html[data-car-theme="night"] .bf-dialog {--bf-status-ink:var(--t-text)}
+  .bf-report-stats {margin-block:1rem}
+  html[data-car-theme] .bf-dialog [data-paste] {margin-top:.4rem;padding:.7rem;font:inherit}
+  .bf-file-options {margin-block:1rem;padding:.6rem .8rem;border:1px solid var(--t-line);border-radius:6px}
+  .bf-status:empty {display:none}
+}
+
+.bf-dialog [data-report-csv] {display:none}
+.bf-more summary {cursor:pointer;padding:.3em .5em}
+.bf-more[open] {flex-basis:100%}

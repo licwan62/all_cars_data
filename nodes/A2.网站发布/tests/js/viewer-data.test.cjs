@@ -6,6 +6,23 @@ const path = require("node:path");
 
 const D = require(path.join(__dirname, "..", "..", "src", "site_overrides", "assets", "app", "viewer-data.js"));
 
+test("EU versions retain fitment distinctions across overlapping years and keep raw search and restrictions", () => {
+  const row = (year, version, size) => ({
+    make:"Example", model:"Van", type:"Van", year, size, values:{"版本":version}
+  });
+  const raw = [
+    row("2001-2003", "swb prefl", "S"), row("2003-2005", "swb facelift", "M"),
+    row("2003", "lwb platform", "L"), row("2008", "105 L4115 W1560 H1430", "S"),
+    row("2010", "Excl: highroof", "L")
+  ];
+  const eu = D.expandMatchShard({name:"EU", records:raw}).full.records;
+  assert.deepEqual(eu.map(r => r.tableVersion), ["短轴 改款前", "短轴 改款后", "长轴 platform", "", "Excl: 高顶"]);
+  assert.equal(eu[3].values["版本"], "105 L4115 W1560 H1430");
+  assert.ok(D.recordMatchesSearchToken(eu[3], "l4115"));
+  assert.ok(D.recordMatchesSearchToken(eu[0], "短轴"));
+  assert.ok(D.expandMatchShard({name:"US", records:raw}).full.records.every(r => r.tableVersion === undefined));
+});
+
 test("exports the functions viewer.js destructures", () => {
   const fs = require("node:fs");
   const viewer = fs.readFileSync(path.join(__dirname, "..", "..", "src", "site_overrides", "assets", "app", "viewer.js"), "utf8");

@@ -61,7 +61,7 @@ DIMENSION_SOURCES = {"长": "L-MM", "宽": "W-MM", "高": "H-MM"}
 DIMENSION_EXTREMES = (("最大", "max"), ("最小", "min"))
 DIMENSION_COLUMNS = [f"{extreme}{name}{suffix}" for name in DIMENSION_SOURCES for extreme, _ in DIMENSION_EXTREMES for suffix in ("-MM", "年份")]
 # 来源明细（<产线>/压缩来源.csv）：压缩记录覆盖的全量表行，供网站展开查看各年份长宽高
-SOURCE_ROW_COLUMNS = ["DIMENSION-ID", "MAKE", "MODEL", "版本", "结构", "CAB", "BED"]
+SOURCE_ROW_COLUMNS = ["DIMENSION-ID", "MAKE", "MODEL", "版本", "结构", "CAB", "BED", "SHAPE", "候选", "原因", "规则ID", "车系", "标准MODEL", "车身形式", "标准版本"]
 SOURCE_COLUMNS = ["压缩类型", "记录序号", *SOURCE_ROW_COLUMNS, "YEAR", *DIMENSION_SOURCES.values()]
 CODE_COLUMN = "CODE"
 ATOM_KEY = ["压缩类型", "MAKE", "MODEL", "YEAR", "VERSION", "CONST", "CAB", "BED_FT", "BACKSIZE"]
@@ -218,10 +218,23 @@ def apply_codes(tables: dict[str, pd.DataFrame], mapping: dict[tuple[str, str, s
     for key in ("non_pickup_high", "pickup_high"):
         table = tables[key]
         prefixes = [mapping.get((region, name_key(make), name_key(model))) for make, model in zip(table["MAKE"], table["MODEL"])]
+        # 仅由独立成员来源构成的展示组合没有自己的车型代码。保留成员身份，不借用首个成员代码。
+        sources = tables.get("sources")
+        if sources is not None and any(prefix is None for prefix in prefixes):
+            kind = "皮卡" if key == "pickup_high" else "非皮卡"
+            grouped = sources.loc[sources["压缩类型"] == kind].groupby("记录序号")["MODEL"].agg(set)
+            for idx, (make, model) in enumerate(zip(table["MAKE"], table["MODEL"])):
+                if prefixes[idx] is not None or "/" not in model:
+                    continue
+                members = engine.split_model_expression(model)
+                groups = {engine.model_combo_group(make, member) for member in members}
+                if (len(groups) == 1 and grouped.get(idx + 1) == set(members)
+                        and all((region, name_key(make), name_key(member)) in mapping for member in members)):
+                    prefixes[idx] = ""
         missing = sorted({f"{make} {model}" for make, model, prefix in zip(table["MAKE"], table["MODEL"], prefixes) if prefix is None})
         if missing:
             raise CompressionError(f"{line} 车型不在 02.代码映射 {region} 车型编码映射中：{missing[:20]}")
-        table.insert(0, CODE_COLUMN, [prefix + year_code(year) for prefix, year in zip(prefixes, table["YEAR"])])
+        table.insert(0, CODE_COLUMN, [prefix + year_code(year) if prefix else "" for prefix, year in zip(prefixes, table["YEAR"])])
 
 
 def load_merge_rules(data_dir: Path = DATA_DIR) -> MergeRules:
@@ -471,6 +484,25 @@ def compress_line(
         raise CompressionError(f"{line} 没有可压缩的行（检查 最终尺码/年份区间 等字段映射）")
 
     atom_export = engine.export_table(atom_df)
+    literal_names = set(zip(atom_export["MAKE"], atom_export["MODEL"]))
+
+    def member_basis(make, model):
+        if "/" not in model:
+            return "单车型"
+        members = engine.split_model_expression(model)
+        groups = {engine.model_combo_group(make, member) for member in members}
+        if len(members) < 2 or len(groups) != 1:
+            return "原始车型名"
+        if (make, model) in literal_names:
+            return "组合原始记录·待拆分"
+        return "独立成员组合"
+
+    for table_key in ("non_pickup_high", "pickup_high"):
+        table = tables[table_key]
+        if not table["MODEL"].str.contains("/", regex=False).any():
+            continue
+        table["成员口径"] = [member_basis(make, model) for make, model in zip(table["MAKE"], table["MODEL"])]
+
     checks: dict[str, pd.DataFrame] = {}
     kinds = atom_export["压缩类型"].map(engine.normalize_text) if not atom_export.empty else pd.Series(dtype=str)
     if not tables["non_pickup_high"].empty:
@@ -490,6 +522,26 @@ def compress_line(
             f"{line} 销量原子与压缩原子不一致：仅销量 {len(sales_keys - export_keys)}，仅压缩 {len(export_keys - sales_keys)}"
         )
     sales_audit: dict[str, dict] = {}
+    if region == "US":
+        frame = frame.copy()
+        audi = frame["MAKE"].eq("Audi") & frame["MODEL"].isin([
+            "A6", "A6/S6", "A6/S6/RS6", "A6 Sportback e-tron", "A6 e-tron",
+            "A6 e-tron/S6 e-tron", "A6 allroad quattro", "RS6", "S6 e-tron",
+        ])
+        if audi.any():
+            subset = frame.loc[audi]
+            frame.loc[audi, "车系"] = "A6"
+            frame.loc[audi, "标准MODEL"] = subset["MODEL"].replace({
+                "A6 Sportback e-tron": "A6 e-tron", "A6 allroad quattro": "A6 allroad",
+            })
+            body = subset["结构"].replace({"Sedan": "三厢轿车", "Wagon": "旅行车"})
+            body.loc[subset["MODEL"].str.contains("e-tron")] = "Sportback（运动掀背）"
+            body.loc[subset["版本"].eq("Avant")] = "Avant（旅行车）"
+            frame.loc[audi, "车身形式"] = body
+            version = subset["版本"].replace("Avant", "").copy()
+            version.loc[subset["MODEL"].eq("A6 allroad quattro")] = "quattro"
+            frame.loc[audi, "标准版本"] = version
+            frame = frame.fillna("")
     sources: list[pd.DataFrame] = []
     for kind, key in (("非皮卡", "non_pickup_high"), ("皮卡", "pickup_high")):
         table = tables[key]
@@ -506,7 +558,21 @@ def compress_line(
         record_dims = record_dimensions(hits, dimensions, table)
         for column in DIMENSION_COLUMNS:
             table[column] = record_dims[column]
-        sources.append(record_sources(hits, frame, kind))
+        detail = record_sources(hits, frame, kind)
+        unavailable = table["BACKSIZE"].astype(str).str.contains("无可用尺码", regex=False)
+        if unavailable.any():
+            summaries = []
+            grouped = {number: group for number, group in detail.groupby("记录序号")}
+            for number in table.index:
+                labels = []
+                if unavailable.loc[number] and number + 1 in grouped:
+                    for candidate, reason in grouped[number + 1][["候选", "原因"]].itertuples(index=False, name=None):
+                        label = " ".join(filter(None, [candidate, reason])) if reason else "来源待核"
+                        if label not in labels:
+                            labels.append(label)
+                summaries.append("；".join(labels))
+            table.insert(table.columns.get_loc("BACKSIZE"), "未配原因", summaries)
+        sources.append(detail)
     tables["sources"] = pd.concat(sources, ignore_index=True)
     apply_size_format(tables, frame, field_profile, size_format)
     exported_log = engine.export_table(log_df)

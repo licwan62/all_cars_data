@@ -1,16 +1,9 @@
-# Codex Project Rules
+# 03.车形分类核定 · shape-classification
 
-1. Read `STARTUP.md` before planning or modifying files. Follow milestone order; default to Phase 0.
-2. Treat the user's existing vehicle database as immutable. Never edit, migrate, overwrite, normalize in place, or delete source files. Preserve original hashes.
-3. `BODY_TYPE` is descriptive and must not be directly mapped to `COVER_SHAPE`; `COVER_SHAPE` is never an asserted fitment or SKU mapping.
-4. Do not hallucinate dimensions, URLs, image licenses, proof, model years, or verification status. Missing or conflicting evidence must remain visible.
-5. Always bind evidence to exact make/model/model-year/generation/body-variant/market when known; never blend Mustang II Coupe and Hatchback or cross generations implicitly.
-6. Implement Python CLI with deterministic offline fixtures and tests before large-scale web collection. Network is opt-in, rate-limited, logged, cached, and license-aware.
-7. `VERIFIED` requires actual evidence gate validation and is not permission to publish fitment. Never fabricate high confidence.
-8. Work in small reviewable increments. For each phase, summarize changed files, executed commands, outcomes, limitations and next steps.
-9. Keep secrets in environment variables, never in source or logs. Respect copyright, website terms, API quotas, and robots policies.
-10. If the existing repository contains its own AGENTS.md, reconcile instructions instead of blindly overwriting it.
+基于 01 尺寸库与 02 分类审核，使用 `data/核定车形基线.csv`、基线来源、区域代理规则和尺寸参考生成当前车形、参考尺寸及研究队列。日常重建沿用核定依据。
 
-## 首次构建
+新增几何研究时查 [研究约定](STARTUP.md) 和 `data/cover_shape/`。绑定市场、车型年、代际和车身版本；描述字段 `BODY_TYPE` 不能直接推出 `COVER_SHAPE`。冲突与缺证据保持可见；核定几何分类与实车适配分别记录。联网研究按任务显式启动，保留出处和原始资料。
 
-核定车形基线.csv承接原已发布的非代理核定事实，附来源登记；不是重新研究结果。正式生成只读该维护基线、现行规则及上游output，不依赖旧output或其他节点artifact。
+正式接口的 `SHAPE` 及备选值使用中文。研究缓存保留原代码；经典乘用车按 `data/cover_shape/classic_profiles.csv` 的车型、车身结构及完整年份段核对。古董车、圆润翼子板车、大型经典车是车罩外形；原车身结构另列保存。
+
+[业务页面](车形核定与尺寸参考.html) · [集中接口及清单](../../json/shape-classification/) · [仓库运行约定](../../AGENTS.md)

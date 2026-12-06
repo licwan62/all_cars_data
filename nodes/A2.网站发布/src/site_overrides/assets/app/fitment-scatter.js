@@ -74,20 +74,25 @@
         rule.segments.forEach(segment=>bandData.push({value:[convert(segment.from),convert(segment.to),interval.from-.5,interval.to+.5],color:segment.color}));
         bandData.push({value:[convert(rule.upper),convert(rule.upper),interval.from-.5,interval.to+.5],line:true,label:index===0?`${rule.size} 上限 ${num(convert(rule.upper))}`:""});
       }));
+      const css=getComputedStyle(host);
+      const token=(key,fallback)=>css.getPropertyValue(key).trim()||fallback;
+      const ink=token("--t-text","#334155"), muted=token("--t-muted","#52627d");
+      const gridLine=token("--t-line","#dae1e9"), panel=token("--t-panel","#fff");
+      const axisStyle={nameTextStyle:{color:ink},axisLine:{lineStyle:{color:gridLine}}};
       const points=data.points.map((p,index)=>({value:[convert(p.lengthMm),p.year,p.value],pointIndex:index,recordKey:p.record.recordKey,dimensionId:p.record.dimensionId,
-        symbol:p.value===null?"diamond":"circle",symbolSize:S.diameter(p.value,data.max,largest),itemStyle:{color:p.value===null?"#94a3b8":p.value===0?"#ffffff":input.color?.(p.record)||"#2468b4",opacity:p.value===0?1:p.value===null?0.6:0.7,borderColor:p.value===0?(input.color?.(p.record)||"#2468b4"):"#fff",borderWidth:p.value===0?1.5:1}})).sort((a,b)=>(b.value[2]??-1)-(a.value[2]??-1));
+        symbol:p.value===null?"diamond":"circle",symbolSize:S.diameter(p.value,data.max,largest),itemStyle:{color:p.value===null?"#94a3b8":p.value===0?panel:input.color?.(p.record)||"#2468b4",opacity:p.value===0?1:p.value===null?0.6:0.7,borderColor:p.value===0?(input.color?.(p.record)||"#2468b4"):panel,borderWidth:p.value===0?1.5:1}})).sort((a,b)=>(b.value[2]??-1)-(a.value[2]??-1));
       const lengths=data.points.map(p=>convert(p.lengthMm));
       if(state.overlay)data.overlays.forEach(r=>lengths.push(convert(r.displayStart),convert(r.upper+50)));
       const min=lengths.length?Math.min(...lengths):0,max=lengths.length?Math.max(...lengths):1,pad=Math.max((max-min)*.05,convert(20));
-      chart.setOption({animation:false,grid:{left:innerWidth<=760?51:65,right:30,top:32,bottom:44},xAxis:{type:"value",min:min-pad,max:max+pad,name:`车长（${unit.toUpperCase()}）`,nameLocation:"middle",nameGap:28,axisLabel:{fontSize:11,formatter:v=>num(Math.round(v*10)/10)},splitLine:{lineStyle:{color:"#e9eef5"}}},yAxis:{type:"value",inverse:true,min:Number.isFinite(from)?from-.5:"dataMin",max:Number.isFinite(to)?to+.5:"dataMax",minInterval:1,splitNumber:8,name:"年份",nameLocation:"middle",nameGap:36,axisLabel:{fontSize:11,formatter:v=>Number.isInteger(v)?String(v):""},splitLine:{lineStyle:{color:"#edf1f6"}}},
+      chart.setOption({animation:false,grid:{left:innerWidth<=760?51:65,right:30,top:32,bottom:44},xAxis:{...axisStyle,type:"value",min:min-pad,max:max+pad,name:`车长（${unit.toUpperCase()}）`,nameLocation:"middle",nameGap:28,axisLabel:{color:muted,fontSize:11,formatter:v=>num(Math.round(v*10)/10)},splitLine:{lineStyle:{color:gridLine}}},yAxis:{...axisStyle,type:"value",inverse:true,min:Number.isFinite(from)?from-.5:"dataMin",max:Number.isFinite(to)?to+.5:"dataMax",minInterval:1,splitNumber:8,name:"年份",nameLocation:"middle",nameGap:36,axisLabel:{color:muted,fontSize:11,formatter:v=>Number.isInteger(v)?String(v):""},splitLine:{lineStyle:{color:gridLine}}},
         tooltip:{show:false},
-        dataZoom:[{type:"inside",yAxisIndex:0,filterMode:"none",zoomOnMouseWheel:"ctrl",moveOnMouseWheel:false,...(state.zoom||{})},{type:"slider",yAxisIndex:0,orient:"vertical",right:2,top:32,bottom:44,width:12,filterMode:"none",labelFormatter:v=>String(Math.round(v)),...(state.zoom||{})}],
+        dataZoom:[{type:"inside",yAxisIndex:0,filterMode:"none",zoomOnMouseWheel:"ctrl",moveOnMouseWheel:false,...(state.zoom||{})},{type:"slider",textStyle:{color:ink},backgroundColor:panel,borderColor:gridLine,yAxisIndex:0,orient:"vertical",right:2,top:32,bottom:44,width:12,filterMode:"none",labelFormatter:v=>String(Math.round(v)),...(state.zoom||{})}],
         series:[{id:"fitment-scatter-rules",type:"custom",silent:true,z:0,clip:true,encode:{x:[0,1],y:[2,3]},data:bandData,renderItem:(p,api)=>{
           const item=bandData[p.dataIndex],a=api.coord([api.value(0),api.value(2)]),b=api.coord([api.value(1),api.value(3)]),grid=p.coordSys;
-          if(item.line){const top=Math.max(grid.y,a[1]),bottom=Math.min(grid.y+grid.height,b[1]);if(bottom<=top)return null;const children=[{type:"line",shape:{x1:a[0],y1:top,x2:a[0],y2:bottom},style:{stroke:"#64748b",lineWidth:1,lineDash:[4,4],opacity:.65}}];const alignRight=a[0]>grid.x+grid.width*.65;if(item.label&&bottom-top>35)children.push({type:"text",style:{x:a[0]+(alignRight?-4:4),y:top+3,text:item.label,align:alignRight?"right":"left",fill:"#52627d",fontSize:10}});return {type:"group",children};}
+          if(item.line){const top=Math.max(grid.y,a[1]),bottom=Math.min(grid.y+grid.height,b[1]);if(bottom<=top)return null;const children=[{type:"line",shape:{x1:a[0],y1:top,x2:a[0],y2:bottom},style:{stroke:muted,lineWidth:1,lineDash:[4,4],opacity:.65}}];const alignRight=a[0]>grid.x+grid.width*.65;if(item.label&&bottom-top>35)children.push({type:"text",style:{x:a[0]+(alignRight?-4:4),y:top+3,text:item.label,align:alignRight?"right":"left",fill:ink,fontSize:10}});return {type:"group",children};}
           const rect=window.echarts.graphic.clipRectByRect({x:a[0],y:Math.min(a[1],b[1]),width:Math.max(0,b[0]-a[0]),height:Math.abs(b[1]-a[1])},grid);
           return rect?{type:"rect",shape:rect,style:{fill:item.color,opacity:R.FITMENT_BAND_OPACITY}}:null;
-        }},{id:"fitment-scatter-points",type:"scatter",z:3,clip:true,encode:{x:0,y:1},data:points,emphasis:{itemStyle:{opacity:1,borderColor:"#172033",borderWidth:2}}}]},{notMerge:true});
+        }},{id:"fitment-scatter-points",type:"scatter",z:3,clip:true,encode:{x:0,y:1},data:points,emphasis:{itemStyle:{opacity:1,borderColor:ink,borderWidth:2}}}]},{notMerge:true});
       if(!data.points.length)el("[data-scatter-status]").textContent="当前年份、配置或尺码范围没有可绘制的记录。";
       details();
     }
@@ -96,7 +101,9 @@
     el("[data-scatter-overlay]").onchange=()=>{state.overlay=el("[data-scatter-overlay]").checked;render();};
     let timer,previousWidth=0;
     const observer=new ResizeObserver(entries=>{const width=entries[0].contentRect.width;if(Math.abs(width-previousWidth)<1)return;previousWidth=width;clearTimeout(timer);timer=setTimeout(render,80);});observer.observe(host);
-    return {update(input){const scope=JSON.stringify([input.from,input.to,input.unit,input.records.map(r=>r.recordKey)]);if(scope!==state.scope){state.zoom=null;state.scope=scope;}state.input=input;render();},preferences(){return {metric:state.metric,size:state.size,overlay:state.overlay};},dispose(){observer.disconnect();clearTimeout(timer);chart.dispose();}};
+    const themeObserver=new MutationObserver(render);
+    themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:["data-car-theme"]});
+    return {update(input){const scope=JSON.stringify([input.from,input.to,input.unit,input.records.map(r=>r.recordKey)]);if(scope!==state.scope){state.zoom=null;state.scope=scope;}state.input=input;render();},preferences(){return {metric:state.metric,size:state.size,overlay:state.overlay};},dispose(){themeObserver.disconnect();observer.disconnect();clearTimeout(timer);chart.dispose();}};
   }
   window.FitmentScatter={create};
 })();

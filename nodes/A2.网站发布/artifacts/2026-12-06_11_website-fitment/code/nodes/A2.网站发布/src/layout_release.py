@@ -1,0 +1,183 @@
+"""Build or publish a presentation-only release against an immutable ECS site snapshot."""
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import tempfile
+from contextlib import ExitStack
+from datetime import datetime
+from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile
+
+from run import PROJECT, ROOT, SRC, RunBatch, sha256, site_file_list, source_hashes
+from content_store import resolve_source
+from tools.acceptance_size_match import serve
+from tools.ecs_site_install import read_release
+from tools.materialize_input_sources import load_config
+from tools.publish_ecs_site import publish_candidate
+from tools.site_layout import apply_layout
+from tools.site_themes import install_themes
+from tools.validate_publish_site import validate_publish_site
+
+
+def prepare(baseline, theme_only=False, match_only=False, shape_only=False, fitment=False, assets=()):
+    raw = (baseline / "release-manifest.json").read_bytes()
+    original = read_release(raw)
+    work = ROOT / "work/website"
+    work.mkdir(parents=True, exist_ok=True)
+    sources = source_hashes()
+    with ExitStack() as stack:
+        tmp = stack.enter_context(tempfile.TemporaryDirectory(prefix="layout-", dir=work))
+        staged = Path(tmp) / "car"
+        for name, expected in original["files"].items():
+            source = baseline / "car" / name
+            if sha256(source) != expected:
+                raise ValueError(f"Baseline SHA mismatch: {name}")
+            dest = staged / name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, dest)
+        shape_path = ROOT / "json/shape-classification/COVER_SHAPE.json"
+        batch = None
+        if assets:
+            for name in assets:
+                if not re.fullmatch(r"[\w.-]+\.(?:css|js)", name):
+                    raise ValueError(f"Invalid app asset: {name}")
+                dest = staged / "assets/app" / name
+                if not dest.is_file():
+                    raise ValueError(f"Missing baseline asset: {name}")
+                shutil.copyfile(PROJECT / "src/site_overrides/assets/app" / name, dest)
+            versions = {name.encode(): sha256(staged / "assets/app" / name)[:12].encode() for name in assets}
+            pattern = rb"(assets/app/(" + b"|".join(map(re.escape, versions)) + rb"))(?:\?v=[\w.-]+)?(?=[\"'])"
+            for page in staged.rglob("*.html"):
+                before = page.read_bytes()
+                after = re.sub(pattern, lambda m: m[1] + b"?v=" + versions[m[2]], before)
+                if before != after:
+                    page.write_bytes(after)
+            charts = {"updated_assets": list(assets)}
+        elif match_only or shape_only or fitment:
+            assets = PROJECT / "src/site_overrides/assets/app"
+            changed_assets = ("viewer.js", "size-evolution.js", "workspace-layout.css", "fitment-scatter.js", "batch-fitment-report.js", "model-compare.js")
+            if fitment:
+                changed_assets = ("viewer.js", "viewer.css", "viewer-rules.js", "batch-fitment-data.js", "workspace-layout.css")
+            for name in changed_assets:
+                shutil.copyfile(assets / name, staged / "assets/app" / name)
+            for page in staged.glob("*.html"):
+                html = page.read_text("utf8")
+                for name in changed_assets:
+                    html = re.sub(r"(assets/app/" + re.escape(name) + r")(?:\?v=[\w.-]+)?(?=[\"'])",
+                                  lambda m: m[1] + "?v=" + sha256(assets / name)[:12], html)
+                if html != page.read_text("utf8"):
+                    page.write_text(html, "utf8")
+            charts = {"match_layout": True, "themed_pages": install_themes(staged)}
+            if fitment:
+                from tools.site_fitment_update import apply
+                from tools.site_shape_update import update_shapes
+                batch = stack.enter_context(RunBatch.create(PROJECT / "artifacts", "website-fitment", PROJECT / "data"))
+                published = json.loads((staged / "data/generated/size-match-data.json").read_bytes())
+                if published.get("shape_source", {}).get("sha256") != sha256(shape_path):
+                    charts.update(update_shapes(staged, shape_path))
+                charts.update(apply(staged, batch, Path(tmp), set(charts.get("changed_shape_ids", ()))))
+                install_themes(staged)
+            if shape_only:
+                from tools.site_shape_update import update_shapes
+                charts.update(update_shapes(staged, shape_path))
+                shutil.copyfile(PROJECT / "src/site_overrides/us-a6-family.html", staged / "us-a6-family.html")
+                install_themes(staged)
+        else:
+            charts = {"themed_pages": install_themes(staged)} if theme_only else apply_layout(staged)
+        summary = validate_publish_site(staged)
+        server, root_url = serve(staged.parent)
+        url = root_url + "car/"
+        try:
+            test = PROJECT / "tests/acceptance/store_layout_browser.cjs"
+            browser = subprocess.run(["node", str(test), url], text=True, encoding="utf8",
+                                     stdout=subprocess.PIPE, check=True)
+            checks = json.loads(browser.stdout)
+            theme_test = PROJECT / "tests/acceptance/site_themes.cjs"
+            checks["themes"] = json.loads(subprocess.check_output(["node", str(theme_test), url], encoding="utf8"))
+        finally:
+            server.shutdown()
+            server.server_close()
+        if source_hashes() != sources or (baseline / "release-manifest.json").read_bytes() != raw:
+            raise ValueError("Inputs changed during layout acceptance")
+        files = site_file_list(staged)
+        with ExitStack() as recording:
+            if batch is None:
+                batch = recording.enter_context(RunBatch.create(PROJECT / "artifacts", "website-layout", PROJECT / "data"))
+            if fitment:
+                from run import verify_inputs
+                verify_inputs({ROOT / p: d for p, d in charts["inputs"].items()})
+            batch.input(baseline / "release-manifest.json", "ecs-release-manifest.json")
+            if charts.get("shape_source_sha256"):
+                if sha256(shape_path) != charts["shape_source_sha256"]:
+                    raise ValueError("SHAPE input changed during acceptance")
+                batch.input(shape_path)
+            archive = batch.extra("website.zip", compress=False)
+            with ZipFile(archive, "x", compression=ZIP_DEFLATED, compresslevel=4) as bundle:
+                for item in files:
+                    bundle.write(staged / item["path"], item["path"])
+            data = json.loads((staged / "data/generated/size-match-data.json").read_bytes())
+            candidate = dict(parent_manifest=sha256(baseline / "release-manifest.json"), origin=data["origin"],
+                             files=files, archive=sha256(archive), sources=sources, charts=charts,
+                             browser=checks, validation=summary)
+            batch.output("网站界面候选.json").write_text(json.dumps(candidate, ensure_ascii=False), encoding="utf8")
+            batch.finish({"status": "passed", "basis": "ecs-release", "site_files": len(files)})
+            print(batch.directory.resolve())
+
+
+def publish(directory):
+    directory = directory.resolve()
+    if directory.parent != (PROJECT / "artifacts").resolve():
+        raise ValueError("Expected an A2 artifact batch")
+    run = json.loads((directory / "run.json").read_bytes())
+    item = next(i for i in run["outputs"] if i["file"] == "网站界面候选.json")
+    record = resolve_source(ROOT, item["artifact_file"])
+    if sha256(record) != item["sha256"]:
+        raise ValueError("Layout candidate manifest SHA mismatch")
+    candidate = json.loads(record.read_bytes())
+    if candidate["charts"].get("inputs"):
+        from run import verify_inputs
+        verify_inputs({ROOT / p: d for p, d in candidate["charts"]["inputs"].items()})
+    digest = candidate.get("charts", {}).get("shape_source_sha256")
+    if digest and sha256(ROOT / "json/shape-classification/COVER_SHAPE.json") != digest:
+        raise ValueError("SHAPE has changed since acceptance")
+    if source_hashes() != candidate["sources"]:
+        raise ValueError("Website sources changed since layout acceptance")
+    entry = next(i for i in run["extra_records"] if i["file"] == "extra/website.zip")
+    archive = resolve_source(ROOT, entry["artifact_file"])
+    if sha256(archive) != candidate["archive"] or entry["sha256"] != candidate["archive"]:
+        raise ValueError("Layout release archive SHA mismatch")
+    with tempfile.TemporaryDirectory(prefix="website-layout-release-") as tmp:
+        site = Path(tmp)
+        with ZipFile(archive) as bundle:
+            names = bundle.namelist()
+            if len(names) != len(candidate["files"]) or set(names) != {f["path"] for f in candidate["files"]}:
+                raise ValueError("Archive inventory differs from the validated candidate")
+            for name in names:
+                (site / name).resolve().relative_to(site.resolve())
+            bundle.extractall(site)
+        if site_file_list(site) != candidate["files"]:
+            raise ValueError("Extracted layout release differs from the validated files")
+        target = load_config(PROJECT / "data/pipeline.yaml")["ecs_publish"]
+        result = publish_candidate(site, target, candidate["files"], parent_manifest=candidate["parent_manifest"])
+    report = ROOT / "reports/website" / (datetime.now().strftime("%Y%m%d-%H%M%S-%f") + "-publish.json")
+    report.parent.mkdir(parents=True, exist_ok=True)
+    report.write_text(json.dumps({"ecs": {"status": "published", "destination": target["url"], "result": result},
+                                  "batch": directory.name, "baseline": candidate["parent_manifest"],
+                                  "charts": candidate["charts"], "browser": candidate["browser"]},
+                                 ensure_ascii=False, indent=2), encoding="utf8")
+    print(report)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=("build-layout", "build-themes", "build-match", "build-shapes", "build-fitment", "publish-layout"))
+    parser.add_argument("directory", type=Path)
+    parser.add_argument("--assets", nargs="+", help="With build-layout, update only the named app assets and their HTML version references")
+    args = parser.parse_args()
+    if args.action != "publish-layout":
+        prepare(args.directory.resolve(), theme_only=args.action == "build-themes", match_only=args.action == "build-match", shape_only=args.action == "build-shapes", fitment=args.action == "build-fitment", assets=args.assets)
+    else:
+        publish(args.directory)
+

@@ -292,6 +292,9 @@ def build_report(region: str, output_dir: Path) -> str:
     lines += ["", "## 尺码规则", "",
               f"规则：`{relative(rule_path)}`；参数：`{relative(parameters_path)}`（当前版本由 `data/当前规则.yaml` 指定）。", ""]
     lines += ru_rules_text(parameters) if region == "RU" else size_matcher_rules_text(region, rules, parameters)
+    from shape_exclusions import policy
+    exclusion = policy()
+    lines.append(f"- {'、'.join(exclusion['shapes'])} 排除匹配及发货尺码 {'、'.join(exclusion['sizes'])}。按原有条件在剩余尺码中重新匹配。")
     ids = rule_ids(rules)
     check_rule_ids(region, output_dir, frame, set(ids))
     lines += ["", f"### 规则表（{len(rules)} 条）", ""]
@@ -316,6 +319,8 @@ def shape_adjustment_text(frame, rules, parameters):
     base = analysis.SizeMatcher(parameters, rules).apply(inputs)
     adjusted, audit = adjust(base, parameters, rules, config=config)
     matched, gray_audit = apply_gray_matching(adjusted, parameters, rules)
+    from shape_exclusions import rematch
+    matched = rematch(matched, "US", parameters, rules)
     if matched["自动尺码"].tolist() != frame["自动尺码"].tolist():
         raise ValueError("US 尺码报告重算与当前全量表不一致，请先重建 US 结果")
     gray_lines = ["", "## 同车型灰区", "",
@@ -324,7 +329,7 @@ def shape_adjustment_text(frame, rules, parameters):
     if not config["enabled"]:
         return ["", "## SHAPE 版型调整提醒", "",
                 f"调整规则：`{relative(CONFIG)}`；**当前已停用（enabled: false）**。", "",
-                "SHAPE仅作为展示与研究标签；SHAPE调整记录数为0。", "", *gray_lines]
+                "3X 版型调整记录数为 0。车形禁配规则独立生效。", "", *gray_lines]
     lines = ["", "## SHAPE 版型调整提醒", "",
              f"调整规则：`{relative(CONFIG)}`；基础规则七字段保持不变，先基础匹配，再执行调整。", "",
              f"启用：{config['enabled']}；SHAPE：{', '.join(config['shapes'])}；结构：{', '.join(config['structures'])}；"
@@ -366,6 +371,7 @@ def size_rules_payload(region: str) -> dict:
     rules = read_csv(rule_path)
     parameters = read_csv(parameters_path)
     tolerance = float(parameter_value(parameters, "余量长容差"))
+    from shape_exclusions import policy
     headers = [*rules.columns, RULE_ID_COLUMN]
     return {
         "schema_version": SCHEMA_VERSION,
@@ -377,6 +383,7 @@ def size_rules_payload(region: str) -> dict:
         "parameters_file": relative(parameters_path),
         "parameters_sha256": content_sha256(parameters_path),
         "length_unit": "mm",
+        "shape_exclusions": policy(),
         "length_tolerance_mm": int(tolerance) if tolerance.is_integer() else tolerance,
         "headers": headers,
         "rules": [dict(zip(headers, [*row, rule])) for row, rule in zip(rules.values.tolist(), rule_ids(rules))],

@@ -26,6 +26,22 @@ HTML_MANIFEST = "html_manifest.json"
 TEMPLATE = Path(__file__).with_name("node_html_template.html")
 
 
+REPORT_UI = (Path(__file__).with_name("node_report_ui.css"), Path(__file__).with_name("node_report_ui.js"))
+
+
+def navigation_entries(root, nodes):
+    entries = []
+    for node in sorted(nodes, key=lambda n: n["path"]):
+        if not node.get("html_output"):
+            continue
+        path = node_page(root, node)
+        folder = Path(node["path"]).name
+        code, _, name = folder.partition(".")
+        entries.append({"id": node["id"], "code": code, "name": name or path.stem,
+                        "page": path.relative_to(root).as_posix()})
+    return entries
+
+
 def pattern_board_module(root):
     return runpy.run_path(str(root / 'nodes/F0.定制分析/src/pattern_board.py'))
 
@@ -86,6 +102,8 @@ def context(root, node, nodes):
     info = {
         "node": node, "state": state, "warnings": warnings,
         "template_sha256": sha256(template_for(root, node)),
+        "ui_sha256": {file.name: sha256(file) for file in REPORT_UI},
+        "node_links": navigation_entries(root, nodes),
         "manifest": manifest, "sources": sources, "rules": rules,
         "children": [{"id": n["id"], "path": n["path"], "lifecycle": n.get("lifecycle", "active")}
                      for n in nodes if n.get("parent") == node["id"]],
@@ -174,6 +192,11 @@ def build_node(root, node, nodes):
                                   "archive": Path(os.path.relpath(root / "流水线状态.html", html_path.parent)).as_posix()}}
         serialized = json.dumps(display, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c").replace("&", "\\u0026")
         html = template_for(root, node).read_text(encoding="utf-8").replace("__REPORT_DATA__", serialized)
+        config = {**display["navigation"], "entries": info["node_links"], "id": node["id"]}
+        nav_json = json.dumps(config, ensure_ascii=False).replace("<", "\\u003c")
+        css, js = (file.read_text(encoding="utf-8") for file in REPORT_UI)
+        html = html.replace("</head>", "<style>" + css + "</style><script>" + js + "</script></head>", 1)
+        html = html.replace("<body>", "<body><script>mountNodeNavigation(" + nav_json + ")</script>", 1)
         if 'pattern_board' in info:
             for item in info['pattern_board']['sources']:
                 batch.input(root / item['file'], 'pattern-board/' + Path(item['file']).name)

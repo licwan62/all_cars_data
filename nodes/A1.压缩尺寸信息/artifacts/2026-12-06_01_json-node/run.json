@@ -1,0 +1,397 @@
+{
+  "schema_version": 2,
+  "batch": "nodes/A1.压缩尺寸信息/artifacts/2026-12-06_01_json-node",
+  "version": "20261206_01",
+  "description": "json-node",
+  "created_at": "2026-12-06T00:42:05+08:00",
+  "finished_at": "2026-12-06T00:42:58+08:00",
+  "command": [
+    "run_json_node.py",
+    "--node",
+    "size-compression"
+  ],
+  "inputs": [
+    {
+      "node": "size-calculation",
+      "path": "nodes/A0.尺码计算",
+      "version": "20261206_03",
+      "file": "EU/全量/全量表.json",
+      "versioned_file": "EU/全量/全量表-20261206_02.json",
+      "artifact_file": "nodes/A0.尺码计算/artifacts/2026-12-06_02_json-node/output/EU/全量/全量表-20261206_02.json",
+      "sha256": "efeb6090a289fdbbe4ad8aa814768bc2e26d61e2b5fb4a4895888b99a8b2bdbf"
+    },
+    {
+      "node": "size-calculation",
+      "path": "nodes/A0.尺码计算",
+      "version": "20261206_03",
+      "file": "RU/全量/全量表.json",
+      "versioned_file": "RU/全量/全量表-20261206_02.json",
+      "artifact_file": "nodes/A0.尺码计算/artifacts/2026-12-06_02_json-node/output/RU/全量/全量表-20261206_02.json",
+      "sha256": "48b4f2892fd262369b88486873322e4e7741dd4dfdb975b4e63783660756eca0"
+    },
+    {
+      "node": "size-calculation",
+      "path": "nodes/A0.尺码计算",
+      "version": "20261206_03",
+      "file": "US/全量/全量表.json",
+      "versioned_file": "US/全量/全量表-20261206_02.json",
+      "artifact_file": "nodes/A0.尺码计算/artifacts/2026-12-06_02_json-node/output/US/全量/全量表-20261206_02.json",
+      "sha256": "6f23c7ecbb6a680224de379058fe389b77685d4ca39d34b18efeb15b77fe164f"
+    },
+    {
+      "node": "size-calculation",
+      "path": "nodes/A0.尺码计算",
+      "version": "20261206_03",
+      "file": "US/店铺/店铺全量_HNT.json",
+      "versioned_file": "US/店铺/店铺全量_HNT-20261206_02.json",
+      "artifact_file": "nodes/A0.尺码计算/artifacts/2026-12-06_02_json-node/output/US/店铺/店铺全量_HNT-20261206_02.json",
+      "sha256": "31b4ec396722d8562de36a649e2917f1bf6b179a38dfd5a5830e3c387a10f9c9"
+    },
+    {
+      "node": "size-calculation",
+      "path": "nodes/A0.尺码计算",
+      "version": "20261206_03",
+      "file": "US/店铺/店铺全量_TM.json",
+      "versioned_file": "US/店铺/店铺全量_TM-20261206_02.json",
+      "artifact_file": "nodes/A0.尺码计算/artifacts/2026-12-06_02_json-node/output/US/店铺/店铺全量_TM-20261206_02.json",
+      "sha256": "d171fcf3a67b2a09e051a7a4bebe9d32793df6ea4b6072d9e2fd07cdfe24e8cd"
+    },
+    {
+      "node": "size-calculation",
+      "path": "nodes/A0.尺码计算",
+      "version": "20261206_03",
+      "file": "US/店铺/店铺全量_TM_拆分.json",
+      "versioned_file": "US/店铺/店铺全量_TM_拆分-20261206_02.json",
+      "artifact_file": "nodes/A0.尺码计算/artifacts/2026-12-06_02_json-node/output/US/店铺/店铺全量_TM_拆分-20261206_02.json",
+      "sha256": "370ce5a400bda2b22ba9a8164967ea75c3155613d055c87368a33396e1b63e12"
+    },
+    {
+      "node": "code-mapping",
+      "path": "nodes/02.代码映射",
+      "version": "20261117_03",
+      "file": "车型编码映射.json",
+      "versioned_file": "车型编码映射-20261117_02.json",
+      "artifact_file": "nodes/02.代码映射/artifacts/2026-11-17_02_json-node/output/车型编码映射-20261117_02.json",
+      "sha256": "8adc0e52752200122f3306c6f29681d53c27714cb3f6ca60eb1992a2e15a470d"
+    }
+  ],
+  "rules": {
+    "data_dir": "nodes/A1.压缩尺寸信息/data",
+    "git_commit": "3840d9ea5aa592b65828675155eabb6ffa33b0b5",
+    "copied": [
+      "data/车型组合.tsv"
+    ],
+    "files": [
+      {
+        "file": "data/ssh发布.yaml",
+        "sha256": "19cc2cfa1c3ebec79b142121ece46e245443cb01d5d6575bd4c2d6c9dde9bb82",
+        "raw_sha256": "6b96bd3cf9ffaee060947861e3512cdcbc1793e1f16f50787d0be04432f88056",
+        "bytes": 236
+      },
+      {
+        "file": "data/产线.yaml",
+        "sha256": "8e8a070a261d0c402f3b8d45ede084cc66d053bcd69c777c5b5553c7779c4ddb",
+        "raw_sha256": "bfe5617fcae2d0710eff312d25085fc4ad3f87e4d6b9862ff502115ad84a1188",
+        "bytes": 1164
+      },
+      {
+        "file": "data/合并规则.yaml",
+        "sha256": "bcedbd27c92bf3f60cebb887438286d08ce2cd7cb8fe6b3f9e00eb00f7d64c88",
+        "raw_sha256": "6dbfdb3f37fa5d8a76a3ff0456e606238179deeb66d8e68868b7c6aae78d3310",
+        "bytes": 694
+      },
+      {
+        "file": "data/字段映射.yaml",
+        "sha256": "866eced706ec5e5235cc9f7f8db2f41ea612cbae3c5a58eca7c675f19d72a86f",
+        "raw_sha256": "faa266434882d96a072181f3b5ca1d77388e56e556d5bdf0df8b7fd5ac2a686c",
+        "bytes": 700
+      },
+      {
+        "file": "data/车型组合.tsv",
+        "sha256": "282bbeea4bec2444e7dcae7c192aead8c4fee60bc27ab003e1f36b77ab0b88cb",
+        "raw_sha256": "33889b4916cb80aff74d9f8cc517cb955ccf300b0989fb35464a16f818b6a39f",
+        "bytes": 461,
+        "artifact_file": "nodes/A1.压缩尺寸信息/artifacts/2026-12-05_02_json-node/rules/data/车型组合.tsv"
+      }
+    ]
+  },
+  "code": {
+    "git_commit": "3840d9ea5aa592b65828675155eabb6ffa33b0b5",
+    "files": [
+      {
+        "file": "lib/artifact_batch.py",
+        "sha256": "fa1a63cdd17366ec9f2f9ed2c136ce0eaea81befd77d3b2e4d6ef8abe482a5d7"
+      },
+      {
+        "file": "lib/content_store.py",
+        "sha256": "318074dae395569eb9e01c468cba9f072303a40d40303afd9d22f3643d682930"
+      },
+      {
+        "file": "lib/cover_shape_contract.py",
+        "sha256": "5783dda3dcb3e9452f71006f8257517e844448889825b6211b0459b74443cfa5",
+        "artifact_file": "nodes/03.车形分类核定/artifacts/2026-12-05_02_json-node/code/lib/cover_shape_contract.py"
+      },
+      {
+        "file": "lib/cover_shape_names.py",
+        "sha256": "c947762fe53a526f21c6d439eb82920831671f691ed3965bb05a303d5a42f941",
+        "artifact_file": "nodes/03.车形分类核定/artifacts/2026-12-06_01_json-node/code/lib/cover_shape_names.py"
+      },
+      {
+        "file": "lib/full_table_schema.py",
+        "sha256": "72ca5b6f20db4cbaa7f0d528d9f7a37eabbf294fc706dabffd59a713c58b74b4"
+      },
+      {
+        "file": "lib/id_scheme.py",
+        "sha256": "15fe6b656434986a57bf037cc885632b1efdea66571f92c4139e5a47bc4e4a44"
+      },
+      {
+        "file": "lib/json_interface.py",
+        "sha256": "5aae24c8f28b512f2b593d4ee40a837b264c295b5f63b335fee893034a6edbd1",
+        "artifact_file": "nodes/A2.网站发布/artifacts/2026-12-05_01_website-layout/code/lib/json_interface.py"
+      },
+      {
+        "file": "lib/materials.py",
+        "sha256": "6bc0d0f60c9ee6a3e53f237a68572ab596116cdb8ba5059057e09e743ff5b139"
+      },
+      {
+        "file": "lib/model_identity.py",
+        "sha256": "b1bcc25d2b8ab6110083e030f9acf555dbfe6689f742cd021aa30465edac5872"
+      },
+      {
+        "file": "lib/model_members.py",
+        "sha256": "c2a80869017ba2a68e73f7eb754ce6f0714b74a55be743b657bb4a4c7b7ae6e8"
+      },
+      {
+        "file": "lib/node_html.py",
+        "sha256": "27a8202876cbca64a6badc7352c54649000ab41dba73f220133a8cc51b58391c",
+        "artifact_file": "nodes/00.自动化尺寸抓取器/artifacts/2026-12-05_01_html-result/code/lib/node_html.py"
+      },
+      {
+        "file": "lib/node_paths.py",
+        "sha256": "278bd0fc0d8468be7a6130a3f92a423b075e329a011c1ee2bf1f7ac6b1a61783"
+      },
+      {
+        "file": "lib/pipeline_contract.py",
+        "sha256": "0e43c0763737043207e57a2dfbb811aed0798182d9964891b01adc6de1d23d84"
+      },
+      {
+        "file": "lib/regional_size_common.py",
+        "sha256": "18da1f56f69fa04d53de595e691fecb81f604bb1b6db667a787e443097c26725"
+      },
+      {
+        "file": "lib/rules_snapshot.py",
+        "sha256": "7eb9f174b1ca80b93522c22af54b7dfbf32b099f04b4361530f29ad3514b18b6"
+      },
+      {
+        "file": "lib/vehicle_doors.py",
+        "sha256": "7946ad372a20d7fb2709095d8e3fa1ce9211b3769bf622dbbb509dba9b6f4ceb"
+      },
+      {
+        "file": "nodes/A1.压缩尺寸信息/src/__init__.py",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "file": "nodes/A1.压缩尺寸信息/src/ambiguity.py",
+        "sha256": "bed24a70ff249dbd4bcf14ccb375d36275bc21af5c36c4d6427ec3714343077d"
+      },
+      {
+        "file": "nodes/A1.压缩尺寸信息/src/publish_ssh.py",
+        "sha256": "e376e33fcf53e8958960fdcd17ad571160741b49364fd9e10e18c448848b13a4"
+      },
+      {
+        "file": "nodes/A1.压缩尺寸信息/src/run.py",
+        "sha256": "c9c0d583f4918024946bb1d2f03d55d3f99f1d654d5c2a27242778c7d174529b",
+        "artifact_file": "nodes/A1.压缩尺寸信息/artifacts/2026-12-05_05_json-node/code/nodes/A1.压缩尺寸信息/src/run.py"
+      },
+      {
+        "file": "nodes/A1.压缩尺寸信息/src/sizechart/check_atom.py",
+        "sha256": "07b87ec1af32298b647f77bef681039e7fd40f8c8bc5edf9d918edce1c7002c8",
+        "artifact_file": "nodes/A1.压缩尺寸信息/artifacts/2026-12-05_02_json-node/code/nodes/A1.压缩尺寸信息/src/sizechart/check_atom.py"
+      },
+      {
+        "file": "nodes/A1.压缩尺寸信息/src/sizechart/field_profile.py",
+        "sha256": "02c5f10e9ddfd90b6d5fc0f8519bec3ae573b3d9272f470b6693f7d6014aa9c1"
+      },
+      {
+        "file": "nodes/A1.压缩尺寸信息/src/sizechart/non_pickup_validation.py",
+        "sha256": "d8565d03c56dfc1649ba3a35472b8b75d29951fead071b7f517a7ee3bd18a64d"
+      },
+      {
+        "file": "nodes/A1.压缩尺寸信息/src/sizechart/process_tsv.py",
+        "sha256": "3fae10c580c30043f744a5478dc0956140ffaa391ae626b544802abbd4972b37",
+        "artifact_file": "nodes/A1.压缩尺寸信息/artifacts/2026-12-05_02_json-node/code/nodes/A1.压缩尺寸信息/src/sizechart/process_tsv.py"
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "file": "US/压缩尺码表.json",
+      "versioned_file": "US/压缩尺码表-20261206_01.json",
+      "artifact_file": "nodes/A1.压缩尺寸信息/artifacts/2026-12-06_01_json-node/output/US/压缩尺码表-20261206_01.json",
+      "content_reference": true,
+      "sha256": "c4c2876515b68bce94fd504259642d62b7dc2b6a439d569886431891a9c40def",
+      "bytes": 394438,
+      "rows": 1725
+    },
+    {
+      "file": "US/压缩尺码表_皮卡.json",
+      "versioned_file": "US/压缩尺码表_皮卡-20261206_01.json",
+      "artifact_file": "nodes/A1.压缩尺寸信息/artifacts/2026-12-05_05_json-node/output/US/压缩尺码表_皮卡-20261205_05.json",
+      "content_reference": true,
+      "sha256": "5e1f9503ea1e4e4d57a315479aa6424c812f48e8afdf403cc78d919faa8dbb8f",
+      "bytes": 36904,
+      "rows": 147
+    },
+    {
+      "file": "US/压缩来源.json",
+      "versioned_file": "US/压缩来源-20261206_01.json",
+      "artifact_file": "nodes/A1.压缩尺寸信息/artifacts/2026-12-06_01_json-node/output/US/压缩来源-20261206_01.json",
+      "content_reference": true,
+      "sha256": "66fc5039c66ddce907cdf198a3a12827423bb15a8732d2a2d75cc68c8c03d316",
+      "bytes": 1090721,
+      "rows": 6361
+    },
+    {
+      "file": "HNT/压缩尺码表.json",
+      "versioned_file": "HNT/压缩尺码表-20261206_01.json",
+      "artifact_file": "nodes/A1.压缩尺寸信息/artifacts/2026-12-06_01_json-node/output/HNT/压缩尺码表-20261206_01.json",
+      "content_reference": true,
+      "sha256": "ca6c7cdad2f88f9a1097e455e9fd27fcd8f6f86e7a9ea320d96419e1eeba1f15",
+      "bytes": 363707,
+      "rows": 1557
+    },
+    {
+      "file": "HNT/压缩尺码表_皮卡.json",
+      "versioned_file": "HNT/压缩尺码表_皮卡-20261206_01.json",
+      "artifact_file": "nodes/A1.压缩尺寸信息/artifacts/2026-12-05_05_json-node/output/HNT/压缩尺码表_皮卡-20261205_05.json",
+      "content_reference": true,
+      "sha256": "44fd23aa871a75e5950b1328753e364d9cd39c1afcc78588c2be58a30714854a",
+      "bytes": 34852,
+      "rows": 137
+    },
+    {
+      "file": "HNT/压缩来源.json",
+      "versioned_file": "HNT/压缩来源-20261206_01.json",
+      "artifact_file": "nodes/A1.压缩尺寸信息/artifacts/2026-12-06_01_json-node/output/HNT/压缩来源-20261206_01.json",
+      "content_reference": true,
+      "sha256": "ccdbc1ae9d1fcfcdd2d600909206f55fcbf3ea041a07a81dd48631b16d7ff9ec",
+      "bytes": 1092442,
+      "rows": 6364
+    },
+    {
+      "file": "TM/压缩尺码表.json",
+      "versioned_file": "TM/压缩尺码表-20261206_01.json",
+      "artifact_file": "nodes/A1.压缩尺寸信息/artifacts/2026-12-06_01_json-node/output/TM/压缩尺码表-20261206_01.json",
+      "content_reference": true,
+      "sha256": "052bc29d91fff9dcd3820bd5bc07b167cbcdc977a1674ac66dc06a41a75b8aa7",
+      "bytes": 367592,
+      "rows": 1582
+    },
+    {
+      "file": "TM/压缩尺码表_皮卡.json",
+      "versioned_file": "TM/压缩尺码表_皮卡-20261206_01.json",
+      "artifact_file": "nodes/A1.压缩尺寸信息/artifacts/2026-12-05_05_json-node/output/US/压缩尺码表_皮卡-20261205_05.json",
+      "content_reference": true,
+      "sha256": "5e1f9503ea1e4e4d57a315479aa6424c812f48e8afdf403cc78d919faa8dbb8f",
+      "bytes": 36904,
+      "rows": 147
+    },
+    {
+      "file": "TM/压缩来源.json",
+      "versioned_file": "TM/压缩来源-20261206_01.json",
+      "artifact_file": "nodes/A1.压缩尺寸信息/artifacts/2026-12-06_01_json-node/output/TM/压缩来源-20261206_01.json",
+      "content_reference": true,
+      "sha256": "d8adebb4149e296187c8b5327b9e4e2430f7c1fa28625f641af5b3686c14e6d2",
+      "bytes": 1092495,
+      "rows": 6362
+    },
+    {
+      "file": "TM_拆分/压缩尺码表.json",
+      "versioned_file": "TM_拆分/压缩尺码表-20261206_01.json",
+      "artifact_file": "nodes/A1.压缩尺寸信息/artifacts/2026-12-06_01_json-node/output/TM_拆分/压缩尺码表-20261206_01.json",
+      "content_reference": true,
+      "sha256": "fcdc0b523c19fa91911c9d3bed9307b1c8df2c59a90b366624d290a8389f75a1",
+      "bytes": 291397,
+      "rows": 1155
+    },
+    {
+      "file": "TM_拆分/压缩尺码表_皮卡.json",
+      "versioned_file": "TM_拆分/压缩尺码表_皮卡-20261206_01.json",
+      "artifact_file": "nodes/A1.压缩尺寸信息/artifacts/2026-12-05_05_json-node/output/TM_拆分/压缩尺码表_皮卡-20261205_05.json",
+      "content_reference": true,
+      "sha256": "5d25d09d7ffd59ed2b6c6d6a45bbe2f154e2f76825339d4164168e62073e8049",
+      "bytes": 11266,
+      "rows": 38
+    },
+    {
+      "file": "TM_拆分/压缩来源.json",
+      "versioned_file": "TM_拆分/压缩来源-20261206_01.json",
+      "artifact_file": "nodes/A1.压缩尺寸信息/artifacts/2026-12-06_01_json-node/output/TM_拆分/压缩来源-20261206_01.json",
+      "content_reference": true,
+      "sha256": "84fcd46e773eb9e2641e80edce3f333102259bd2c0302880efc5e981c34d0040",
+      "bytes": 1065956,
+      "rows": 6352
+    },
+    {
+      "file": "EU/压缩尺码表.json",
+      "versioned_file": "EU/压缩尺码表-20261206_01.json",
+      "artifact_file": "nodes/A1.压缩尺寸信息/artifacts/2026-12-05_05_json-node/output/EU/压缩尺码表-20261205_05.json",
+      "content_reference": true,
+      "sha256": "1e04e83f72604860f407c8cceca58dc38b75a197d92f1d9356959793bacaf31b",
+      "bytes": 1174475,
+      "rows": 5256
+    },
+    {
+      "file": "EU/压缩尺码表_皮卡.json",
+      "versioned_file": "EU/压缩尺码表_皮卡-20261206_01.json",
+      "artifact_file": "nodes/A1.压缩尺寸信息/artifacts/2026-12-05_05_json-node/output/EU/压缩尺码表_皮卡-20261205_05.json",
+      "content_reference": true,
+      "sha256": "5886d5cc1fe12853a0320d61bc58d4c226929173611a96a507fe7cf79d29a589",
+      "bytes": 269227,
+      "rows": 1163
+    },
+    {
+      "file": "EU/压缩来源.json",
+      "versioned_file": "EU/压缩来源-20261206_01.json",
+      "artifact_file": "nodes/A1.压缩尺寸信息/artifacts/2026-12-06_01_json-node/output/EU/压缩来源-20261206_01.json",
+      "content_reference": true,
+      "sha256": "d78dfa7a643b8cfe0e12bf668a101b769f86b1e202af67569805b9e1202c3ba1",
+      "bytes": 5522265,
+      "rows": 29595
+    },
+    {
+      "file": "RU/压缩尺码表.json",
+      "versioned_file": "RU/压缩尺码表-20261206_01.json",
+      "artifact_file": "nodes/A1.压缩尺寸信息/artifacts/2026-12-06_01_json-node/output/RU/压缩尺码表-20261206_01.json",
+      "content_reference": true,
+      "sha256": "bc8a3cdba366357cf586724e1102fef51ada355266dad5e2fcf6fd03f78b816c",
+      "bytes": 1510963,
+      "rows": 7085
+    },
+    {
+      "file": "RU/压缩尺码表_皮卡.json",
+      "versioned_file": "RU/压缩尺码表_皮卡-20261206_01.json",
+      "artifact_file": "nodes/A1.压缩尺寸信息/artifacts/2026-12-05_05_json-node/output/RU/压缩尺码表_皮卡-20261205_05.json",
+      "content_reference": true,
+      "sha256": "6780d391e44d3ff03f35b0002b12c611dfcc7270a53a9f7496ff74f4a6001cc3",
+      "bytes": 87534,
+      "rows": 401
+    },
+    {
+      "file": "RU/压缩来源.json",
+      "versioned_file": "RU/压缩来源-20261206_01.json",
+      "artifact_file": "nodes/A1.压缩尺寸信息/artifacts/2026-12-06_01_json-node/output/RU/压缩来源-20261206_01.json",
+      "content_reference": true,
+      "sha256": "66e8d2300c070960d203dfe6213bd0786d4c2de0ddf0d40a6c8e401cc0c6f2d6",
+      "bytes": 2400243,
+      "rows": 13645
+    }
+  ],
+  "extras": [],
+  "extra_records": [],
+  "status": {
+    "status": "passed",
+    "transport": "json",
+    "engine": "isolated-native-adapter"
+  }
+}

@@ -72,6 +72,8 @@ def build_eu(artifact: Path, shapes: pd.DataFrame) -> tuple[pd.DataFrame, dict[s
     pd.DataFrame({"atom_record_id": [f"{item}|ATOM_YEAR=0" for item in dims["DIMENSION-ID"]], "预估销量": [0] * len(dims)}).to_csv(work / "原子销量.csv", index=False, encoding="utf-8-sig", lineterminator="\n")
     result, _ = analysis.calculate(work, config_dir=EU_CONFIG.parameters.parent, rules_path=EU_CONFIG.rules, parameters_path=EU_CONFIG.parameters, body_path=work / "车形分类.csv", sales_path=work / "原子销量.csv", include_analysis=True, trim_source=None)
     result["DIMENSION-ID"] = result["DIMENSION-ID"].map(lambda value: f"{value} EU")
+    from shape_exclusions import rematch
+    result = rematch(result, "EU", read(EU_CONFIG.parameters), read(EU_CONFIG.rules))
     result = result.drop(columns=["TRIM"])  # 只有 US 有 TRIM 匹配环节
     report = {"rows": len(result), "sales_total": 0, "sales_policy": "zero placeholder; no EU sales fact", "shape_policy": "coverage candidate", "low_confidence_shapes": int(shapes["置信度"].eq("low").sum())}
     return result, report

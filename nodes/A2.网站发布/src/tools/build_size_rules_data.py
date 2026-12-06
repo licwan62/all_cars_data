@@ -108,6 +108,8 @@ def from_json(source_dir: Path, manifest: dict) -> tuple[dict, dict[str, list[di
         rows = [{header: cell_text(rule.get(header, "")) for header in headers} for rule in payload["rules"]]
         rows = [row for row in rows if any(row.values())]
         regions[region] = {"file": name, "headers": headers, "rows": rows, "length_tolerance": payload.get("length_tolerance_mm")}
+        if "shape_exclusions" in payload:
+            regions[region]["shape_exclusions"] = payload["shape_exclusions"]
     shelf = json.loads(read_verified_text(source_dir, manifest, SHELF_FILE))
     stores = {str(store): [{"匹配尺码": cell_text(i["匹配尺码"]), "发货尺码": cell_text(i["发货尺码"])} for i in items]
               for store, items in shelf["stores"].items()}

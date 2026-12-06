@@ -41,7 +41,7 @@ const base=args.url||'http://127.0.0.1:1998/',out=args.out||'output/playwright/s
       await page.locator('[data-scatter-overlay]').check();assert.ok((await option()).rules.length);
     });
     await check('store mappings and missing metrics do not invent fitment or sales',async()=>{
-      await page.goto(href('HNT'));await ready();assert.ok((await option()).rules.length);await tapPoint();assert.match(await page.locator('[data-scatter-records]').innerText(),/匹配尺码.*→ 发货/);
+      await page.goto(href('TM'));await ready();assert.ok((await option()).rules.length);await tapPoint();assert.match(await page.locator('[data-scatter-records]').innerText(),/匹配尺码.*→ 发货/);
       await page.goto(href('EU',[['nonpick','BMW','7']]));await ready();let o=await option();assert.ok(o.points.every(p=>p.value[2]===null&&p.symbol==='diamond'));assert.ok(o.rules.length);
       await page.selectOption('[data-scatter-metric]','sales');o=await option();assert.ok(o.points.every(p=>p.value[2]===null));assert.match(await page.locator('[data-scatter-status]').innerText(),/数值缺失/);
     });

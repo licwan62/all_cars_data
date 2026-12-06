@@ -89,7 +89,8 @@ def read_rules(path: Path, default_length_margin: float = DEFAULT_LENGTH_MARGIN_
 
 
 def match_ru_sizes(
-    vehicles: pd.DataFrame, rules: pd.DataFrame, parameters: dict[str, float]
+    vehicles: pd.DataFrame, rules: pd.DataFrame, parameters: dict[str, float],
+    *, restricted=None, blocked_sizes=(),
 ) -> pd.DataFrame:
     """Match each vehicle to the smallest same-category rule that covers all dimensions.
 
@@ -98,16 +99,20 @@ def match_ru_sizes(
     required = ["分类", "L-MM", "W-MM", "H-MM"]
     analysis._require_columns(vehicles, required, "RU 全量基础表")
     by_category = {category: group for category, group in rules.groupby("分类", sort=False)}
+    eligible = rules.loc[~rules["亚马逊尺码"].isin(blocked_sizes) & ~rules["发货尺码"].isin(blocked_sizes)]
+    restricted_pools = dict(tuple(eligible.groupby("分类", sort=False)))
     matched: list[dict[str, object]] = []
-    for _, vehicle in vehicles.iterrows():
+    for index, vehicle in vehicles.iterrows():
         category = str(vehicle["分类"]).strip()
         length, width, height = (pd.to_numeric(vehicle[column], errors="coerce") for column in ["L-MM", "W-MM", "H-MM"])
         if pd.isna(length) or pd.isna(width) or pd.isna(height):
             matched.append({"自动尺码": "数据不全", "OZON尺码": "", "发货尺码": "", "自动长度余量": "", "候选": "", "原因": "数据不全", "相差数值": "", analysis.RULE_ID_COLUMN: ""})
             continue
-        pool = by_category.get(category)
+        excluded = restricted is not None and restricted.at[index]
+        pool = (restricted_pools if excluded else by_category).get(category)
         if pool is None:
-            matched.append({"自动尺码": "无可用尺码", "OZON尺码": "", "发货尺码": "", "自动长度余量": "", "候选": "", "原因": "无同分类规则", "相差数值": "", analysis.RULE_ID_COLUMN: ""})
+            reason = "车形排除 4 系列" if excluded and category in by_category else "无同分类规则"
+            matched.append({"自动尺码": "无可用尺码", "OZON尺码": "", "发货尺码": "", "自动长度余量": "", "候选": "", "原因": reason, "相差数值": "", analysis.RULE_ID_COLUMN: ""})
             continue
         fits = pool.loc[
             (pool["长_mm"] >= length)
@@ -233,7 +238,11 @@ def main() -> int:
             sales_ids = set(sales["DIMENSION-ID"])
             sales_snapshot_fallback = True
         base = build_ru_full_base(dimensions, sales)
-        matched = match_ru_sizes(base, rules, parameters)
+        from shape_exclusions import SOURCE, policy, restricted_rows
+        batch.input(SOURCE)
+        exclusion = policy()
+        restricted = restricted_rows(base, "RU", exclusion["shapes"])
+        matched = match_ru_sizes(base, rules, parameters, restricted=restricted, blocked_sizes=exclusion["sizes"])
         result = base.copy()
         result = pd.concat([result, matched], axis=1)
         split = analysis.DEFAULT_OUTPUT_COLUMNS.index("自动尺码") + 1

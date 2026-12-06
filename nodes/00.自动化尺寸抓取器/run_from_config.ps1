@@ -264,7 +264,7 @@ try {
             $codeFiles = @(
                 $scriptPath,
                 (Join-Path $PSScriptRoot "run_from_config.ps1"),
-                (Join-Path $PSScriptRoot "playwright_browser_bridge.js"),
+                (Join-Path $PSScriptRoot "browser/playwright_browser_bridge.js"),
                 (Join-Path $PSScriptRoot "powershell/QClaw.Runtime.psm1"),
                 (Join-Path $PSScriptRoot "src/load_fitment_config.py"),
                 (Join-Path $PSScriptRoot "src/merge_partition_tables.py")

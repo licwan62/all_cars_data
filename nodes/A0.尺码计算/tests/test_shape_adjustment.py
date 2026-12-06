@@ -26,7 +26,7 @@ def run(**kwargs):
     return base, result, audit, rules
 
 
-@pytest.mark.parametrize("structure,shape", [("Hatchback", "SPORT_LIFTBACK"), ("Fastback", "LOW_FASTBACK"), ("Liftback", "SPORT_LIFTBACK")])
+@pytest.mark.parametrize("structure,shape", [("Hatchback", "运动掀背"), ("Hatchback", "SPORT_LIFTBACK"), ("Fastback", "LOW_FASTBACK"), ("Liftback", "SPORT_LIFTBACK")])
 def test_low_sloped_body_changes_size_and_preserves_base_fields(structure, shape):
     base, result, audit, rules = run(structure=structure, shape=shape)
     assert result.iloc[0]["自动尺码"] == "3M"
@@ -63,8 +63,10 @@ def test_disabled_report_is_explicit(monkeypatch):
     base, parameters, rules, config, shapes = fixture()
     config["enabled"] = False
     monkeypatch.setattr(shape_adjustment, "load_config", lambda: config)
+    base["SHAPE"] = shapes.iloc[0]["SHAPE"]
     text = "\n".join(report.shape_adjustment_text(base, rules, parameters))
-    assert "当前已停用" in text and "调整记录数为0" in text
+    assert "当前已停用" in text and "3X 版型调整记录数为 0" in text
+    assert "车形禁配规则独立生效" in text
 
 
 def test_missing_or_duplicate_exact_shape_fails():

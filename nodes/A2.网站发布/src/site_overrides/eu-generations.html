@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EU 车型代际 · 尺码配对</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f6;color:#203943;font:14px/1.5 system-ui,sans-serif}main{max-width:1600px;margin:auto;padding:24px}a{color:#096454}h1{margin:8px 0 16px;font-size:26px}header,footer{display:flex;gap:10px;align-items:center;flex-wrap:wrap}input,select,button{height:36px;border:1px solid #b9cbcc;border-radius:5px;background:white;padding:0 10px;font:inherit;color:inherit}input{width:min(320px,100%)}label{display:flex;align-items:center;gap:6px}#status{margin-left:auto;color:#48656b}.sheet{overflow:auto;background:white;max-height:74vh;margin:12px 0;border:1px solid #c8d5d6}table{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}th,td{padding:6px 9px;text-align:left;border-bottom:1px solid #e1e9e9;white-space:nowrap}thead th{position:sticky;top:0;background:#e2eceb;z-index:1}.child{background:#f7f9fa;color:#425c64}.child td:first-child{padding-left:26px}.toggle{height:auto;border:0;background:none;padding:0;color:#075e53;text-align:left;font-weight:600;cursor:pointer}.flag{color:#874b0b}.note{white-space:normal}footer{justify-content:flex-end}button:disabled{opacity:.5}@media(max-width:650px){main{padding:10px}#status{margin-left:0}}
+</style>
+<main><a href="size-match.html">← 尺码配对</a><h1>EU 车型代际</h1>
+<header><input id="query" type="search" aria-label="搜索品牌、车型、代际" placeholder="搜索品牌、车型、代际"><label>核对范围<select id="scope"><option value="all">全部代际</option><option value="2">优先待核 · 涉及车形或尺码差异</option><option value="1">全部待核</option></select></label><span id="status" role="status">加载中…</span></header>
+<div class="sheet"><table><thead><tr><th>品牌 / 车型</th><th>代际 / 配置</th><th>实际年份段</th><th>长 mm</th><th>宽 mm</th><th>高 mm</th><th>车形</th><th>尺码</th><th>核对</th></tr></thead><tbody></tbody></table></div>
+<footer><button id="prev">上一页</button><span id="pages"></span><button id="next">下一页</button></footer></main>
+<script>
+const el=id=>document.getElementById(id);
+const body=document.querySelector("tbody");
+let data, page=0;
+const toggled=new Set();
+const words={swb:"短轴",mwb:"中轴",lwb:"长轴",highroof:"高顶",lowroof:"低顶",midroof:"中顶",prefl:"改款前",facelift:"改款后"};
+function cell(row,text){const td=row.insertCell();td.textContent=text;return td}
+function shapes(row,codes){const td=cell(row,codes.map(c=>data.labels[c]?.label||c||"待核").join(" / "));td.title=codes.join(" / ")}
+function render(){
+  if(!data)return;
+  const terms=el("query").value.trim().toLowerCase().split(/\s+/);
+  const list=data.groups.filter(g=>(el("scope").value==="all"||g.review>=Number(el("scope").value))&&terms.every(t=>[g.make,g.model,g.gen,...g.aliases].join(" ").toLowerCase().includes(t)));
+  const total=Math.ceil(list.length/40);page=Math.max(0,Math.min(page,total-1));
+  body.replaceChildren();
+  for(const g of list.slice(page*40,page*40+40)){
+    const diff=g.shapes.length>1||g.sizes.length>1;
+    const open=toggled.has(g)?!diff:diff;
+    const row=body.insertRow(), button=document.createElement("button");
+    button.className="toggle";button.textContent=(open?"▾ ":"▸ ")+g.make+" "+g.model;
+    button.setAttribute("aria-expanded",open);button.onclick=()=>{if(toggled.has(g))toggled.delete(g);else toggled.add(g);render()};
+    cell(row,"").append(button);cell(row,g.gen||"代际缺失");g.summary.forEach(x=>cell(row,x));shapes(row,g.shapes);cell(row,g.sizes.join(" / "));
+    cell(row,g.review===2?"优先待核":g.review?"待核":"").className="flag";
+    if(open){
+      if(g.aliases.length){
+        const note=cell(body.insertRow(),"");note.colSpan=9;note.className="note flag";
+        const evidence=document.createElement("details"),title=document.createElement("summary");
+        title.textContent="核对来源 · 同一尺寸组另见 "+g.aliases.join("、");evidence.append(title);
+        for(const [id,labels] of Object.entries(g.refs)){
+          const line=document.createElement("div");line.textContent=id+" · "+labels.join(" / ");evidence.append(line);
+        }
+        note.append(evidence);
+      }
+      for(const [config,shape,size,...summary] of g.configs){
+        const r=body.insertRow();r.className="child";cell(r,"↳");cell(r,config.replace(/\b[a-z]+\b/gi,s=>words[s.toLowerCase()]||s)||"配置未注明");summary.forEach(x=>cell(r,x));shapes(r,[shape]);cell(r,size);cell(r,"");
+      }
+    }
+  }
+  el("prev").disabled=page===0;el("next").disabled=page+1>=total;el("pages").textContent=total?(page+1)+" / "+total:"0 / 0";el("status").textContent=list.length.toLocaleString()+" 组";
+}
+for(const id of ["query","scope"])el(id).oninput=()=>{page=0;render()};
+el("prev").onclick=()=>{page--;render()};el("next").onclick=()=>{page++;render()};
+fetch("data/generated/eu-generations.json").then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(payload=>{data=payload;data.groups.sort((a,b)=>b.review-a.review||a.make.localeCompare(b.make)||a.model.localeCompare(b.model)||a.gen.localeCompare(b.gen));render()}).catch(()=>el("status").textContent="数据加载失败，请刷新重试");
+</script></html>

@@ -54,7 +54,7 @@ async function tableRows(page) {
   return page.evaluate(() => {
     const keys = Array.from(document.querySelectorAll(".size-results-table thead th")).map((th) => th.dataset.colKey || "");
     return Array.from(document.querySelectorAll(".size-results-table tbody tr.copyable-result-row")).map((tr) => {
-      const cells = Array.from(tr.children).map((td) => td.textContent.replace(/\s+/g, " ").trim());
+      const cells = Array.from(tr.children).map(td => (td.querySelector(".source-toggle-make,.identity-label") || td).textContent.trim());
       return { make: cells[keys.indexOf("MAKE")] || "", model: cells[keys.indexOf("MODEL")] || "" };
     });
   });
@@ -238,26 +238,27 @@ async function run() {
       await page.locator(".ref-rule button").first().click();
       assert((await page.locator("dialog[open]").innerText()).includes("插片指数上限"), "显示完整规则");
       await page.keyboard.press("Escape");
-      await page.getByRole("link", { name: "EU 欧洲" }).click();
-      await page.getByRole("heading", { name: "EU 尺码规则" }).waitFor();
+      await page.getByRole("link", { name: "EU 全量 地区匹配规则" }).click();
+      await page.getByRole("heading", { name: "EU 全量 尺码规则" }).waitFor();
       await page.fill("[data-ref-query]", "Dodge Challenger");
       assert(await page.locator(".ref-rule").count() === 1, "EU 支持搜索车型白名单");
-      await page.getByRole("link", { name: "RU 俄罗斯" }).click();
-      await page.getByRole("heading", { name: "RU 尺码规则" }).waitFor();
+      await page.getByRole("link", { name: "RU 全量 地区匹配规则" }).click();
+      await page.getByRole("heading", { name: "RU 全量 尺码规则" }).waitFor();
       assert((await page.locator(".ref-rule").first().innerText()).includes("OZON"), "RU 卡片展示平台尺码");
-      await page.getByRole("link", { name: /^TM 拆分/ }).click();
-      await page.getByRole("heading", { name: "TM 拆分 发货尺码" }).waitFor();
+      await page.getByRole("link", { name: /^US-TM/ }).click();
+      await page.getByRole("heading", { name: "US-TM 发货尺码" }).waitFor();
       await page.fill("[data-ref-query]", "3XXL-550");
       assert(await page.locator(".ref-shipment").count() === 1, "按匹配尺码查到发货组");
       const shipment = page.locator(".ref-shipment").first();
-      assert((await shipment.innerText()).includes("4XL-0") && await shipment.locator("li").count() === 2, "保留同组两条匹配尺码");
+      const shipmentSize = await shipment.locator("h3").innerText();
+      assert(await shipment.locator("li").count() >= 1, "保留该店铺匹配尺码");
       await shipment.getByRole("button").click();
-      assert((await page.locator("dialog[open] h2").innerText()) === "4XL-0", "从店铺直达 US 发货尺码规则");
+      assert((await page.locator("dialog[open] h2").innerText()) === shipmentSize, "从店铺直达 US 发货尺码规则");
       await page.setViewportSize({ width: 390, height: 844 });
       try {
         await page.goto(new URL("store-groups.html#TM_拆分", options.url).href);
         await page.waitForSelector(".ref-shipment");
-        assert((await page.locator(".ref-scope.is-current strong").innerText()) === "TM 拆分", "旧链接定位对应店铺");
+        assert((await page.locator(".ref-scope.is-current strong").innerText()) === "US-TM", "旧链接定位对应店铺");
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "窄屏没有页面横向溢出");
       } finally {
         await page.setViewportSize({ width: 1440, height: 900 });

@@ -59,19 +59,11 @@ PICKUP_TYPE = "Pickup"
 A0_NODE = "size-calculation"
 # SHAPE（03.车形分类核定 COVER_SHAPE，车罩外形分类，不参与尺码计算）的中文名与说明；
 # 说明取自 03 车型族研究的标签定义（code/qwen_family_research.py LABELS），页面 SHAPE 悬停显示。
-SHAPE_LABELS = {
-    "LOW_FASTBACK": ("低矮溜背", "低矮车身，车顶后部长而连续地下降到车尾"),
-    "LOW_NOTCHBACK": ("低矮阶背", "低矮车身，后窗之后有明显独立尾箱台阶"),
-    "SPORT_LIFTBACK": ("运动掀背", "运动化乘员舱，倾斜的掀背/溜背尾门"),
-    "STANDARD_SEDAN": ("常规三厢", "常规三厢比例，明显行李厢"),
-    "COMPACT_HATCH": ("紧凑两厢", "车长较短、车头短、乘员舱较高、尾部短"),
-    "TALL_BOX": ("高顶厢式", "高且长的车顶、尾部近乎直立（厢式车、MPV、Kia Soul 类）"),
-    "WAGON": ("旅行车", "长车顶、载物舱连续延伸、尾部较直立的旅行车"),
-    "SLOPED_CROSSOVER": ("溜背跨界 SUV", "较高车体、车顶向车尾倾斜的跨界/轿跑 SUV"),
-    "BOXY_SUV": ("方正 SUV", "较高车体、直立车尾、长而高的车顶"),
-    "PICKUP": ("皮卡", "独立驾驶室 + 开放货箱"),
-    "OTHER": ("其他", "以上外形都不合适的特殊车辆"),
-}
+import sys
+sys.path.insert(0, str(ROOT / "lib"))
+from cover_shape_names import PROFILES
+
+SHAPE_LABELS = {label: (label, description) for label, description in PROFILES.values()}
 
 
 def unique_join(values: list[str]) -> str:
@@ -115,6 +107,8 @@ def to_record(row: dict[str, str], line: str, pickup: bool, sources: list[dict[s
         "长度余量": min_margin([source["长度余量"] for source in sources]),
         **{column: row.get(source, "") for column, source in DIMENSIONS.items()},
     }
+    if row.get("成员口径"):
+        values["成员口径"] = row["成员口径"]
     if rule_id:
         values.update({"规则ID": rule_id, "匹配尺码": match_size})
     return {
@@ -233,7 +227,7 @@ def build(source_dir: Path, out_dir: Path, a0_dir: Path = A0_SOURCE) -> dict[str
             if line in CODE_LINES and rows and CODE_COLUMN not in rows[0]:
                 raise ValueError(f"{line}/{name} 缺少 {CODE_COLUMN} 列，请先在 all_cars_data 重新运行并发布 A1")
             for number, row in enumerate(rows, 1):
-                if line in CODE_LINES:
+                if line in CODE_LINES and (row.get(CODE_COLUMN) or row.get("成员口径") != "独立成员组合"):
                     add_vehicle_code(vehicle_codes, row, "pick" if pickup else "nonpick", f"{line}/{name}")
                 pairs = record_sources.pop((SOURCE_KINDS[pickup], number), [])
                 record = to_record(row, line, pickup, [source for _, source in pairs])
@@ -259,7 +253,7 @@ def build(source_dir: Path, out_dir: Path, a0_dir: Path = A0_SOURCE) -> dict[str
     write_json(out_dir / DATA_MANIFEST, {
         "format_version": 4, "columns": FULL_COLUMNS, "views": VIEWS, "default_view": DEFAULT_VIEW,
         "sources": sources, "origin": origin,
-        "shape_labels": {shape: {"label": label, "description": description} for shape, (label, description) in SHAPE_LABELS.items()},
+        "shape_labels": {shape: {"label": label, "description": description, "code": code} for code, (label, description) in PROFILES.items() for shape in (label, code)},
     })
     write_json(out_dir / VEHICLE_CODES_FILE, {
         "format_version": 1, "codes": dict(sorted(vehicle_codes.items())), "origin": origin,

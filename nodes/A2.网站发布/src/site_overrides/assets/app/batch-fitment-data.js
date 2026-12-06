@@ -48,10 +48,11 @@
 
   function parseYears(value) {
     const years = [];
-    for (const span of clean(value).split(/[;；]/)) {
-      const match = span.trim().match(/^(\d{4})(?:\s*[-–—~至]\s*(\d{4}))?$/);
+    for (const span of clean(value).split(/[;/]/)) {
+      const match = span.trim().match(/^(\d{4})(?:\s*[-–—~至]\s*(\d{4}|\d{2}))?$/);
       if (!match) return [];
-      const start = +match[1], end = +(match[2] || match[1]);
+      const start = +match[1];
+      const end = match[2]?.length === 2 ? Math.floor(start / 100) * 100 + Number(match[2]) : Number(match[2] || start);
       if (start < 1886 || end > 2150 || end < start) return [];
       for (let year = start; year <= end; year++) years.push(year);
     }
@@ -93,7 +94,23 @@
   function normalizeVehicle(input, config) {
     const make = makeFor(input["车厂"], config);
     if (!config.vehicleNames) return {input: {...input, "车厂": make}, issue: ""};
-    const all = [...(nameIndex(config.vehicleNames).get(nameKey(input["车型"]))?.values() || [])];
+    const index = nameIndex(config.vehicleNames);
+    let vehicles = index.get(nameKey(input["车型"]));
+    if (!vehicles) {
+      const suffix = clean(input["车型"]).match(/^(.+?)\s+(\d{4}[\d\s/;–—~至-]*)$/);
+      if (suffix) {
+        vehicles = index.get(nameKey(suffix[1]));
+        if (vehicles) {
+          const years = parseYears(suffix[2]);
+          if (!years.length) return {input, issue:"INVALID_YEAR · 请核对车型后的年份"};
+          if (clean(input["年份"]) && years.join() !== parseYears(input["年份"]).join()) {
+            return {input, issue:"YEAR_CONFLICT · 车型后的年份与年份列不一致"};
+          }
+          input = {...input, "车型":suffix[1], "年份":clean(input["年份"]) || suffix[2]};
+        }
+      }
+    }
+    const all = [...(vehicles?.values() || [])];
     const matches = all.filter(vehicle => !make || nameKey(vehicle.make) === nameKey(make));
     if (matches.length === 1) return {input: {...input, "车厂": matches[0].make, "车型": matches[0].model}, issue: ""};
     if (matches.length > 1) return {input, issue: "AMBIGUOUS_NAME · 车型对应多个车厂，请填写车厂"};
@@ -136,26 +153,36 @@
     const normalized = normalizeVehicle(input, config);
     if (normalized.issue) return {issue:normalized.issue, candidates:[], missing:[], members:[]};
     input = normalized.input;
-    records = records.filter(rec => nameKey(rec.make) === nameKey(makeFor(input["车厂"], config)));
+    const make = nameKey(input["车厂"]);
+    records = records.filter(rec => nameKey(rec.make) === make);
     const years = parseYears(input["年份"]);
     const result = (issue, candidates = [], missing = []) => ({issue, candidates, missing, members: []});
     if (!clean(input["车厂"]) || !clean(input["车型"])) return result("MISSING_FIELDS · 请填写车厂与车型");
-    if (!years.length) return result("INVALID_YEAR · 请填写如 2019-2021;2024");
+    if (clean(input["年份"]) && !years.length) return result("INVALID_YEAR · 请填写如 2019-2021;2024");
     const models = modelParts(input["车型"], records);
-    const exact = records.filter(rec => models.includes(key(rec.model)));
+    const allBodies = !clean(input["结构"]);
+    const matchesModel = (rec, model) => key(rec.model) === model ||
+      (allBodies && tokens(rec.model).includes(model));
+    const exact = records.filter(rec => models.some(model => matchesModel(rec, model)));
     if (!exact.length) {
       const query = key(input["车型"]);
       return result("UNKNOWN_MODEL · 请核对车型名称", records.filter(rec => key(rec.model).includes(query) ||
         query.includes(key(rec.model))).slice(0, 25));
     }
-    const overlapping = exact.filter(rec => rec.years.some(year => years.includes(year)));
-    if (!clean(input["结构"])) return result("MISSING_STRUCTURE · 请补充车身；皮卡补充 CAB、BED", overlapping);
+    const overlapping = !years.length ? exact : exact.filter(rec => rec.years.some(year => years.includes(year)));
+
     // “或”分隔完整配置；多车型、多配置必须分别成行以保留对应关系。
     const groups = clean(input["结构"]).split(/\s*(?:或|\s\/\s|\|)\s*/).filter(Boolean);
     if (groups.length > 1 && models.length > 1) return result("AMBIGUOUS_CONFIG · 请分行指定各车型对应的结构", overlapping);
     const matched = [];
     const missing = [];
     for (const model of models) {
+      if (allBodies) {
+        const hits = overlapping.filter(rec => matchesModel(rec, model));
+        for (const year of years) if (!hits.some(rec => rec.years.includes(year))) missing.push(model + " · " + year);
+        matched.push(...hits);
+        continue;
+      }
       for (const group of groups) {
         const matching = overlapping.filter(rec => key(rec.model) === model && structureMatch(rec, group, config));
         const ordinary = matching.filter(rec => !clean(rec.values["版本"]));
@@ -183,7 +210,7 @@
       if (prior && prior.record !== rec && JSON.stringify(prior.record.values) !== JSON.stringify(rec.values)) {
         return result("IDENTITY_CONFLICT · 同一尺寸身份有不同数据", matched);
       }
-      byId.set(id, {id, record: rec, years: rec.years.filter(year => years.includes(year))});
+      byId.set(id, {id, record: rec, years: years.length ? rec.years.filter(year => years.includes(year)) : rec.years});
     }
     return {issue: "", candidates: [], missing: [], members: [...byId.values()]};
   }
@@ -218,6 +245,7 @@
     const published = v["规则ID"] ? (shelf ? v["匹配尺码"] : v["匹配尺码"] || v["自动尺码"]) || "" : "";
     const shipping = v["规则ID"] ? (ru ? v["发货尺码"] : v["自动尺码"]) || "" : "";
     const length = number(v["L-MM"]);
+    const matchingLength = number(v["匹配车长-MM"]) ?? length;
     const lengthLimit = rule => number(rule[ru ? "长_mm" : "长上限"]);
     const withResult = (status, rule, delta, reasons) => ({
       ...member, published, shipping, size, status, ruleId: rule?.["规则ID"] || "", rule: rule || null,
@@ -232,7 +260,22 @@
       return withResult("通过", rule, lengthLimit(rule) - length, []);
     }
 
-    const enabled = region.rows.filter(rule => !Object.hasOwn(rule, "使用") || key(rule["使用"]) === "y");
+    const store = key(source);
+    const exclusion = region.shape_exclusions;
+    const restricted = exclusion?.shapes.includes(clean(v.SHAPE));
+    const denied = new Set(restricted ? exclusion.sizes.map(key) : []);
+    if (restricted) {
+      for (const item of shelf || []) {
+        if (denied.has(key(item["发货尺码"]))) denied.add(key(item["匹配尺码"]));
+      }
+      if (denied.has(key(size))) return withResult("不通过", null, null, [`${v.SHAPE} 排除 4 系列尺码`]);
+    }
+    const hasStoreRules = region.rows.some(rule => store && key(rule["店铺"]) === store);
+    const enabled = region.rows.filter(rule => {
+      const owner = key(rule["店铺"]), flag = key(rule["使用"]);
+      return (hasStoreRules ? owner === store : !owner) && (!flag || flag === "y") &&
+        !denied.has(key(ruleSize(rule))) && !denied.has(key(rule["发货尺码"]));
+    });
     const category = v["分类"];
     if (!category) return withResult("依据不足", null, null, ["缺少车辆分类"]);
     const mapped = mappedSizes(shelf, size);
@@ -248,7 +291,7 @@
     const regular = enabled.filter(rule => !rule["车型白名单"] && poolKey(rule));
     let effective = category;
     const sedans = regular.filter(rule => categories(rule).includes("三厢车")).map(lengthLimit).filter(value => value !== null);
-    if (!ru && category === "三厢车" && length !== null && sedans.length && Math.max(...sedans) < length) effective = "跑车";
+    if (!ru && !hasStoreRules && category === "三厢车" && length !== null && sedans.length && Math.max(...sedans) < length) effective = "跑车";
     const direct = regular.filter(rule => categories(rule).includes(effective));
     const applicable = specials.length ? specials.filter(rule => !rule["分类"] || categories(rule).includes(category)) :
       regular.filter(rule => direct.includes(rule) || (!ru && rule["分类"] && rule["尺码池"] && direct.some(row =>
@@ -264,10 +307,12 @@
       const lower = number(rule["插片指数下限"]);
       const missing = [], failures = [];
       for (const [dataField, ruleField] of limits) {
-        const value = number(v[dataField]), maximum = number(rule[ruleField]);
+        const value = dataField === "L-MM" ? matchingLength : number(v[dataField]), maximum = number(rule[ruleField]);
         if (value === null || maximum === null) missing.push(`缺少 ${dataField} 或 ${ruleField}`);
         else if (value > maximum) failures.push(`${dataField} 超上限 ${maximum}`);
       }
+      const lengthFloor = number(rule["长下限"]);
+      if (lengthFloor !== null && matchingLength !== null && matchingLength < lengthFloor) failures.push(`匹配车长低于下限 ${lengthFloor}`);
       if (lower !== null && number(v["插片指数"]) !== null && number(v["插片指数"]) <= lower) failures.push(`插片指数须大于 ${lower}`);
       if (cap === null) missing.push("缺少长度容差");
       else if (delta > cap) failures.push(`长度余量超过 ${cap} mm`);

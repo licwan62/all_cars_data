@@ -120,6 +120,7 @@ def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Path]:
     monkeypatch.setattr(site, "build_size_rules_data", fake_rules)
     monkeypatch.setattr(site, "build_size_match_code_data", fake_code)
     monkeypatch.setattr(site, "build_vehicle_names", lambda *args: None)
+    monkeypatch.setattr(site, "apply_layout", lambda root: {})
     monkeypatch.setattr(site, "validate_publish_site", fake_validate)
     monkeypatch.setattr(site, "validate_local_css", lambda root: None)
     monkeypatch.setattr(site, "run_size_match_acceptance", lambda root, compressed_dir=None: None)

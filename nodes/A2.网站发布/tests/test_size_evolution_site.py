@@ -71,7 +71,7 @@ class SizeEvolutionSiteTests(unittest.TestCase):
         viewer = (OVERRIDES / "assets" / "app" / "viewer.js").read_text(encoding="utf-8")
         # 可视化由页面开关启用，viewer 仍保留现有检索、复制、SIZE hover 等实现
         self.assertIn("config.evolution", viewer)
-        for existing in ("function copyResultRow", "function bindSizeReferenceHovers", "function renderResultsOutline", "function sizeRuleFor"):
+        for existing in ("function copyResultRow", "function bindSizeReferenceHovers", "function sourceOutlineMarkup", "function sizeRuleFor"):
             self.assertIn(existing, viewer)
 
     def test_injects_only_size_match_page_and_is_idempotent(self) -> None:

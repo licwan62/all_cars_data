@@ -319,7 +319,7 @@ def test_output_names_are_grouped_by_line_without_lossy_suffix():
 def test_run_writes_artifact_and_outputs(tmp_path: Path):
     countries = run_mod.default_lines(lines())
     write_sources(tmp_path / "src", {line: [row(region=region)] for line, region in countries.items()})
-    result = run_mod.run(tmp_path / "src", PROJECT_DIR / "data", tmp_path / "output", tmp_path / "artifacts", workers=1)
+    result = run_mod.run(tmp_path / "src", PROJECT_DIR / "data", tmp_path / "output", tmp_path / "artifacts", workers=1, code_mapping=write_code_mapping(tmp_path / "map.csv", [("US", "Ford", "Focus", "07", "12")]))
     expected = sorted(name for line in countries for name in run_mod.output_names(line).values())
     assert sorted(path.relative_to(tmp_path / "output").as_posix() for path in (tmp_path / "output").rglob("*.csv")) == expected
     artifact = Path(result["artifact"])
@@ -346,18 +346,27 @@ def test_failed_run_leaves_output_untouched(tmp_path: Path):
 
 def test_parallel_run_matches_serial(tmp_path: Path):
     write_sources(tmp_path / "src", {line: [row(region=region), row(year="2020", size="L", region=region)] for line, region in run_mod.default_lines(lines()).items()})
-    run_mod.run(tmp_path / "src", PROJECT_DIR / "data", tmp_path / "serial", tmp_path / "a1", workers=1)
-    run_mod.run(tmp_path / "src", PROJECT_DIR / "data", tmp_path / "parallel", tmp_path / "a2", workers=2)
+    run_mod.run(tmp_path / "src", PROJECT_DIR / "data", tmp_path / "serial", tmp_path / "a1", workers=1, code_mapping=write_code_mapping(tmp_path / "map.csv", [("US", "Ford", "Focus", "07", "12")]))
+    run_mod.run(tmp_path / "src", PROJECT_DIR / "data", tmp_path / "parallel", tmp_path / "a2", workers=2, code_mapping=write_code_mapping(tmp_path / "map.csv", [("US", "Ford", "Focus", "07", "12")]))
     for path in (tmp_path / "serial").rglob("*.csv"):
         assert path.read_bytes() == (tmp_path / "parallel" / path.relative_to(tmp_path / "serial")).read_bytes()
 
 
-def test_ssh_publish_plan_uses_us_manifest_outputs():
+def test_ssh_publish_plan_uses_us_manifest_outputs(tmp_path, monkeypatch):
+    monkeypatch.setattr(publish_ssh, "PROJECT_DIR", tmp_path)
+    output = tmp_path / "output"
+    (output / "US").mkdir(parents=True)
+    files = []
+    for name in ("压缩尺码表.csv", "压缩尺码表_皮卡.csv"):
+        path = output / "US" / name
+        path.write_text("MODEL,YEAR", encoding="utf8")
+        files.append({"file": "US/" + name, "sha256": publish_ssh.sha256(path)})
+    (output / "manifest.json").write_text(json.dumps({"version": "test", "deliverables": files}), encoding="utf8")
     plan = publish_ssh.load_plan(PROJECT_DIR / "data" / "ssh发布.yaml")
     assert plan.host == "qnap-nas"
     assert plan.destination.as_posix() == "/share/Public/PQData/pub_all_cars_data/size_compressed"
     assert [name for _, name, _ in plan.files] == ["压缩尺码表.csv", "压缩尺码表_皮卡.csv"]
-    assert all(path.parent == PROJECT_DIR / "output" / "US" for path, _, _ in plan.files)
+    assert all(path.parent == tmp_path / "output" / "US" for path, _, _ in plan.files)
 
 
 def test_upstream_files_follow_a0_layout():
@@ -461,3 +470,28 @@ def test_nonzero_potential_without_atoms_fails_instead_of_disappearing():
     atoms=run_mod.source_atoms(frame,profile())
     with pytest.raises(run_mod.CompressionError,match="无法展开原子"):
         run_mod.source_atom_sales(frame,atoms,"市场潜力")
+
+
+@pytest.mark.parametrize("conflict", [False, True])
+def test_ck_missing_year_is_expandable_but_real_conflict_blocks(conflict):
+    base = dict(make="Chevrolet", category="皮卡", structure="Pickup", cab="Regular", bed="8")
+    rows = [row(model="C10", year="2000-2015", **base), row(model="K10", year="2000-2013", **base)]
+    if conflict:
+        rows.append(row(model="K10", year="2014", size="XL", **base))
+    result = compress(rows)
+    table = result["pickup_high"]
+    expansion = table[(table.MODEL == "C10/K10") & (table.YEAR == "2000-2015")]
+    assert expansion.empty == conflict
+    assert set(result["sources"].MODEL) == {"C10", "K10"}
+    run_mod.apply_codes(result, {("US","chevrolet","c10"):"0111", ("US","chevrolet","k10"):"0121"}, "US", "US")
+    if not conflict:
+        assert result["pickup_high"].iloc[0]["CODE"] == ""
+
+
+
+def test_audi_legacy_group_blocks_conflicting_expansion():
+    rows = [row(make="Audi", model="A5", year="2010-2015"),
+            row(make="Audi", model="S5", year="2010-2013"),
+            row(make="Audi", model="A5/S5/RS5", year="2014", size="XL")]
+    high = compress(rows)["non_pickup_high"]
+    assert high[(high.MODEL == "A5/S5") & (high.YEAR == "2010-2015")].empty
