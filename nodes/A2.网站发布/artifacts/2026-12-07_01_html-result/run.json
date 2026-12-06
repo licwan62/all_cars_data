@@ -1,0 +1,262 @@
+{
+  "schema_version": 2,
+  "batch": "nodes/A2.网站发布/artifacts/2026-12-07_01_html-result",
+  "version": "20261207_01",
+  "description": "html-result",
+  "created_at": "2026-12-07T00:05:33+08:00",
+  "finished_at": "2026-12-07T00:05:39+08:00",
+  "command": [
+    "build_node_html.py",
+    "--nodes",
+    "compression-scoring,custom-analysis,representative-model,size-analysis,website-publish,sku-clustering"
+  ],
+  "inputs": [
+    {
+      "node": "website-publish",
+      "path": "nodes/A2.网站发布",
+      "version": "20261116_06",
+      "file": "网站构建清单.json",
+      "versioned_file": "网站构建清单-20261116_05.json",
+      "artifact_file": "nodes/A2.网站发布/artifacts/2026-11-16_05_website-build/output/网站构建清单-20261116_05.json",
+      "sha256": "9e30f65ada033aa7cf205a5dfabedcd420aee38bd5882ca21065acaf2610c005"
+    },
+    {
+      "file": "json/website-publish/manifest.json",
+      "artifact_file": "nodes/A2.网站发布/artifacts/2026-11-16_07_html-result/input/data-manifest.json",
+      "sha256": "f56bbb84f7ec37b58910a00f4f15369a8ddc31d18a7499dd03bcc5ef22e7dce3",
+      "copied_because": "json/website-publish/manifest.json 未登记 manifest.json"
+    }
+  ],
+  "rules": {
+    "data_dir": null,
+    "files": []
+  },
+  "code": {
+    "git_commit": "bb7c33fcbfe3203c71792c7b20ecfc0c8720198a",
+    "files": [
+      {
+        "file": "lib/artifact_batch.py",
+        "sha256": "fa1a63cdd17366ec9f2f9ed2c136ce0eaea81befd77d3b2e4d6ef8abe482a5d7"
+      },
+      {
+        "file": "lib/content_store.py",
+        "sha256": "318074dae395569eb9e01c468cba9f072303a40d40303afd9d22f3643d682930"
+      },
+      {
+        "file": "lib/cover_shape_contract.py",
+        "sha256": "5783dda3dcb3e9452f71006f8257517e844448889825b6211b0459b74443cfa5"
+      },
+      {
+        "file": "lib/cover_shape_names.py",
+        "sha256": "c947762fe53a526f21c6d439eb82920831671f691ed3965bb05a303d5a42f941"
+      },
+      {
+        "file": "lib/full_table_schema.py",
+        "sha256": "72ca5b6f20db4cbaa7f0d528d9f7a37eabbf294fc706dabffd59a713c58b74b4"
+      },
+      {
+        "file": "lib/id_scheme.py",
+        "sha256": "15fe6b656434986a57bf037cc885632b1efdea66571f92c4139e5a47bc4e4a44"
+      },
+      {
+        "file": "lib/json_interface.py",
+        "sha256": "5aae24c8f28b512f2b593d4ee40a837b264c295b5f63b335fee893034a6edbd1"
+      },
+      {
+        "file": "lib/materials.py",
+        "sha256": "6bc0d0f60c9ee6a3e53f237a68572ab596116cdb8ba5059057e09e743ff5b139"
+      },
+      {
+        "file": "lib/model_identity.py",
+        "sha256": "b1bcc25d2b8ab6110083e030f9acf555dbfe6689f742cd021aa30465edac5872"
+      },
+      {
+        "file": "lib/model_members.py",
+        "sha256": "c2a80869017ba2a68e73f7eb754ce6f0714b74a55be743b657bb4a4c7b7ae6e8"
+      },
+      {
+        "file": "lib/node_html.py",
+        "sha256": "27a8202876cbca64a6badc7352c54649000ab41dba73f220133a8cc51b58391c"
+      },
+      {
+        "file": "lib/node_paths.py",
+        "sha256": "278bd0fc0d8468be7a6130a3f92a423b075e329a011c1ee2bf1f7ac6b1a61783"
+      },
+      {
+        "file": "lib/pipeline_contract.py",
+        "sha256": "0e43c0763737043207e57a2dfbb811aed0798182d9964891b01adc6de1d23d84"
+      },
+      {
+        "file": "lib/regional_size_common.py",
+        "sha256": "18da1f56f69fa04d53de595e691fecb81f604bb1b6db667a787e443097c26725"
+      },
+      {
+        "file": "lib/rules_snapshot.py",
+        "sha256": "7eb9f174b1ca80b93522c22af54b7dfbf32b099f04b4361530f29ad3514b18b6"
+      },
+      {
+        "file": "lib/vehicle_doors.py",
+        "sha256": "7946ad372a20d7fb2709095d8e3fa1ce9211b3769bf622dbbb509dba9b6f4ceb"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/chart_generator/tsv_to_size_chart_html.py",
+        "sha256": "01d409fcba5d1d17c4de24dd6f636ea1845f4ad58092bc417635d50d2f59b20d"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/layout_release.py",
+        "sha256": "3a2a555875507a546713990b64ab7f772b0c35969c2375e2115e8605824e4c10"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/run.py",
+        "sha256": "3ef960377427d4280e6bbdcc3cad6cdd2b6dc517151b9304447fb57d2c365a95"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/skeleton/tools/build_site.py",
+        "sha256": "ed82d7324da101b7d304432ed5e1675b9947a2a155569062e5a851f990191c4c"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/skeleton/tools/export_xlsx_sources.py",
+        "sha256": "638695f9dcdc15b6d2ab4506e1b7342c943ef0c734354c49f3f703cf9b17712a"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/skeleton/tools/validate_generated_data.py",
+        "sha256": "d5fb805ce117921513c71d08280e42a5d9cfce7674260ba89d4f7ee07333c896"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/__init__.py",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/acceptance_size_match.py",
+        "sha256": "3b9011318f6c41b63a4e96ce5a1307246c31e3015b420195374ec77493c51f90"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/build_publish_site.py",
+        "sha256": "44094c53f7192bbeb4038cff33bd5bc177ea6f19c3e502fbc2329766c1219c7f"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/build_sales_year_data.py",
+        "sha256": "ab592ff4b799d0c010ba11a3a947c8b38be6b2b4001c80bcf5c1090c37d92210"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/build_size_match_code_data.py",
+        "sha256": "92ffb5c469682a726738b7eaea50de35ad5f4c7f3872b0965c7a31ac1aaa19d0"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/build_size_match_data.py",
+        "sha256": "4d671c8976c8646a0d112fbbdf609b47b27a8ed7f2f15599a490cd6ecf1aff90"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/build_size_rules_data.py",
+        "sha256": "08e21a1f97fae952821c7a08b489277e65c30dbf46c6bc8c2d9ab823ae4b131d"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/build_user_size_json.py",
+        "sha256": "f7c7301e027602c646ae10b9a34f21f2f1bc387bbf1d26e8eccdbcdcb274cccc"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/build_vehicle_names.py",
+        "sha256": "b7d7ebee2a518f1dc58d846efd5df0d3612658dc014848a72bec0366b235d3f3"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/ecs_site_install.py",
+        "sha256": "5ab16b418e3a3049f6ef6c8df151562ed21c92f3107e7675c6e1bc1b0baa1ecd"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/eu_generations.py",
+        "sha256": "23364bf291bd2451f18d94cdde751bb1791303c003a9f6c9acbc79d343942fdd"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/export_csv_sources.py",
+        "sha256": "0f2fd66ae287db930a9aa1f9791aa5878295fe452a2024b1c4b5dc70d41ee3c2"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/export_user_size_json_tables.py",
+        "sha256": "048ae2eb2cae2bdbd40700e95515ac86ae789f1e57069fa43ee77a89a2018713"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/generate_all_html.py",
+        "sha256": "7c09e85489e70d4bf200cc467d9c11011eb6cfb09a1261b21043f511f9598bf6"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/import_compressed_tables.py",
+        "sha256": "c53a380832b072befe63e866823264c1e4fdabf6deb2520b3b4ab8a3db7df222"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/materialize_input_sources.py",
+        "sha256": "8f862f844dc4b47c6a991cc6332d4de75f7212882e1bc60dc04424c9e7c3ebde"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/pipeline_paths.py",
+        "sha256": "63c9f4143fa1b67acbe0769b9fd6f7f40c085bf580f12c48692ed4674e5130ba"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/publish_ecs_site.py",
+        "sha256": "f2777c22df40e011f5bc9722c5e7004c233538007c74f0fe4f1af11409a76bc8"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/publish_site_copy.py",
+        "sha256": "53d9dc9a0ac0ee75221c19372437884b782916fcde04b25a44dd2063c10815d3"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/regional_charts.py",
+        "sha256": "f6fb0b078c0c5462b2be2c38f16d036b580903e41f4d261dcb94dedc5af63c04"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/site_fitment_update.py",
+        "sha256": "bc5e410051bcb3bf827cc7aeee051bff7869eb3edde8960d60f2cca3f3c54be9"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/site_layout.py",
+        "sha256": "7954b139735ed70356ba0a0a9657656817de9cde8dffec52f2406afcfe10189f"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/site_promote.py",
+        "sha256": "ccbb04ab6e354ea03e96017480bb1e4bc9aa2e469a73e85e33b7a18dc1e3eecf"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/site_shape_update.py",
+        "sha256": "9fd13751de12276c443636be0cee9af4b85f8da32ce3ca0bc695242dbaf9c156"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/site_themes.py",
+        "sha256": "7c15d7f3f5483c6440c23af3d36e855c170204b9c5f5fbfce87cecef8c191b20"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/us_family_layout.py",
+        "sha256": "fb1a4c0d7095d2f8579b900d1ef603259adbd7d7e24736baa2e00f57b8c3d013"
+      },
+      {
+        "file": "nodes/A2.网站发布/src/tools/validate_publish_site.py",
+        "sha256": "11e511193f87e2eda45eb27248003b8d8ef6e2b46eaf429a4f229bc34539c17f"
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "file": "网站构建与发布.html",
+      "versioned_file": "网站构建与发布-20261207_01.html",
+      "artifact_file": "nodes/A2.网站发布/artifacts/2026-12-07_01_html-result/output/网站构建与发布-20261207_01.html",
+      "content_reference": true,
+      "sha256": "bfeba44b3b13a4a327b695cb84e4b5b4bc5df22d1b98d805e2a4617b3eea9fc1",
+      "bytes": 189978,
+      "rows": null
+    },
+    {
+      "file": "html_manifest.json",
+      "versioned_file": "html_manifest-20261207_01.json",
+      "artifact_file": "nodes/A2.网站发布/artifacts/2026-12-07_01_html-result/output/html_manifest-20261207_01.json",
+      "content_reference": true,
+      "sha256": "f18fc9fe9647fc4f6c5a0f32f31bacb2ccda81d264fe0b49cf71f83694a4de46",
+      "bytes": 1170,
+      "rows": null
+    }
+  ],
+  "extras": [],
+  "extra_records": [],
+  "status": {
+    "status": "passed",
+    "purpose": "html-presentation",
+    "data_verified": false
+  }
+}
