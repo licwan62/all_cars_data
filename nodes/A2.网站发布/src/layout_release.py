@@ -55,6 +55,10 @@ def prepare(baseline, theme_only=False, match_only=False, shape_only=False, fitm
                 if before != after:
                     page.write_bytes(after)
             charts = {"updated_assets": list(assets)}
+        elif match_only and (staged / "assets/app/match-ui.js").is_file():
+            # The current ECS workspace has its own page shell, tools and data contracts.
+            from ecs_size_match import apply_size_match
+            charts = {"ecs_size_match": apply_size_match(staged)}
         elif match_only or shape_only or fitment:
             assets = PROJECT / "src/site_overrides/assets/app"
             changed_assets = ("viewer.js", "size-evolution.js", "workspace-layout.css", "fitment-scatter.js", "batch-fitment-report.js", "model-compare.js")
@@ -90,12 +94,18 @@ def prepare(baseline, theme_only=False, match_only=False, shape_only=False, fitm
         server, root_url = serve(staged.parent)
         url = root_url + "car/"
         try:
-            test = PROJECT / "tests/acceptance/store_layout_browser.cjs"
-            browser = subprocess.run(["node", str(test), url], text=True, encoding="utf8",
-                                     stdout=subprocess.PIPE, check=True)
-            checks = json.loads(browser.stdout)
-            theme_test = PROJECT / "tests/acceptance/site_themes.cjs"
-            checks["themes"] = json.loads(subprocess.check_output(["node", str(theme_test), url], encoding="utf8"))
+            if "ecs_size_match" in charts:
+                # The new workspace has a dock and a separate year reader instead of the legacy selection columns.
+                test = PROJECT / "tests/acceptance/ecs_size_match.cjs"
+                report = subprocess.check_output(["node", str(test), url + "size-match.html"], encoding="utf8")
+                checks = {"ecs_size_match": report.splitlines()}
+            else:
+                test = PROJECT / "tests/acceptance/store_layout_browser.cjs"
+                browser = subprocess.run(["node", str(test), url], text=True, encoding="utf8",
+                                         stdout=subprocess.PIPE, check=True)
+                checks = json.loads(browser.stdout)
+                theme_test = PROJECT / "tests/acceptance/site_themes.cjs"
+                checks["themes"] = json.loads(subprocess.check_output(["node", str(theme_test), url], encoding="utf8"))
         finally:
             server.shutdown()
             server.server_close()
