@@ -27,6 +27,9 @@ def verify_pickups(rows, members):
     square = 0
     for row in rows:
         v = row["values"]
+        if (row["make"] == "Chevrolet" and row["model"] in members
+                and "1960" <= row["year"] <= "1966" and v["车形"] != "P0"):
+            raise ValueError(f"Missing first-generation C/K square front: {v['DIMENSION-ID']}")
         offset = 200 if v["车形"] == "P0" else 0
         if int(v["匹配车长-MM"]) != int(v["L-MM"]) + offset:
             raise ValueError(f"Unexpected pickup reference length: {v['DIMENSION-ID']}")

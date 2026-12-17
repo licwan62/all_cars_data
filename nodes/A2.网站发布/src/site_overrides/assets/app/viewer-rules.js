@@ -255,7 +255,11 @@
 
   function fitmentMarkup(fit, format) {
     const label = escapeHtml(fit.currentSize || "未匹配");
-    if (!fit.currentBand) return `<div class="fitment-mini"><button type="button" class="fitment-trigger fitment-unavailable" aria-label="查看尺码匹配详情"><b>${label}</b><small>${escapeHtml(fit.reason || "暂无匹配规则")}</small></button></div>`;
+    if (!fit.currentBand) {
+      const hint = fit.squareLength > 0 ? lengthMarkers(fit, format).map(m => m.label).join("，") : "";
+      const attrs = hint ? ` data-record-hint="${escapeHtml(hint)}"` : "";
+      return `<div class="fitment-mini"><button type="button" class="fitment-trigger fitment-unavailable"${attrs} aria-label="查看尺码匹配详情${hint ? "，" + escapeHtml(hint) : ""}"><b>${label}</b><small>${escapeHtml(fit.reason || "暂无匹配规则")}</small></button></div>`;
+    }
     const describe = band => `${band.size} 上限 ${format.measurement(band.upper)} ${format.unit}，${band.delta >= 0 ? "余量" : "超出"} ${format.measurement(Math.abs(band.delta))} ${format.unit}`;
     const delta = fit.currentBand.delta;
     const unit = String(format.unit).toLowerCase();
@@ -341,7 +345,10 @@
   }
 
   function fitmentDetailMarkup(fit, format) {
-    if (!fit.currentBand) return `<p class="detail-empty">${escapeHtml(fit.reason || "暂无匹配规则")}，暂不能绘制尺码对比。</p>`;
+    if (!fit.currentBand) {
+      const reference = fit.squareLength > 0 ? lengthMarkers(fit, format).find(m => m.key === "reference") : null;
+      return `<p class="detail-empty">${reference ? escapeHtml(reference.label) + "。" : ""}${escapeHtml(fit.reason || "暂无匹配规则")}，暂不能绘制尺码对比。</p>`;
+    }
     const bands = [fit.currentBand, ...(fit.comparisonBands || fit.bands).filter(b => b.upper !== fit.currentBand.upper)].sort((a,b) => a.upper-b.upper);
     const markers = lengthMarkers(fit, format);
     const low = Math.min(...markers.map(m => m.value - 100), ...bands.map(b => b.upper - 400));

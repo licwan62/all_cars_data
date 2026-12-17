@@ -133,6 +133,11 @@ def test_researched_us_shapes_apply_only_to_the_stated_identity(record_id, shape
 
 
 @pytest.mark.parametrize("make,model,generation,year,expected", [
+    *(("Chevrolet", model, "gen1", "1960-1966", "P0")
+      for model in ("C/K", "C10", "C20", "C30", "K10", "K20")),
+    ("Chevrolet", "C10", "gen1", "1959", "P1"),
+    ("Chevrolet", "C10", "gen1", "1967", "P1"),
+    ("Chevrolet", "C10", "gen2", "1967", "P0"),
     ("Chevrolet", "C10", "gen3", "1977", "P0"),
     ("Ford", "F-100", "gen4", "1972", "P0"),
     ("Ford", "F-250/F-350 Super Duty", "gen4", "2017-2022", "P1"),

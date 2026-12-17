@@ -41,6 +41,17 @@ async function verify(base) {
     for (const [year, anchor, count] of [[1960,1961,2], [1966,1961,2], [1967,1972,4], [1973,1977,2], [1986,1977,2]]) {
       const hits = await open("Chevrolet C10 " + year);
       assert.equal(hits.length, count, String(year));
+      if (year === 1960 || year === 1966) {
+        const long = page.locator('tr.vehicle-detail-row:has(.fitment-reference-point[data-length-mm="5434"])').first();
+        await long.locator('.fit-length-line .reference-length[data-length-mm="5434"]').waitFor();
+        assert.ok(await long.locator('.fitment-actual-point[data-length-mm="5234"]').count());
+        assert.match(await long.textContent(), /PK-M/);
+        const short = page.locator('.fitment-unavailable[data-record-hint*="方头参考长"]').first();
+        assert.match(await short.getAttribute("data-record-hint"), /4942|494\.2/);
+        await short.click();
+        await page.locator('[data-detail-panel="fitment"] .detail-empty').filter({hasText:"方头参考长"}).first().waitFor();
+        await page.keyboard.press("Escape");
+      }
       if (year === 1973) {
         const long = page.locator('tr.vehicle-detail-row:has(.fitment-reference-point[data-length-mm="5570"])').first();
         await long.locator('.fit-length-line .reference-length[data-length-mm="5570"]').waitFor();
