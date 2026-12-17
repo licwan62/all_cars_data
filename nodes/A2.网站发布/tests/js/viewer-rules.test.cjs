@@ -160,6 +160,13 @@ test("neighbor bands bracket length in the same rule group, including exact uppe
   assert.ok(!R.fitmentDetailMarkup(rules.neighbors(row(4800),"US",false),CM).includes('<svg'));
 });
 
+test("square front still shows the reference length when no size fits", () => {
+  const fit = {length:4742, squareLength:4942, currentSize:"无可用尺码", reason:"余量过大"};
+  assert.match(R.fitmentMarkup(fit, MM), /方头参考长 4942 mm/);
+  assert.match(R.fitmentDetailMarkup(fit, CM), /方头参考长 494.2 cm。余量过大/);
+  assert.doesNotMatch(R.fitmentDetailMarkup({...fit, squareLength:null}, CM), /方头参考长/);
+});
+
 test("evolution bands begin at the same family's preceding raw upper limit", () => {
   const rules = R.createRuleIndex({ sourceGroup: (source) => source });
   const rows = [
