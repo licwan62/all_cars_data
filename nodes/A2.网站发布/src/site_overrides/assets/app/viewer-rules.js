@@ -240,7 +240,11 @@
     if (compact) {
       const pct = value => x(value) / 2.2;
       const bands = segments.map(s => `<i class="zone-${s.kind}" style="left:${pct(s.from)}%;width:${pct(s.to)-pct(s.from)}%;background:${s.color}"></i>`).join("");
-      return `<i class="fit-length-line" aria-hidden="true">${bands}<i class="actual-length" style="left:${pct(fit.length)}%"></i></i>`;
+      const reference = markers.find(marker => marker.key === "reference");
+      const dot = reference
+        ? `<i class="reference-length" data-length-mm="${reference.value}" style="left:${pct(reference.value)}%;top:50%;width:7px;height:7px;border-radius:50%;transform:translate(-50%,-50%);background:${reference.color};box-shadow:0 0 0 1px var(--t-panel,white)"></i>`
+        : "";
+      return `<i class="fit-length-line" aria-hidden="true">${bands}<i class="actual-length" style="left:${pct(fit.length)}%"></i>${dot}</i>`;
     }
     const intervals = segments.map(({from,to,color}) =>
       `<rect x="${x(from)}" y="7" width="${x(to)-x(from)}" height="7" fill="${color}"/>`).join("");
@@ -254,7 +258,11 @@
     if (!fit.currentBand) return `<div class="fitment-mini"><button type="button" class="fitment-trigger fitment-unavailable" aria-label="查看尺码匹配详情"><b>${label}</b><small>${escapeHtml(fit.reason || "暂无匹配规则")}</small></button></div>`;
     const describe = band => `${band.size} 上限 ${format.measurement(band.upper)} ${format.unit}，${band.delta >= 0 ? "余量" : "超出"} ${format.measurement(Math.abs(band.delta))} ${format.unit}`;
     const delta = fit.currentBand.delta;
-    return `<div class="fitment-mini"><button type="button" class="fitment-trigger" data-chart-family="${escapeHtml(format.chartFamily || "other")}" aria-label="${label}；${escapeHtml(describe(fit.currentBand))}；${escapeHtml(lengthMarkers(fit, format).map(m => m.label).join("，"))}；查看多尺码对比"><span><b>${label}</b><small>${delta >= 0 ? "余量" : "超出"} ${format.measurement(Math.abs(delta))} ${format.unit} ↗</small></span>${fitmentAxis(fit,format,true)}${fitmentAxis(fit,format)}</button></div>`;
+    const unit = String(format.unit).toLowerCase();
+    const exact = mm => unit === "cm" ? mm/10 : unit === "in" ? Number((mm/25.4).toFixed(2)) : mm;
+    const upper = `上限 ${exact(fit.currentBand.upper)} ${format.unit}`;
+    const margin = `${delta >= 0 ? "余量" : "超出"} ${exact(Math.abs(delta))} ${format.unit}`;
+    return `<div class="fitment-mini"><button type="button" class="fitment-trigger" data-axis-upper="${escapeHtml(upper)}" data-axis-margin="${escapeHtml(margin)}" data-chart-family="${escapeHtml(format.chartFamily || "other")}" aria-label="${label}；${escapeHtml(describe(fit.currentBand))}；${escapeHtml(lengthMarkers(fit, format).map(m => m.label).join("，"))}；查看多尺码对比"><span><b>${label}</b><small>${delta >= 0 ? "余量" : "超出"} ${format.measurement(Math.abs(delta))} ${format.unit} ↗</small></span>${fitmentAxis(fit,format,true)}${fitmentAxis(fit,format)}</button></div>`;
   }
 
   let axisPreview = null;
@@ -270,7 +278,7 @@
   }
   function dismissOnEscape(event) { if (event.key === "Escape") closeAxisPreview(); }
   function showAxisPreview(button) {
-    if (axisPreview?.button === button) return;
+    if (axisPreview?.button === button || document.querySelector("dialog[open], .settings-overlay.is-open, [data-pane]:not([hidden]), .header-filter-popover, .theme-picker:not([hidden])")) return;
     closeAxisPreview();
     const svg = button.querySelector("svg");
     if (!svg) return;
@@ -280,7 +288,13 @@
     panel.setAttribute("role","tooltip");
     const label = document.createElement("b");
     label.textContent = button.querySelector("b").textContent;
-    panel.append(label, svg.cloneNode(true));
+    const header = document.createElement("div");
+    const margin = document.createElement("strong");
+    margin.textContent = button.dataset.axisMargin;
+    header.append(label,margin);
+    const axis = svg.cloneNode(true);
+    axis.querySelectorAll("text").forEach(node => node.setAttribute("fill","currentColor"));
+    panel.append(header, axis);
     const legend = document.createElement("div");
     legend.className = "fitment-detail-legend";
     for (const circle of svg.querySelectorAll("circle")) {
@@ -291,13 +305,24 @@
       item.append(dot, circle.textContent);
       legend.append(item);
     }
+    const upper = document.createElement("span");
+    upper.textContent = button.dataset.axisUpper;
+    legend.append(upper);
     panel.append(legend);
     document.body.append(panel);
-    if (panel.showPopover) { panel.setAttribute("popover","manual"); panel.showPopover(); }
     const rect = button.getBoundingClientRect();
     const box = panel.getBoundingClientRect();
-    panel.style.left = Math.max(6, Math.min(innerWidth-box.width-6, rect.right-box.width))+"px";
-    panel.style.top = (rect.top >= box.height+8 ? rect.top-box.height-5 : Math.min(innerHeight-box.height-5,rect.bottom+5))+"px";
+    const wrap = button.closest(".size-results-wrap");
+    const headerCell = wrap?.querySelector("thead th");
+    const headerBottom = headerCell?.getBoundingClientRect().bottom || wrap?.getBoundingClientRect().top || 0;
+    const bottom = wrap?.getBoundingClientRect().bottom || innerHeight;
+    const above = rect.top - headerBottom, below = bottom - rect.bottom;
+    const beside = Math.max(above,below) < box.height+12 && rect.left > box.width+22;
+    const left = beside ? rect.left - box.width - 10 : rect.right - box.width;
+    const top = beside ? rect.top + (rect.height-box.height)/2 :
+      above >= box.height+12 || above > below ? rect.top-box.height-8 : rect.bottom+8;
+    panel.style.left = Math.max(8, Math.min(innerWidth-box.width-8,left))+"px";
+    panel.style.top = Math.max(8, Math.min(innerHeight-box.height-8,top))+"px";
     axisPreview = {panel,button};
     button.setAttribute("aria-describedby",panel.id);
     window.addEventListener("scroll",closeAxisPreview,true);
@@ -321,15 +346,16 @@
     const markers = lengthMarkers(fit, format);
     const low = Math.min(...markers.map(m => m.value - 100), ...bands.map(b => b.upper - 400));
     const high = Math.max(...markers.map(m => m.value + 100), ...bands.map(b => b.upper + 50));
-    const x = value => 24 + (value-low)/(high-low)*592;
-    const height = bands.length*82+52;
+    const width = format.narrow ? 330 : 500;
+    const x = value => 24 + (value-low)/(high-low)*(width-48);
+    const height = bands.length*72+34;
     const f = value => escapeHtml(format.measurement(value));
     const ticks = Array.from({length:5}, (_,i) => low+(high-low)*i/4);
     const rows = bands.map((band,i) => {
-      const y = 50+i*82, current = band.upper === fit.currentBand.upper;
-      return `<g class="fitment-detail-band" data-upper="${band.upper}"><text x="24" y="${y-16}" font-size="13" font-weight="${current ? 700 : 500}">${escapeHtml(band.size)}${current ? " · 当前匹配" : ""}</text><text x="616" y="${y-16}" text-anchor="end" font-size="11">上限 ${f(band.upper)} · ${band.delta>=0 ? "余量" : "超出"} ${f(Math.abs(band.delta))} ${escapeHtml(format.unit)}</text>${fitmentSegments(band.upper).map(s=>`<rect x="${x(s.from)}" y="${y}" width="${x(s.to)-x(s.from)}" height="12" rx="2" fill="${s.color}" opacity=".55"/>`).join("")}<path d="M ${x(band.upper)} ${y-4} v 20" stroke="currentColor"/>${markerCircles(markers, x, y+6, true)}</g>`;
+      const y = 48+i*72, current = band.upper === fit.currentBand.upper;
+      return `<g class="fitment-detail-band" data-upper="${band.upper}"><text x="24" y="${y-(format.narrow ? 29 : 16)}" font-size="13" font-weight="${current ? 700 : 500}">${escapeHtml(band.size)}${current ? " · 当前匹配" : ""}</text><text x="${format.narrow ? 24 : width-24}" y="${y-(format.narrow ? 12 : 16)}" text-anchor="${format.narrow ? "start" : "end"}" font-size="12">上限 ${f(band.upper)} · ${band.delta>=0 ? "余量" : "超出"} ${f(Math.abs(band.delta))} ${escapeHtml(format.unit)}</text>${fitmentSegments(band.upper).map(s=>`<rect x="${x(s.from)}" y="${y}" width="${x(s.to)-x(s.from)}" height="12" rx="2" fill="${s.color}" opacity=".55"/>`).join("")}<path d="M ${x(band.upper)} ${y-4} v 20" stroke="currentColor"/>${markerCircles(markers, x, y+6, true)}</g>`;
     }).join("");
-    return `<div class="detail-current-axis"><strong>${escapeHtml(fit.currentSize || fit.currentBand.size)}</strong>${fitmentAxis(fit,format)}</div><div class="fitment-detail-chart"><svg viewBox="0 0 640 ${height}" role="img" aria-label="多尺码统一车长数轴与匹配点对比"><g fill="currentColor">${ticks.map(v=>`<path d="M ${x(v)} 20 V ${height-24}" stroke="currentColor" opacity=".08"/><text x="${x(v)}" y="${height-7}" text-anchor="middle" font-size="10">${f(v)}</text>`).join("")}${markers.map(m => `<path d="M ${x(m.value)} 20 V ${height-24}" stroke="${m.color}" stroke-dasharray="3 4" opacity=".45"/>`).join("")}${rows}</g></svg></div><div class="fitment-detail-legend">${FITMENT_ZONES.map(z=>`<span><i style="background:${z.color}"></i>${z.label}</span>`).join("")}${markerLegend(markers)}</div><p class="detail-note">各尺码使用同一车长刻度，余量按实车长计算。色带表示长度关系，相邻尺码仅用于对比，最终匹配以发布数据为准。</p>`;
+    return `<div class="detail-current-axis"><strong>${escapeHtml(fit.currentSize || fit.currentBand.size)}</strong>${fitmentAxis(fit,format)}</div><div class="fitment-detail-chart"><svg viewBox="0 0 ${width} ${height}" role="img" aria-label="多尺码统一车长数轴与匹配点对比"><g fill="currentColor">${ticks.map(v=>`<path d="M ${x(v)} 20 V ${height-24}" stroke="currentColor" opacity=".08"/><text x="${x(v)}" y="${height-7}" text-anchor="middle" font-size="12">${f(v)}</text>`).join("")}${markers.map(m => `<path d="M ${x(m.value)} 20 V ${height-24}" stroke="${m.color}" stroke-dasharray="3 4" opacity=".45"/>`).join("")}${rows}</g></svg></div><div class="fitment-detail-legend">${FITMENT_ZONES.map(z=>`<span><i style="background:${z.color}"></i>${z.label}</span>`).join("")}${markerLegend(markers)}</div><p class="detail-note">各尺码使用同一车长刻度，余量按实车长计算。色带表示长度关系，相邻尺码仅用于对比，最终匹配以发布数据为准。</p>`;
   }
 
   function ruleMarkup(rule, format) {
@@ -430,5 +456,5 @@
     return `${format.measurement(number)} ${format.unit}`;
   }
 
-  return { createRuleIndex, FITMENT_ZONES, FITMENT_BAND_OPACITY, fitmentSegments, fitmentLegendMarkup, fitmentMarkup, fitmentDetailMarkup, bindFitment, ruleMarkup, insertDisplay, dimensionMarkup, dimensionDisplay };
+  return { createRuleIndex, FITMENT_ZONES, FITMENT_BAND_OPACITY, fitmentSegments, fitmentLegendMarkup, fitmentMarkup, fitmentDetailMarkup, bindFitment, closeAxisPreview, ruleMarkup, insertDisplay, dimensionMarkup, dimensionDisplay };
 });

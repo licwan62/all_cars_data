@@ -2317,6 +2317,10 @@ class PickupMergeValidator:
             return first_unaffected[1]
         brand, model, models, _version, _incl, _tokens, cab_text, cabs, years, _bed = _pickup_record_profile(merged)
         names = frozenset(models) | {model}
+        if any((brand, name) in self.rules.continuous_pickups for name in names):
+            missing = set(years) - {self.atoms[index][5] for index in merged_set}
+            if missing:
+                return f"该皮卡配置缺少 {min(missing)} 年尺寸依据"
         return self.rules.gap_reason(merged_size, years, lambda year: self._has_scope_atom(brand, names, cab_text, cabs, year))
 
 

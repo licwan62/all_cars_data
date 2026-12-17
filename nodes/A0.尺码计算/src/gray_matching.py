@@ -56,8 +56,8 @@ def apply_gray_matching(frame, parameters, rules, allowed_sizes=None, *, config=
         pool = rules.loc[rules["尺码池"].eq(pair.iloc[0]["尺码池"]), "长上限"].astype(float)
         if limits[target] >= limits[base] or ((pool > limits[target]) & (pool < limits[base])).any():
             continue
-        overrun = float(current["L-MM"] - limits[target])
-        anchor_margin = float(limits[target] - previous["L-MM"])
+        overrun = float(float(row.get("匹配车长-MM", current["L-MM"])) - limits[target])
+        anchor_margin = float(limits[target] - float(anchor.get("匹配车长-MM", previous["L-MM"])))
         if not (0 < overrun <= config["max_overrun_mm"] and 0 <= anchor_margin <= config["max_overrun_mm"]):
             continue
 
@@ -71,7 +71,8 @@ def apply_gray_matching(frame, parameters, rules, allowed_sizes=None, *, config=
             continue
         reason = f"同车型灰区：{base} → {target}，车长超标称上限 {overrun:g} mm"
         result.at[index, "自动尺码"] = target
-        result.at[index, "自动长度余量"] = f"{-overrun:g}" if isinstance(result["自动长度余量"].dtype, pd.StringDtype) else -overrun
+        actual_margin = limits[target] - current["L-MM"]
+        result.at[index, "自动长度余量"] = f"{actual_margin:g}" if isinstance(result["自动长度余量"].dtype, pd.StringDtype) else actual_margin
         result.at[index, "原因"] = reason
         result.at[index, "规则ID"] = match.rule_id
         audit.append((case["dimension_id"], case["anchor_id"], base, target, f"{overrun:g}"))

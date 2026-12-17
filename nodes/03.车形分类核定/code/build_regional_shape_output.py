@@ -160,14 +160,27 @@ def build(
         if shape_row and shape_row["处理状态"] != PROXY_STATUS:
             migrated[physical_key(row, rules)].add((shape_row["车形"], shape_row["处理状态"]))
 
+    square_fronts = defaultdict(list)
+    for entry in read_rows(PROJECT / "data" / "方头皮卡.csv"):
+        key = (entry["MAKE"], entry["MODEL"], entry["代际"])
+        square_fronts[key].append((int(entry["首年"]), int(entry["末年"])))
     output, queue, counters = [], [], Counter()
     for row in source:
         record_id = row["DIMENSION-ID"]
         base_id, country = split_region(record_id)
         shape = status = ""
         override = generic_override(row, rules, generic_overrides or {})
-        if override:
+        if override and (country != "US" or row["分类"] != "皮卡" or override not in {"P0", "P1", "P2", "DUAL"}):
             shape, status = override, "US核定" if country == "US" else "通用规则核定"
+        elif country == "US" and row["分类"] == "皮卡":
+            key = (row["MAKE"], row["MODEL"], row["代际"])
+            years = re.fullmatch(r"(\d{4})(?:-(\d{4}))?", row["YEAR"])
+            square = years and any(
+                start <= int(years[1]) <= int(years[2] or years[1]) <= end
+                for start, end in square_fronts.get(key, ())
+            )
+            shape = "P0" if square else "P1"
+            status = "US核定"
         elif country == "US":
             shape, status = us_shapes.get(base_id, ""), "US核定"
             if not shape:

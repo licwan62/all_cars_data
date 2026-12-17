@@ -72,7 +72,19 @@ def test_real_pending_plan_keeps_all_records_and_2026_rs7():
     assert all(not r["L-IN"] and not r["W-IN"] and not r["H-IN"] for r in candidates)
     rules = load_members(PROJECT / "data/us/model_members.json")
     labels = {(model_key(r["MAKE"]), model_key(r["MODEL"])) for r in rows if "/" in r["MODEL"]}
-    assert labels == {(model_key(r["make"]), model_key(r["model"])) for r in rules["groups"]}
+    # Keep the retired parent registered for historical lookup only.
+    parent = (model_key("Chevrolet"), model_key("C/K"))
+    assert parent not in labels
+    assert labels | {parent} == {(model_key(r["make"]), model_key(r["model"])) for r in rules["groups"]}
+    with (PROJECT / "output/US_CK子车型目录.csv").open(encoding="utf-8-sig", newline="") as stream:
+        models = {r["MODEL"] for r in csv.DictReader(stream)}
+    members = [r for r in rows if r["MAKE"] == "Chevrolet" and r["MODEL"] in models]
+    with (PROJECT / "output/US_CK原厂车型.csv").open(encoding="utf-8-sig", newline="") as stream:
+        catalog = list(csv.DictReader(stream))
+    assert {r["DIMENSION-ID"] for r in members} == {r["正式DIMENSION-ID"] for r in catalog if r["正式DIMENSION-ID"]}
+    assert len(members) == 575 and len({r["MODEL"] for r in members}) == 21
+    assert all(r["YEAR"] == "1999" and r["核实范围"].startswith("工程目录")
+               for r in catalog if not r["正式DIMENSION-ID"])
 
 
 def test_absent_year_must_be_explicit_and_cannot_have_a_dimension_segment():

@@ -237,13 +237,18 @@ def apply_codes(tables: dict[str, pd.DataFrame], mapping: dict[tuple[str, str, s
         table.insert(0, CODE_COLUMN, [prefix + year_code(year) if prefix else "" for prefix, year in zip(prefixes, table["YEAR"])])
 
 
-def load_merge_rules(data_dir: Path = DATA_DIR) -> MergeRules:
+def load_merge_rules(data_dir: Path = DATA_DIR, region: str = "US") -> MergeRules:
     """高度压缩两两合并的扩张约束（data/合并规则.yaml）。"""
     config = yaml.safe_load((data_dir / MERGE_RULES).read_text(encoding="utf-8")) or {}
     gap = config.get("最大空档年数")
     if gap is not None and (not isinstance(gap, int) or gap < 0):
         raise CompressionError(f"{MERGE_RULES} 最大空档年数须为非负整数或留空：{gap!r}")
-    return MergeRules(max_gap_years=gap, gap_exempt_sizes=frozenset(str(size) for size in config.get("空档豁免尺码") or []))
+    return MergeRules(max_gap_years=gap,
+                      continuous_pickups=frozenset(
+                          (r["MAKE"], model) for r in config.get("皮卡仅合并连续年份", [])
+                          if r["市场"] == region for model in r["型号"]
+                      ),
+                      gap_exempt_sizes=frozenset(str(size) for size in config.get("空档豁免尺码") or []))
 
 
 def default_lines(lines: dict[str, str]) -> dict[str, str]:
@@ -471,7 +476,7 @@ def compress_line(
     frame, original_sizes = scope_extra_sizes(frame, field_profile, size_format)
     reporter = engine.ProgressReporter(interval_seconds=10.0, enabled=progress)
     non_lossless, _, non_high, pick_lossless, pick_high, log_df, atom_df = engine.transform_all_outputs(
-        frame, progress=reporter, field_profile=field_profile, merge_rules=merge_rules or load_merge_rules()
+        frame, progress=reporter, field_profile=field_profile, merge_rules=merge_rules or load_merge_rules(region=region)
     )
     names = output_names(line)
     tables = {
@@ -612,7 +617,7 @@ def compress_file(line: str, path: Path, region: str, data_dir: Path, progress: 
     """子进程入口：读取一条产线的全量表并压缩。"""
     field_profile = load_field_profile((data_dir / FIELD_PROFILE).resolve())
     return compress_line(
-        line, read_frame(path), field_profile, region, progress, load_merge_rules(data_dir), load_size_formats(data_dir).get(line)
+        line, read_frame(path), field_profile, region, progress, load_merge_rules(data_dir, region), load_size_formats(data_dir).get(line)
     )
 
 

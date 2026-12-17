@@ -95,7 +95,10 @@ def validate_size_match_data(site_root: Path, errors: list[str]) -> dict[str, in
         return {}
     manifest_path = site_root / MATCH_DATA
     manifest = read_json(manifest_path, errors)
-    vehicle_codes = read_json(site_root / "data" / "generated" / "vehicle-codes.json", errors).get("codes") or {}
+    code_data = read_json(site_root / "data" / "generated" / "vehicle-codes.json", errors)
+    vehicle_codes = code_data.get("codes") or {}
+    ck = next((g["members"] for g in code_data.get("model_groups", [])
+               if g["make"] == "Chevrolet" and g["name"] == "C/K"), [])
     if manifest.get("format_version") != 4:
         errors.append(f"{MATCH_DATA} must be format_version 4 (one shard per line/kind/make holding both views)")
     views = manifest.get("views") or {}
@@ -115,6 +118,16 @@ def validate_size_match_data(site_root: Path, errors: list[str]) -> dict[str, in
             if shard.get("name") != name or str(shard.get("make") or "") != str(group.get("make") or "") or shard.get("kind") != group.get("kind"):
                 errors.append(f"shard identity mismatch for {where}: {group.get('records_path')}")
             rows = shard.get("records") or []
+            if name in CODE_SOURCES and group.get("kind") == "pick":
+                if group.get("make") == "Chevrolet":
+                    models = {r.get("model") for r in rows}
+                    if "C/K" in models or not {"C10", "K10"} <= set(ck) <= models:
+                        errors.append(f"{where}: C/K must resolve to distinct factory models")
+                for item in rows:
+                    v = item.get("values", {})
+                    if v.get("车形") == "P0" and (not str(v.get("L-MM")).isdigit()
+                            or str(int(v["L-MM"]) + 200) != v.get("匹配车长-MM")):
+                        errors.append(f"{where}: invalid P0 length for {v.get('DIMENSION-ID')}")
             compressed = shard.get("compressed")
             if not isinstance(compressed, list):
                 errors.append(f"{where} shard has no compressed view")

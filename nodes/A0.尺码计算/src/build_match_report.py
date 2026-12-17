@@ -160,7 +160,8 @@ def size_matcher_rules_text(region: str, rules: pd.DataFrame, parameters: pd.Dat
     lines = [
         "### 计算量",
         "",
-        "- **长**：车型 `L-MM`，与规则的 `长上限` 比较。",
+        ("- **长**：按 `匹配车长-MM` 选码。方头皮卡 P0 按实车长加 200 mm，其他车型按实车长。长度余量按实车长计算。"
+         if region == "US" else "- **长**：车型 `L-MM`，与规则的 `长上限` 比较。"),
         f"- **插片指数**：`(前宽 + 后宽) / 4 − {offset}`；皮卡只看车头：`前宽 / 2 − {offset}`。"
         "其中 `前宽 = W-MM × 前宽系数`、`后宽 = W-MM × 后宽系数`，系数按车形取自 `03.车形分类核定/output/参考尺寸计算.csv`。",
         "- 长或插片指数缺失时结果为 **数据不全**。",
@@ -199,6 +200,8 @@ def size_matcher_rules_text(region: str, rules: pd.DataFrame, parameters: pd.Dat
             "再把选中的匹配尺码换成对应的 `发货尺码`（多个匹配尺码可以发同一个发货尺码）。",
             "- 店铺货架中没有合适尺码的车型记为 **无可用尺码**，所以店铺的已匹配比例低于 US 全量表。",
         ]
+    if region == "EU" and "P0前宽系数" in set(parameters["参数"]):
+        lines.append(f"EU 的 P0 为普通皮卡代理，前宽系数取本区参数 {parameter_value(parameters, 'P0前宽系数')}，实车长不加长。")
     return lines
 
 

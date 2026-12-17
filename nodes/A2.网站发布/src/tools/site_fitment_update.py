@@ -180,8 +180,13 @@ def apply(site, batch, work, changed_shape_ids=()):
                     path.rename(path.with_name(filename))
                     group["records_path"] = filename
     write_json(folder / "size-match.json", legacy)
+    totals = refresh_charts(site, touched_markets)
+    return dict(fitment_update=provenance, regional_charts=totals, inputs={p.relative_to(ROOT).as_posix(): d for p,d in inputs.items()})
+
+
+def refresh_charts(site, touched_markets, *, pickup_only=False):
     sizes = load(PROJECT / "data/user-size-rules.json")["size"]
-    charts, totals = render_markets(site, sizes, touched_markets)
+    charts, totals = render_markets(site, sizes, touched_markets, pickup_only=pickup_only)
     html_root = site / "data/source/html"
     for directory, files in charts.items():
         for old in (html_root / directory).glob("output_*.html"):
@@ -196,4 +201,4 @@ def apply(site, batch, work, changed_shape_ids=()):
                 if entry["name"] in charts:
                     entry["files"] = charts[entry["name"]]
             page.write_text(text[:marker.end()] + json.dumps(entries, ensure_ascii=False) + text[marker.end()+length:], "utf8")
-    return dict(fitment_update=provenance, regional_charts=totals, inputs={p.relative_to(ROOT).as_posix(): d for p,d in inputs.items()})
+    return totals

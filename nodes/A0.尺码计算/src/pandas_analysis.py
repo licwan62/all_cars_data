@@ -364,6 +364,20 @@ def add_model_sales(frame: pd.DataFrame) -> pd.DataFrame:
     return result
 
 
+def regional_references(references: pd.DataFrame, parameters: pd.DataFrame) -> pd.DataFrame:
+    """EU uses P0 as a general pickup proxy and has no US square-front classification."""
+    values = parameters.loc[parameters["参数"].str.strip().eq("P0前宽系数"), "值"]
+    if values.empty:
+        return references
+    if len(values) != 1 or not 0 < float(values.iloc[0]) <= 1:
+        raise DataContractError("P0前宽系数必须是唯一的正数且不超过 1")
+    result = references.copy()
+    mask = result["车身号"].eq("P0")
+    result.loc[mask, "前宽系数"] = values.iloc[0]
+    result.loc[mask, "匹配加长-MM"] = "0"
+    return result
+
+
 def add_body_dimensions(
     vehicles: pd.DataFrame,
     bodies: pd.DataFrame,
@@ -386,6 +400,7 @@ def add_body_dimensions(
     body_map["车形"] = body_map["车形"].astype("string").str.strip()
     body_map["车形"] = body_map["车形"].mask(body_map["车形"].eq(""))
     factors = references[reference_columns].copy()
+    factors["匹配加长-MM"] = pd.to_numeric(references.get("匹配加长-MM", 0), errors="raise")
     factors = factors.rename(columns={"车身号": "车形"})
     factors["车形"] = factors["车形"].astype("string").str.strip()
     for column in reference_columns[1:]:
@@ -412,7 +427,10 @@ def add_body_dimensions(
     result["插片指数"] = _round_nullable(
         legacy_insert_index.where(result["分类"].ne("皮卡"), pickup_insert_index)
     )
-    return result.drop(columns=reference_columns[1:])
+    if "L-MM" in result:
+        offset = result["匹配加长-MM"].fillna(0).where(result["分类"].eq("皮卡"), 0)
+        result["匹配车长-MM"] = _round_nullable(pd.to_numeric(result["L-MM"]) + offset)
+    return result.drop(columns=["后宽系数", "弧长系数", "匹配加长-MM"])
 
 
 def add_equivalent_length(vehicles: pd.DataFrame, references: pd.DataFrame) -> pd.DataFrame:
@@ -691,7 +709,7 @@ class SizeMatcher:
         return not structures or _clean_text(vehicle.get("结构")) in structures
 
     def _whitelist_result(
-        self, vehicle: Mapping[str, object], values: Sequence[object]
+        self, vehicle: Mapping[str, object], values: Sequence[object], length_offset: float = 0
     ) -> tuple[bool, MatchResult | None]:
         identity_candidates = [
             rule for rule in self.whitelist_rules if self._whitelist_matches(rule, vehicle)
@@ -706,7 +724,7 @@ class SizeMatcher:
         ]
         if not candidates:
             return True, MatchResult("无可用尺码")
-        return True, self._calculate_pool(SizePool(candidates=candidates, max_length=None), values)
+        return True, self._calculate_pool(SizePool(candidates=candidates, max_length=None), values, length_offset)
 
     def _pool(self, category: str | None, cab: str | None, version: str | None) -> SizePool:
         if category is None:
@@ -741,7 +759,7 @@ class SizeMatcher:
         return float(np.round(value, 1))
 
     def _row_difference(
-        self, rule: Mapping[str, object], values: Sequence[float]
+        self, rule: Mapping[str, object], values: Sequence[float], length_offset: float = 0
     ) -> tuple[float, str | None]:
         exceeded: list[tuple[float, str]] = []
         for value, spec in zip(values, self.limits, strict=True):
@@ -754,7 +772,7 @@ class SizeMatcher:
             return self._round_one(max_difference), reason
 
         if self.length_position is not None and self.length_rule_column is not None:
-            margin = float(rule[self.length_rule_column]) - float(values[self.length_position])
+            margin = float(rule[self.length_rule_column]) - float(values[self.length_position]) + length_offset
             if margin > self.length_tolerance:
                 return self._round_one(margin), "超余量"
         return 0.0, None
@@ -769,7 +787,7 @@ class SizeMatcher:
                 return False
         return True
 
-    def _calculate_pool(self, pool: SizePool, values: Sequence[float | None]) -> MatchResult:
+    def _calculate_pool(self, pool: SizePool, values: Sequence[float | None], length_offset: float = 0) -> MatchResult:
         if len(values) != len(self.limits) or any(value is None or pd.isna(value) for value in values):
             return MatchResult("数据不全")
         numeric_values = tuple(float(value) for value in values)
@@ -787,7 +805,7 @@ class SizeMatcher:
             if self.length_position is not None and self.length_rule_column is not None:
                 margin = float(rule[self.length_rule_column]) - numeric_values[
                     self.length_position
-                ]
+                ] + length_offset
                 if margin > self.length_tolerance:
                     continue
             base_candidate = rule
@@ -795,7 +813,7 @@ class SizeMatcher:
 
         nearest: tuple[dict[str, object], float, str | None] | None = None
         for rule in queue:
-            difference, reason = self._row_difference(rule, numeric_values)
+            difference, reason = self._row_difference(rule, numeric_values, length_offset)
             if nearest is None or difference < nearest[1]:
                 nearest = (rule, difference, reason)
 
@@ -804,7 +822,7 @@ class SizeMatcher:
             if self.length_position is not None and self.length_rule_column is not None:
                 margin = float(base_candidate[self.length_rule_column]) - numeric_values[
                     self.length_position
-                ]
+                ] + length_offset
             if margin is None or margin <= self.length_tolerance:
                 return MatchResult(
                     auto_size=_clean_text(base_candidate.get("内部尺码")) or "",
@@ -828,20 +846,20 @@ class SizeMatcher:
         category: str | None,
         cab: str | None,
         version: str | None,
-        values: Sequence[float | None],
+        values: Sequence[float | None], length_offset: float = 0
     ) -> MatchResult:
         exact_result: MatchResult | None = None
         if category is not None and cab is not None and version is not None:
-            exact_result = self._calculate_pool(self._pool(category, cab, version), values)
+            exact_result = self._calculate_pool(self._pool(category, cab, version), values, length_offset)
         if exact_result is not None and exact_result.has_final_candidate:
             return exact_result
 
         version_result: MatchResult | None = None
         if category is not None and version is not None:
-            version_result = self._calculate_pool(self._pool(category, None, version), values)
+            version_result = self._calculate_pool(self._pool(category, None, version), values, length_offset)
         if version_result is not None and version_result.has_final_candidate:
             return version_result
-        category_result = self._calculate_pool(self._pool(category, None, None), values)
+        category_result = self._calculate_pool(self._pool(category, None, None), values, length_offset)
         if category_result.has_final_candidate:
             return category_result
 
@@ -860,7 +878,7 @@ class SizeMatcher:
             if not pool.candidates:
                 continue
             found_shared_pool = True
-            shared_result = self._calculate_pool(pool, values)
+            shared_result = self._calculate_pool(pool, values, length_offset)
             if shared_result.has_final_candidate:
                 return shared_result
         return shared_result if found_shared_pool and shared_result is not None else category_result
@@ -887,7 +905,7 @@ class SizeMatcher:
         category: object,
         cab: object,
         version: object,
-        values: Sequence[object],
+        values: Sequence[object], length_offset: float = 0
     ) -> MatchResult:
         category_text = _clean_text(category)
         cab_text = _clean_text(cab)
@@ -897,12 +915,12 @@ class SizeMatcher:
         numeric_values = tuple(
             None if value is None or pd.isna(value) else float(value) for value in values
         )
-        cache_key = (category_text, cab_text, version_text, *numeric_values)
+        cache_key = (category_text, cab_text, version_text, length_offset, *numeric_values)
         if cache_key in self.cache:
             return self.cache[cache_key]
 
         result = self._calculate_category(
-            category_text, cab_text, version_text, numeric_values
+            category_text, cab_text, version_text, numeric_values, length_offset
         )
         length_value = (
             numeric_values[self.length_position] if self.length_position is not None else None
@@ -910,7 +928,7 @@ class SizeMatcher:
         if category_text == "三厢车" and length_value is not None:
             max_length = self._max_category_length("三厢车", cab_text, version_text)
             if max_length is not None and max_length < length_value:
-                result = self._calculate_category("跑车", cab_text, version_text, numeric_values)
+                result = self._calculate_category("跑车", cab_text, version_text, numeric_values, length_offset)
         self.cache[cache_key] = result
         return result
 
@@ -918,12 +936,21 @@ class SizeMatcher:
         source_columns = ["MAKE", "MODEL", "YEAR", "结构", "分类", "CAB", "版本", *[spec.source_column for spec in self.limits]]
         _require_columns(vehicles, source_columns, "车型计算结果")
         results: list[MatchResult] = []
+        use_reference = ("匹配车长-MM" in vehicles and self.length_position is not None
+                         and self.limits[self.length_position].source_column == "L-MM")
+        if use_reference:
+            source_columns.append("匹配车长-MM")
         for _, row in vehicles[source_columns].iterrows():
             values = [row[spec.source_column] for spec in self.limits]
-            is_whitelisted, special = self._whitelist_result(row, values)
+            # Match the hood allowance against length limits, but check slack against real length.
+            length_offset = 0
+            if use_reference and pd.notna(row["L-MM"]) and pd.notna(row["匹配车长-MM"]):
+                values[self.length_position] = row["匹配车长-MM"]
+                length_offset = float(row["匹配车长-MM"]) - float(row["L-MM"])
+            is_whitelisted, special = self._whitelist_result(row, values, length_offset)
             results.append(
                 special if is_whitelisted and special is not None
-                else self.match(row["分类"], row["CAB"], row["版本"], values)
+                else self.match(row["分类"], row["CAB"], row["版本"], values, length_offset)
             )
         result_frame = pd.DataFrame(
             {
@@ -968,6 +995,7 @@ def calculate(
     reference_path: Path | None = None,
     trim_source: Path | None = None,
     include_analysis: bool = False,
+    us_pickup_reference: bool = False,
     allowed_sizes: Iterable[str] | None = None,
 ) -> pd.DataFrame | tuple[pd.DataFrame, pd.DataFrame]:
     if config_dir is None:
@@ -1020,7 +1048,10 @@ def calculate(
     if np.allclose(result[SIZE_GROUP_SALES].dropna() % 1, 0):
         result[SIZE_GROUP_SALES] = result[SIZE_GROUP_SALES].round().astype("Int64")
     result = add_model_sales(result)
+    references = regional_references(references, parameters)
     result = add_body_dimensions(result, bodies, references)
+    if not us_pickup_reference:
+        result = result.drop(columns=["匹配车长-MM", "前宽系数"])
     result = add_equivalent_length(result, references)
     analysis = build_dimension_analysis(result)
     matcher = SizeMatcher(
@@ -1035,7 +1066,11 @@ def calculate(
         result = result.sort_values(
             "DIMENSION-ID", ascending=True, na_position="last", kind="stable"
         ).reset_index(drop=True)
-    result = result[DEFAULT_OUTPUT_COLUMNS].copy()
+    columns = DEFAULT_OUTPUT_COLUMNS.copy()
+    if us_pickup_reference:
+        pos = columns.index("插片指数")
+        columns[pos:pos] = ["前宽系数", "匹配车长-MM"]
+    result = result[columns].copy()
     result["自动长度余量"] = _compact_number_column(result["自动长度余量"])
     result["相差数值"] = _compact_number_column(result["相差数值"])
     if sort_output:
@@ -1277,6 +1312,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             reference_path=args.reference_source.resolve() if args.reference_source else None,
             trim_source=trim_source,
             include_analysis=True,
+            us_pickup_reference=True,
         )
         result["DIMENSION-ID"] = result["DIMENSION-ID"].map(
             lambda value: append_country_code(value, "US")

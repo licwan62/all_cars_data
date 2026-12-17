@@ -86,6 +86,7 @@ def min_margin(values: list[str]) -> str:
 def to_source(row: dict[str, str], pickup: bool, full: dict[str, str]) -> dict[str, str]:
     """压缩来源的一行：记录覆盖的 A0 全量表行（YEAR 为被此记录覆盖的年份），附 A0 同行的 SHAPE、长度余量与命中规则。"""
     return {
+        **{k: full[k] for k in ("车形", "前宽系数", "匹配车长-MM", "插片指数", "尺寸依据") if pickup and k in full},
         "DIMENSION-ID": row["DIMENSION-ID"], "MODEL": row["MODEL"], "版本": row.get("版本", ""), "YEAR": row["YEAR"],
         "TYPE": PICKUP_TYPE if pickup else row.get("结构", ""), "CAB": row.get("CAB", ""), "BED": row.get("BED", ""),
         **{column: row.get(column, "") for column in DIMENSIONS},
@@ -107,6 +108,14 @@ def to_record(row: dict[str, str], line: str, pickup: bool, sources: list[dict[s
         "长度余量": min_margin([source["长度余量"] for source in sources]),
         **{column: row.get(source, "") for column, source in DIMENSIONS.items()},
     }
+    if pickup:
+        for key in ("车形", "前宽系数", "匹配车长-MM", "插片指数"):
+            observed = {source.get(key) for source in sources}
+            if len(observed) == 1 and None not in observed:
+                values[key] = observed.pop()
+        basis = list(dict.fromkeys(s["尺寸依据"] for s in sources if s.get("尺寸依据")))
+        if basis:
+            values["尺寸依据"] = "、".join(basis)
     if row.get("成员口径"):
         values["成员口径"] = row["成员口径"]
     if rule_id:
@@ -168,6 +177,13 @@ def read_a0_rows(a0_dir: Path, a1_manifest: dict, line: str) -> tuple[dict, list
     return a0_manifest, rows, row_index
 
 
+def pickup_families(codes):
+    members = sorted({entry["model"] for entry in codes.values()
+                      if entry["make"] == "Chevrolet" and "pick" in entry["kinds"]
+                      and re.fullmatch(r"[CKRV](?:10|20|30|1500|2500|3500)", entry["model"])})
+    return [{"make": "Chevrolet", "name": "C/K", "aliases": ["CK", "C-K"], "members": members}] if members else []
+
+
 def write_line_shards(
     out_dir: Path, source_index: int, line: str, full: list[dict], compressed: list[tuple[dict, list[int], list[str]]],
 ) -> list[dict]:
@@ -209,15 +225,27 @@ def kind_counts(groups: list[dict], field: str = "record_count") -> dict[str, in
     return {kind: sum(group[field] for group in groups if group["kind"] == kind) for kind in KINDS}
 
 
-def build(source_dir: Path, out_dir: Path, a0_dir: Path = A0_SOURCE) -> dict[str, dict[str, int]]:
+def build(source_dir: Path, out_dir: Path, a0_dir: Path = A0_SOURCE, *, lines=None) -> dict[str, dict[str, int]]:
     """写 size-match-data.json 与分片、vehicle-codes.json；返回各产线 {compressed: 压缩记录数, full: A0 行数}。"""
     for prefix in STALE_PREFIXES:
         for stale in out_dir.glob(f"{prefix}*.json"):
             stale.unlink()
     a1_manifest = json.loads((source_dir / "manifest.json").read_text(encoding="utf-8"))
     a0_manifest, sources, counts, vehicle_codes, shapes = None, [], {}, {}, set()
+    dimensions = a0_dir.parent / "dimension-library"
+    ck_basis = {}
+    if (dimensions / "US_CK原厂车型.csv").is_file():
+        _, catalog = read_verified(dimensions, "US_CK原厂车型.csv")
+        ck_basis = {r["正式DIMENSION-ID"]: f"{r['尺寸依据年']} · {r['尺寸取得']}"
+                    for r in catalog if r["正式DIMENSION-ID"]}
     for source_index, (line, group) in enumerate(LINES.items(), 1):
+        if lines is not None and line not in lines:
+            continue
         a0_manifest, a0_rows, row_index = read_a0_rows(a0_dir, a1_manifest, line)
+        if line in {"US", "TM"}:
+            for key, basis in ck_basis.items():
+                if key in row_index:
+                    a0_rows[row_index[key]]["尺寸依据"] = basis
         full = [full_record(row, line) for row in a0_rows]
         _, source_rows = read_verified(source_dir, f"{line}/{SOURCES_FILE}")
         record_sources = group_sources(source_rows, a0_rows, row_index, line)
@@ -257,6 +285,7 @@ def build(source_dir: Path, out_dir: Path, a0_dir: Path = A0_SOURCE) -> dict[str
     })
     write_json(out_dir / VEHICLE_CODES_FILE, {
         "format_version": 1, "codes": dict(sorted(vehicle_codes.items())), "origin": origin,
+        "model_groups": pickup_families(vehicle_codes),
     })
     return counts
 

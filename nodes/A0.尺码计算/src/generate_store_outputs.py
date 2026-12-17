@@ -139,6 +139,7 @@ def _calculate(
         rules_path=rule_path,
         parameters_path=parameters_path,
         allowed_sizes=allowed_sizes,
+        us_pickup_reference=True,
     )
     result = us_rows(result)
     result["DIMENSION-ID"] = result["DIMENSION-ID"].map(us_dimension_id)
