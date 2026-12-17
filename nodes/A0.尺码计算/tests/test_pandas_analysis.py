@@ -484,7 +484,13 @@ class FullPipelineRegressionTests(unittest.TestCase):
         # +129 from the EURU DIMS2-001..008 approximate supplement (1498 new US model-years,
         # 2026-11-02): pre-war/classic/micro/supercar rows outside the size tables; data-only change.
         # The former C/K parent contributed one unmatched configuration under 0917.1.
-        unavailable_sizes = 284 - 1
+        # Gen 1 short beds measure 4742 mm, outside the permitted PK-S slack.
+        unavailable_sizes = 284 - 1 + 7 + 5
+        short = self.result.loc[self.result["MAKE"].eq("Chevrolet")
+                                & self.result["MODEL"].isin(["C10", "K10"])
+                                & self.result["自动尺码"].eq("无可用尺码")]
+        self.assertEqual(short["MODEL"].value_counts().to_dict(), {"C10": 7, "K10": 5})
+        self.assertEqual(set(short["L-MM"].astype(int)), {4742})
         self.assertEqual(summary["unavailable_sizes"], unavailable_sizes)
         self.assertEqual(summary["matched_sizes"], self.expected_rows - unavailable_sizes)
         self.assertEqual(summary["incomplete_rows"], 0)

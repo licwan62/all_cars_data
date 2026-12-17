@@ -2168,7 +2168,7 @@
     const full = fullSourceRecords.get(source);
     return {
       ...record, recordKey: full?.recordKey, size: full?.size || record.size, sourceRow:true, years: undefined, model: source.MODEL || record.model, year: source.YEAR, construct: source.TYPE, type: source.TYPE, cab: source.CAB, bed: source.BED, sources: [],
-      tableVersion, values: { ...sourceFields, MAKE: record.make, CONST: source.TYPE, SOURCE: record.values.SOURCE }
+      tableVersion, values: { ...sourceFields, "尺寸依据": full?.values?.["尺寸依据"] || sourceFields["尺寸依据"], MAKE: record.make, CONST: source.TYPE, SOURCE: record.values.SOURCE }
     };
   }
 
@@ -3866,7 +3866,7 @@
     });
     const fit = fitmentForRecord(record);
     const code = cleanField(resultColumnValue(record,"CODE"));
-    const fields = ["TYPE", "版本", ...(record.tableVersion !== undefined ? ["代际"] : []), "YEAR", "CAB", "BED", "BED-TYPE", ...(record.kind === "pick" ? ["车形", "前宽系数", "匹配车长-MM", "插片指数"] : []), "销量合计", "市场潜力"].map(key => {
+    const fields = ["TYPE", "版本", ...(record.tableVersion !== undefined ? ["代际"] : []), "YEAR", "CAB", "BED", "BED-TYPE", ...(record.kind === "pick" ? ["车形", "前宽系数", "匹配车长-MM", "插片指数", "尺寸依据"] : []), "销量合计", "市场潜力"].map(key => {
       const raw = resultColumnValue(record,key);
       const label = key === "匹配车长-MM" ? "参考车长 (mm)" : key === "版本" && record.tableVersion !== undefined ? "完整版本" : key === "销量合计" ? "销量（辆）" : key;
       const metric = modelMetricColumns.includes(key);

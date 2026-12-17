@@ -113,6 +113,14 @@ def test_merge_does_not_bridge_long_gaps_without_atoms():
     assert years_of(tables["non_pickup_high"]) == ["1983-2001", "2026"]
 
 
+def test_ck_merges_only_supported_years():
+    specs = dict(make="Chevrolet", model="C2500", structure="Pickup", cab="Regular",
+                 bed="8", category="皮卡", size="PK-M")
+    table = compress([row(year=y, **specs) for y in ("1997", "1998", "2000")])["pickup_high"]
+    assert years_of(table) == ["1997-1998", "2000"]
+    assert not run_mod.load_merge_rules(region="EU").continuous_pickups
+
+
 def test_merge_bridges_short_gaps_and_exempt_sizes():
     assert run_mod.load_merge_rules().max_gap_years == 3
     tables = compress([

@@ -19,6 +19,11 @@ def verify_pickups(rows, members):
     models = {r["model"] for r in rows if r["make"] == "Chevrolet"}
     if "C/K" in models or not set(members) <= models or not {"C10", "K10", "C1500"} <= set(members):
         raise ValueError("Missing independent Chevrolet pickup models")
+    c10 = [r for r in rows if (r["make"], r["model"]) == ("Chevrolet", "C10")]
+    if {(r["year"], r["bed"]) for r in c10} != {(str(y), b) for y in range(1960, 1987) for b in ("6.5", "8")}:
+        raise ValueError("Incomplete C10 year or bed coverage")
+    if any(not r["values"].get("尺寸依据") for r in c10):
+        raise ValueError("Missing C10 dimension evidence")
     square = 0
     for row in rows:
         v = row["values"]
@@ -98,7 +103,7 @@ def install(site, batch, work):
     node, nodes = configuration()
     upstream, fresh = work / "upstream", work / "pickup-data"
     lines = {"US", "TM"}
-    wanted = {"原子销量.json", "US/店铺货架.json", "US/全量/全量表.json", "US/店铺/店铺全量_TM.json"}
+    wanted = {"US_CK原厂车型.json", "原子销量.json", "US/店铺货架.json", "US/全量/全量表.json", "US/店铺/店铺全量_TM.json"}
     selected = [e for e in node["inputs"] if e["file"] in wanted or e["file"].endswith("/尺码规则.json")
                 or (e["node"] == "size-compression" and e["file"].split("/")[0] in lines)]
     inputs = pin_inputs(batch, dict(node, inputs=selected), nodes, upstream)

@@ -21,9 +21,12 @@ async function verify(base) {
     for (const view of ["compressed","full"]) {
       const names = await open("C10", view);
       assert.deepEqual([...new Set(names)],["C10 (C/K)"]);
-      results[view] = names.length;
+      results[view] = parseInt(await page.locator(".search-summary").getAttribute("data-count"), 10);
+      if (view === "full") assert.equal(results[view], 66);
+      assert.deepEqual([...new Set(await open("K10", view))], ["K10 (C/K)"]);
       const family = await open("C/K", view);
-      assert.ok(family.includes("C10 (C/K)") && family.includes("K10 (C/K)"), JSON.stringify(family));
+      assert.ok(family.includes("C10 (C/K)"), JSON.stringify(family));
+      if (view === "full") assert.equal(parseInt(await page.locator(".search-summary").getAttribute("data-count"), 10), 575);
       assert.ok(family.every(name => /^[CKRV][0-9]+ \(C\/K\)$/.test(name)));
     }
     await open("Chevrolet C10 1972");
@@ -35,6 +38,19 @@ async function verify(base) {
     await c10.locator("[data-model-cell]").click();
     await page.locator("#vehicle-detail-title").filter({hasText:"C10 (C/K)"}).waitFor();
     await page.keyboard.press("Escape");
+    for (const [year, anchor, count] of [[1960,1961,2], [1966,1961,2], [1967,1972,4], [1973,1977,2], [1986,1977,2]]) {
+      const hits = await open("Chevrolet C10 " + year);
+      assert.equal(hits.length, count, String(year));
+      if (year === 1973) {
+        const long = page.locator('tr.vehicle-detail-row:has(.fitment-reference-point[data-length-mm="5570"])').first();
+        await long.locator('.fit-length-line .reference-length[data-length-mm="5570"]').waitFor();
+        assert.ok(await long.locator('.fitment-actual-point[data-length-mm="5370"]').count());
+        assert.match(await long.textContent(), /PK-M/);
+      }
+      await page.locator(cells).first().click();
+      await page.locator(".vehicle-detail-fields").filter({hasText:anchor + " · 同代继承"}).first().waitFor();
+      await page.keyboard.press("Escape");
+    }
     await open("F100 1972");
     const f100 = page.locator('tr.vehicle-detail-row').filter({has:page.locator('.fitment-reference-point[data-length-mm="5338"]')}).first();
     await f100.waitFor();

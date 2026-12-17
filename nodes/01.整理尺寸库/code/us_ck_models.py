@@ -6,15 +6,16 @@ import re
 from collections import defaultdict
 from decimal import Decimal
 
+from us_ck_inheritance import inherit_dimensions
 from model_members import year_set
 from id_scheme import append_country_code, dimension_id
 from us_model_splits import fingerprint
 
 
-INDEX_FIELDS = ["MAKE", "MODEL", "驱动", "代际", "阶段", "原厂目录已见车型年", "仅工程目录车型年", "有独立尺寸的车型年", "已收录配置数"]
+INDEX_FIELDS = ["MAKE", "MODEL", "驱动", "代际", "阶段", "原厂目录已见车型年", "仅工程目录车型年", "有独立尺寸的车型年", "已收录配置数", "继承尺寸车型年", "正式覆盖车型年", "未覆盖车型年"]
 MODEL_FIELDS = [
     "MAKE", "MODEL", "YEAR", "代际", "阶段", "驱动", "CAB", "BED", "箱型", "后轮", "版本",
-    "原厂型号或系列原文", "L-IN", "W-IN", "H-IN", "尺寸口径", "核实范围", "来源", "资料页", "证据网址", "补充依据", "正式DIMENSION-ID",
+    "原厂型号或系列原文", "L-IN", "W-IN", "H-IN", "尺寸口径", "核实范围", "来源", "资料页", "证据网址", "补充依据", "尺寸取得", "尺寸依据年", "尺寸依据ID", "配置依据", "正式DIMENSION-ID",
 ]
 LINK_FIELDS = [
     "原DIMENSION-ID", "YEAR", "MODEL", "代际", "阶段", "原CAB", "原BED", "原后轮条件", "原驱动条件",
@@ -30,11 +31,15 @@ def model_index(facts):
     for model, rows in sorted(groups.items()):
         documented = {r["YEAR"] for r in rows if not r["核实范围"].startswith("工程目录")}
         years = {r["YEAR"] for r in rows}
+        covered = {r["YEAR"] for r in rows if r["正式DIMENSION-ID"]}
+        direct = {r["YEAR"] for r in rows if r["尺寸取得"] == "当年资料"}
+        inherited = {r["YEAR"] for r in rows if r["正式DIMENSION-ID"] and r["尺寸取得"] != "当年资料"}
         result.append(dict(zip(INDEX_FIELDS, [
             "Chevrolet", model, rows[0]["驱动"], ", ".join(sorted({r["代际"] for r in rows})),
             ", ".join(sorted({r["阶段"] for r in rows})), ", ".join(sorted(documented)),
-            ", ".join(sorted(years - documented)), ", ".join(sorted({r["YEAR"] for r in rows if r["L-IN"]})),
-            str(len(rows)),
+            ", ".join(sorted(years - documented)), ", ".join(sorted(direct)),
+            str(len(rows)), ", ".join(sorted(inherited)), ", ".join(sorted(covered)),
+            ", ".join(sorted(years - covered)),
         ])))
     return result
 
@@ -61,6 +66,9 @@ def dimension_record(fact):
         "备注": "；".join(filter(None, [fact["尺寸口径"], f'{fact["来源"]} p.{fact["资料页"]}', fact["证据网址"], fact["补充依据"]])),
         "迭代状态": "独立车型尺寸，车宽口径待核" if fact["核实范围"] == "原厂配置及规格库补宽" else "可入库-原厂配置尺寸",
     })
+    if fact.get("尺寸取得") not in (None, "当年资料"):
+        row["迭代状态"] = fact["尺寸取得"] + "尺寸"
+        row["备注"] = "；".join(filter(None, (fact["尺寸取得"], fact["尺寸依据ID"], fact.get("配置依据"), row["备注"])))
     row["DIMENSION-ID"] = append_country_code(dimension_id(row), "US")
     return row
 
@@ -129,6 +137,9 @@ def build_ck_tables(rows, directory):
             facts.append(fact)
             indexed[year, gen, phase].append(fact)
 
+    policy = json.loads((directory / "inheritance.json").read_bytes())
+    facts = inherit_dimensions(facts, parents, policy, dimension_record)
+    # Crosswalk checks below must use the original catalog configuration only.
     links = []
     for parent in sorted(parents, key=lambda r: r["DIMENSION-ID"]):
         audit = rules["parent_constraints"].get(parent["DIMENSION-ID"], {})

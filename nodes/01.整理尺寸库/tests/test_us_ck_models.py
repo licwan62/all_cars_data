@@ -44,6 +44,17 @@ def test_factory_catalog_and_scoped_matches(tmp_path):
         "C10", "K10", "C20", "K20", "C30", "K30", "R10", "V10", "R20", "V20", "R30", "V30",
         "R2500", "R3500", "V3500", "C1500", "K1500", "C2500", "K2500", "C3500", "K3500",
     }
+    c10 = [r for r in facts if r["MODEL"] == "C10"]
+    assert len(c10) == 66
+    assert {(r["YEAR"], r["BED"]) for r in c10} == {(str(y), b) for y in range(1960, 1987) for b in ("6.5", "8")}
+    assert not catalog["C10"]["未覆盖车型年"]
+    direct = {r["正式DIMENSION-ID"]: r for r in c10 if r["尺寸取得"] == "当年资料"}
+    assert len(direct) == 8
+    for r in c10:
+        source = direct[r["尺寸依据ID"]]
+        assert r["正式DIMENSION-ID"] and r["尺寸依据年"] == {"gen1": "1961", "gen2": "1972", "gen3": "1977"}[r["代际"]]
+        assert all(r[k] == source[k] for k in ("代际", "CAB", "BED", "L-IN", "W-IN", "H-IN"))
+    assert not any(r["正式DIMENSION-ID"] for r in facts if r["YEAR"] == "1999")
     assert catalog["R2500"]["原厂目录已见车型年"] == "1989"
     assert catalog["K1500"]["仅工程目录车型年"] == "1999"
     assert "2000" not in catalog["K1500"]["原厂目录已见车型年"]
@@ -73,6 +84,19 @@ def test_factory_catalog_and_scoped_matches(tmp_path):
     assert len(provisional) == 1 and provisional[0]["MODEL"] == "R2500"
     with pytest.raises(ValueError, match="独立尺寸身份冲突"):
         apply_ck_dimensions(rebuilt, facts)
+
+
+def test_no_incompatible_or_ambiguous_inheritance():
+    from us_ck_inheritance import compatible, inherit_dimensions
+    row = dict(MODEL="C10", 代际="gen2", 阶段="CK", YEAR="1971", CAB="Regular", BED="8",
+               箱型="Stepside", 后轮="", 版本="", 核实范围="原厂配置", **{"正式DIMENSION-ID": ""})
+    for key, value in [("MODEL", "K10"), ("代际", "gen3"), ("阶段", "RV"), ("CAB", "Crew"),
+                       ("BED", "6.5"), ("箱型", "Fleetside"), ("后轮", "DRW"), ("版本", "Longhorn")]:
+        assert not compatible({**row, key: value}, row)
+    anchors = [{**row, "YEAR": y, "正式DIMENSION-ID": y, "L-IN": length, "W-IN": "78", "H-IN": "71"}
+               for y, length in [("1970", "202"), ("1972", "204")]]
+    with pytest.raises(ValueError, match="同代等距尺寸冲突"):
+        inherit_dimensions([row, *anchors], [], {"配置承接": []}, None)
 
 
 def test_source_year_and_parent_changes_fail_closed(tmp_path):

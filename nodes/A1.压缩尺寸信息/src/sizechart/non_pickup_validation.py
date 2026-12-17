@@ -21,6 +21,8 @@ class MergeRules:
     max_gap_years: int | None = None
     gap_exempt_sizes: frozenset[str] = frozenset()
 
+    continuous_pickups: frozenset[tuple[str, str]] = frozenset()
+
     def gap_reason(self, size: str, years: Iterable[int], has_atom: Callable[[int], bool]) -> str:
         if self.max_gap_years is None or size in self.gap_exempt_sizes:
             return ""
