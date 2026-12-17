@@ -280,3 +280,13 @@ def test_potential_values_are_preserved_for_full_and_compressed_rows():
     compressed=mod.to_record({**raw,"尺码销量总和":"1"},"US",False,[])
     assert compressed["values"]["市场潜力"]=="0.123456"
     assert "市场潜力" in mod.COLUMNS and "市场潜力" in mod.FULL_COLUMNS
+
+
+def test_ck_family_search_preserves_independent_models():
+    codes = {m: {"make": "Chevrolet", "model": m, "kinds": ["pick"]}
+             for m in ("C10", "K10", "V3500", "R2500", "Colorado", "C/K")}
+    codes["other"] = {"make": "GMC", "model": "K1500", "kinds": ["pick"]}
+    family, = mod.pickup_families(codes)
+    assert family["name"] == "C/K"
+    assert family["members"] == ["C10", "K10", "R2500", "V3500"]
+    assert codes["C10"]["model"] == "C10"

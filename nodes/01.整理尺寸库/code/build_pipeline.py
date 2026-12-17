@@ -18,6 +18,7 @@ from model_identity import promote_model
 from regional_size_common import build_dimension_library_rows, write_dimension_library
 from us_model_splits import apply_splits, write_table, MIGRATION_FIELDS, CANDIDATE_FIELDS, PENDING_FIELDS
 from us_dimension_corrections import apply_corrections
+import us_ck_models as ck
 from us_pickup_replacements import apply_pickup_replacements
 from us_year_supplements import apply_supplements, REVIEW_FIELDS as SUPPLEMENT_FIELDS
 
@@ -64,6 +65,11 @@ def run():
             model_rules = json.loads((PROJECT / 'data/us/model_identity.json').read_text(encoding='utf-8'))
             for row in us_rows:
                 row['MODEL'], row['版本'] = promote_model(row['MODEL'], row['版本'], model_rules['promote_tokens'])
+            ck_models, ck_links = ck.build_ck_tables(us_rows, PROJECT / "data/us/chevrolet_ck")
+            us_rows = ck.apply_ck_dimensions(us_rows, ck_models)
+            write_table(batch.output("US_CK子车型目录.csv"), ck.INDEX_FIELDS, ck.model_index(ck_models))
+            write_table(batch.output("US_CK原厂车型.csv"), ck.MODEL_FIELDS, ck_models)
+            write_table(batch.output("US_CK组合尺寸对应.csv"), ck.LINK_FIELDS, ck_links)
             traced["us"] = (us_rows, traced["us"][1])
             merged = [row for region in merge.REGIONS for row in sorted(traced[region][0], key=lambda r: r["DIMENSION-ID"])]
             write_table(batch.output("US_ID迁移.csv"), MIGRATION_FIELDS, migrations)

@@ -19,6 +19,36 @@ class SizeMatcherTests(unittest.TestCase):
     def setUp(self) -> None:
         self.parameters = pd.DataFrame([{"参数": "余量长容差", "值": "500"}])
 
+    def test_eu_pickup_proxy_keeps_original_front_coefficient(self):
+        refs = analysis._read_csv(PROJECT_DIR.parent / "03.车形分类核定/data/参考尺寸计算.csv")
+        eu = analysis.regional_references(refs, analysis._read_csv(analysis.data_layout.current("EU").parameters))
+        fields = ["前宽系数", "匹配加长-MM"]
+        self.assertEqual(eu.set_index("车身号").loc["P0", fields].astype(float).tolist(), [0.693, 0])
+        self.assertEqual(refs.set_index("车身号").loc["P0", fields].astype(float).tolist(), [1, 200])
+
+    def test_square_front_changes_length_limit_and_preserves_physical_margin(self):
+        vehicles = pd.DataFrame([
+            {"DIMENSION-ID": shape, "W-MM": 2007, "H-MM": 1800, "L-MM": 5277}
+            for shape in ["P0", "P1"]
+        ]).assign(MAKE="Example", MODEL="Pickup", YEAR="1972", 结构="Pickup", 分类="皮卡", CAB="Regular", 版本="")
+        bodies = vehicles[["DIMENSION-ID"]].assign(车形=["P0", "P1"])
+        reference = analysis._read_csv(PROJECT_DIR.parent / "03.车形分类核定/data/参考尺寸计算.csv")
+        result = analysis.add_body_dimensions(vehicles, bodies, reference)
+        self.assertEqual(result["匹配车长-MM"].tolist(), [5477, 5277])
+        self.assertEqual(result["插片指数"].tolist(), [254, 18])
+        rules = analysis._read_csv(analysis.data_layout.current("US").rules)
+        fitted = analysis.SizeMatcher(self.parameters, rules).apply(result)
+        self.assertEqual(fitted["自动尺码"].tolist(), ["PK-M", "PK-S"])
+        self.assertEqual(fitted["自动长度余量"].tolist(), [353, 23])
+
+        # 1972 F-100 Regular 8′ 实套 PK-S 失败。长度容差使用产品当前参数。
+        vehicles.loc[0, ["W-MM", "L-MM"]] = [2027, 5138]
+        current = analysis.data_layout.current("US")
+        f100 = analysis.add_body_dimensions(vehicles.iloc[[0]], bodies, reference)
+        observed = analysis.SizeMatcher(analysis._read_csv(current.parameters), rules).apply(f100).iloc[0]
+        self.assertEqual((observed["匹配车长-MM"], observed["插片指数"]), (5338, 264))
+        self.assertEqual((observed["自动尺码"], observed["自动长度余量"]), ("PK-M", 492))
+
     def test_drw_pool_and_sedan_length_fallback(self) -> None:
         rules = pd.DataFrame(
             [
@@ -453,7 +483,8 @@ class FullPipelineRegressionTests(unittest.TestCase):
         # 跑车 size 3S-0; no matching size is legal by design.
         # +129 from the EURU DIMS2-001..008 approximate supplement (1498 new US model-years,
         # 2026-11-02): pre-war/classic/micro/supercar rows outside the size tables; data-only change.
-        unavailable_sizes = 284
+        # The former C/K parent contributed one unmatched configuration under 0917.1.
+        unavailable_sizes = 284 - 1
         self.assertEqual(summary["unavailable_sizes"], unavailable_sizes)
         self.assertEqual(summary["matched_sizes"], self.expected_rows - unavailable_sizes)
         self.assertEqual(summary["incomplete_rows"], 0)
@@ -462,7 +493,8 @@ class FullPipelineRegressionTests(unittest.TestCase):
         # 750945573 -> 750974086: sales proxies for the EURU DIMS2 supplement model-years (data-only).
         # 2,404,369 Ranger sales are calendar-year family totals held for review
         # after retiring the unsupported SuperCab 7 ft configuration.
-        self.assertEqual(summary["sales_total"], 748569717)
+        # The retired C/K group total cannot be attributed to individual factory configurations.
+        self.assertEqual(summary["sales_total"], 748569717 - 18620000)
 
         dimension_id = "Chevrolet Bel Air Coupe 1960"
         row = self.result.set_index("DIMENSION-ID").loc[dimension_id]

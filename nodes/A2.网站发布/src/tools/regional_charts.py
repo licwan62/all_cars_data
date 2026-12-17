@@ -12,7 +12,7 @@ UNAVAILABLE = {"", "无可用尺码", "数据不全", "NULL"}
 COLORS = {"coupe": "#d62828", "sedan": "#f28c28", "hatchback": "#00a6a6", "suv": "#596471"}
 
 
-def render_markets(site: Path, sizes: dict, markets=("US", "EU", "RU")) -> tuple[dict, dict]:
+def render_markets(site: Path, sizes: dict, markets=("US", "EU", "RU"), *, pickup_only=False) -> tuple[dict, dict]:
     generated = site / "data/generated"
     manifest = json.loads((generated / "size-match-data.json").read_bytes())
     directories, counts = {}, {}
@@ -20,9 +20,12 @@ def render_markets(site: Path, sizes: dict, markets=("US", "EU", "RU")) -> tuple
         market = source["name"]
         if market not in markets:
             continue
+        only_pick = pickup_only or market == "TM"
         groups = {"pick": defaultdict(list), "nonpick": defaultdict(list)}
         skipped = 0
         for group in source["make_groups"]:
+            if only_pick and group["kind"] != "pick":
+                continue
             shard = json.loads((generated / group["records_path"]).read_bytes())
             rows = shard["compressed"]
             if len(rows) != group["compressed_count"] or shard["name"] != market:
@@ -34,11 +37,13 @@ def render_markets(site: Path, sizes: dict, markets=("US", "EU", "RU")) -> tuple
                     skipped += 1
                     continue
                 code = (sizes.get(size, {}).get("generic") or size) if market in {"US","TM"} else size
+                if market in {"US", "TM"} and group["kind"] == "pick" and group["make"] == "Chevrolet" and values["MODEL"] in manifest.get("pickup_fitment", {}).get("members", []):
+                    values = dict(values, MODEL=values["MODEL"] + " (C/K)")
                 groups[group["kind"]][group["make"]].append((values, code))
         # Generate pickup pages first so links in passenger charts land on the right model.
         links = {}
         total = 0
-        for kind in ("pick", "nonpick"):
+        for kind in (("pick",) if only_pick else ("pick", "nonpick")):
             data = groups[kind]
             if kind == "nonpick":
                 for make, model in links:
@@ -53,9 +58,10 @@ def render_markets(site: Path, sizes: dict, markets=("US", "EU", "RU")) -> tuple
             files, rendered = paginate(folder, market, kind, data, links, json.loads(measured.stdout))
             directories[f"{market}/{kind}"] = files
             total += rendered
-        if total + skipped != source["compressed_count"]:
+        expected = source["compressed_kind_counts"]["pick"] if only_pick else source["compressed_count"]
+        if total + skipped != expected:
             raise ValueError(f"{market}: chart row count differs from A1")
-        counts[market] = {"rows": total, "without_size": skipped, "source": source["compressed_count"]}
+        counts[market] = {"rows": total, "without_size": skipped, "source": expected}
     return directories, counts
 
 

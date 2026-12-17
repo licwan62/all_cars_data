@@ -130,3 +130,15 @@ def test_researched_us_shapes_apply_only_to_the_stated_identity(record_id, shape
     unreviewed = dict(row, **{"DIMENSION-ID": record_id.replace(" US", " variant US")})
     with pytest.raises(ValueError, match="缺少已核定车形"):
         module.build([unreviewed], [], [], RULES, us_decisions=decisions)
+
+
+@pytest.mark.parametrize("make,model,generation,year,expected", [
+    ("Chevrolet", "C10", "gen3", "1977", "P0"),
+    ("Ford", "F-100", "gen4", "1972", "P0"),
+    ("Ford", "F-250/F-350 Super Duty", "gen4", "2017-2022", "P1"),
+    ("Chevrolet", "Silverado 2500HD/3500HD", "", "2020-2026", "P1"),
+    ("GMC", "Sierra 2500HD/3500HD", "", "2020-2026", "P1"),
+])
+def test_pickup_front_profile(make, model, generation, year, expected):
+    vehicle = lib_row("test US", "Pickup", "皮卡", make=make, model=model, generation=generation, year=year)
+    assert module.build([vehicle], [], [], RULES)["output"][0]["车形"] == expected

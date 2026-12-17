@@ -473,7 +473,11 @@ def test_nonzero_potential_without_atoms_fails_instead_of_disappearing():
 
 
 @pytest.mark.parametrize("conflict", [False, True])
-def test_ck_missing_year_is_expandable_but_real_conflict_blocks(conflict):
+def test_ck_missing_year_is_expandable_but_real_conflict_blocks(conflict, monkeypatch):
+    # Exercise the explicit combination algorithm even though production keeps C/K models separate.
+    monkeypatch.setattr(run_mod.engine, "load_model_combo_map", lambda: {
+        ("chevrolet", model): "C10|K10" for model in ("c10", "k10")
+    })
     base = dict(make="Chevrolet", category="皮卡", structure="Pickup", cab="Regular", bed="8")
     rows = [row(model="C10", year="2000-2015", **base), row(model="K10", year="2000-2013", **base)]
     if conflict:
@@ -495,3 +499,11 @@ def test_audi_legacy_group_blocks_conflicting_expansion():
             row(make="Audi", model="A5/S5/RS5", year="2014", size="XL")]
     high = compress(rows)["non_pickup_high"]
     assert high[(high.MODEL == "A5/S5") & (high.YEAR == "2010-2015")].empty
+
+
+def test_ck_factory_models_keep_separate_codes_even_with_same_size():
+    base = dict(make="Chevrolet", category="皮卡", structure="Pickup", cab="Regular", bed="8", year="1972")
+    tables = compress([row(model=m, **base) for m in ("C10","K10")])
+    assert set(tables["pickup_high"].MODEL) == {"C10","K10"}
+    run_mod.apply_codes(tables, {("US","chevrolet","c10"):"0073", ("US","chevrolet","k10"):"0079"}, "US", "US")
+    assert set(tables["pickup_high"].CODE) == {"00737272","00797272"}

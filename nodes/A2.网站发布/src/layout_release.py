@@ -21,7 +21,7 @@ from tools.site_themes import install_themes
 from tools.validate_publish_site import validate_publish_site
 
 
-def prepare(baseline, theme_only=False, match_only=False, shape_only=False, fitment=False, assets=()):
+def prepare(baseline, theme_only=False, match_only=False, shape_only=False, fitment=False, assets=(), pickups=False):
     raw = (baseline / "release-manifest.json").read_bytes()
     original = read_release(raw)
     work = ROOT / "work/website"
@@ -39,6 +39,8 @@ def prepare(baseline, theme_only=False, match_only=False, shape_only=False, fitm
             shutil.copyfile(source, dest)
         shape_path = ROOT / "json/shape-classification/COVER_SHAPE.json"
         batch = None
+        if pickups:
+            assets = ("viewer.js", "model-cards.js", "viewer-rules.js")
         if assets:
             for name in assets:
                 if not re.fullmatch(r"[\w.-]+\.(?:css|js)", name):
@@ -55,6 +57,10 @@ def prepare(baseline, theme_only=False, match_only=False, shape_only=False, fitm
                 if before != after:
                     page.write_bytes(after)
             charts = {"updated_assets": list(assets)}
+            if pickups:
+                from tools.pickup_fitment import install
+                batch = stack.enter_context(RunBatch.create(PROJECT / "artifacts", "website-pickups", PROJECT / "data"))
+                charts.update(install(staged, batch, Path(tmp)))
         elif match_only or shape_only or fitment:
             assets = PROJECT / "src/site_overrides/assets/app"
             changed_assets = ("viewer.js", "size-evolution.js", "workspace-layout.css", "fitment-scatter.js", "batch-fitment-report.js", "model-compare.js")
@@ -86,16 +92,25 @@ def prepare(baseline, theme_only=False, match_only=False, shape_only=False, fitm
                 install_themes(staged)
         else:
             charts = {"themed_pages": install_themes(staged)} if theme_only else apply_layout(staged)
+        if pickups:
+            from tools.match_exports import build_exports
+            build_exports(staged / "data/generated")
         summary = validate_publish_site(staged)
         server, root_url = serve(staged.parent)
         url = root_url + "car/"
         try:
-            test = PROJECT / "tests/acceptance/store_layout_browser.cjs"
+            test = PROJECT / "tests/acceptance" / ("member_search.cjs" if pickups else "store_layout_browser.cjs")
             browser = subprocess.run(["node", str(test), url], text=True, encoding="utf8",
                                      stdout=subprocess.PIPE, check=True)
             checks = json.loads(browser.stdout)
-            theme_test = PROJECT / "tests/acceptance/site_themes.cjs"
-            checks["themes"] = json.loads(subprocess.check_output(["node", str(theme_test), url], encoding="utf8"))
+            if pickups:
+                test = PROJECT / "tests/acceptance/pickup_fitment.cjs"
+                checks["pickups"] = json.loads(subprocess.check_output(["node", str(test), url], encoding="utf8"))
+                downloads = PROJECT / "tests/acceptance/match_exports.cjs"
+                checks["downloads"] = json.loads(subprocess.check_output(["node", str(downloads), url], encoding="utf8"))
+            else:
+                theme_test = PROJECT / "tests/acceptance/site_themes.cjs"
+                checks["themes"] = json.loads(subprocess.check_output(["node", str(theme_test), url], encoding="utf8"))
         finally:
             server.shutdown()
             server.server_close()
@@ -105,7 +120,7 @@ def prepare(baseline, theme_only=False, match_only=False, shape_only=False, fitm
         with ExitStack() as recording:
             if batch is None:
                 batch = recording.enter_context(RunBatch.create(PROJECT / "artifacts", "website-layout", PROJECT / "data"))
-            if fitment:
+            if pickups or fitment:
                 from run import verify_inputs
                 verify_inputs({ROOT / p: d for p, d in charts["inputs"].items()})
             batch.input(baseline / "release-manifest.json", "ecs-release-manifest.json")
@@ -172,12 +187,12 @@ def publish(directory):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("build-layout", "build-themes", "build-match", "build-shapes", "build-fitment", "publish-layout"))
+    parser.add_argument("action", choices=("build-layout", "build-themes", "build-match", "build-shapes", "build-fitment", "build-pickups", "publish-layout"))
     parser.add_argument("directory", type=Path)
     parser.add_argument("--assets", nargs="+", help="With build-layout, update only the named app assets and their HTML version references")
     args = parser.parse_args()
     if args.action != "publish-layout":
-        prepare(args.directory.resolve(), theme_only=args.action == "build-themes", match_only=args.action == "build-match", shape_only=args.action == "build-shapes", fitment=args.action == "build-fitment", assets=args.assets)
+        prepare(args.directory.resolve(), theme_only=args.action == "build-themes", match_only=args.action == "build-match", shape_only=args.action == "build-shapes", fitment=args.action == "build-fitment", assets=args.assets, pickups=args.action == "build-pickups")
     else:
         publish(args.directory)
 
