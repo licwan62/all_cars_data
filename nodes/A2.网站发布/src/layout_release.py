@@ -105,6 +105,10 @@ def prepare(baseline, theme_only=False, match_only=False, shape_only=False, fitm
                 after = re.sub(pattern, lambda m: m[1] + b"?v=" + versions[m[2]], before)
                 if before != after:
                     page.write_bytes(after)
+        elif match_only and (staged / "assets/app/match-ui.js").is_file():
+            # The current ECS workspace has its own page shell, tools and data contracts.
+            from ecs_size_match import apply_size_match
+            charts = {"ecs_size_match": apply_size_match(staged)}
         elif match_only or shape_only or fitment:
             assets = PROJECT / "src/site_overrides/assets/app"
             changed_assets = ("viewer.js", "size-evolution.js", "workspace-layout.css", "fitment-scatter.js", "batch-fitment-report.js", "model-compare.js")
@@ -152,70 +156,76 @@ def prepare(baseline, theme_only=False, match_only=False, shape_only=False, fitm
         server, root_url = serve(staged.parent)
         url = root_url + "car/"
         try:
-            # The current ECS menu puts the old persistent toolbar inside popovers.
-            image_update = set(assets) in ({"vehicle-images.js", "model-cards.css", "model-cards.js"},
-                                           {"vehicle-images.js", "viewer.js", "model-cards.css"})
-            year_search = set(assets) == {"viewer-data.js", "viewer.js", "model-cards.js", "match-ui.css", "site-island.js"}
-            record_shortcuts = set(assets) == {"viewer.js", "model-cards.js", "vehicle-insights.js",
-                                                "vehicle-insights.css", "match-scatter.js", "match-scatter.css"}
-            navigation = set(assets) in ({"site-ui.js"}, {"site-ui.js", "site-island.js"})
-            smart_car = set(assets) == {"viewer.js", "car-filters.js", "batch-fitment.js", "batch-fitment.css"}
-            search_only = (smart_car or pickups or exports or gallery or hail_patterns or ((patterns or navigation or list(assets or ()) == ["viewer-data.js"] or image_update or year_search or record_shortcuts) and not pickup_sales
-                           and (staged / "assets/app/site-island.js").is_file()
-                           and b'data-menu="filters"' in (staged / "assets/app/viewer.js").read_bytes()))
-            test = PROJECT / "tests/acceptance" / ("member_search.cjs" if search_only else "store_layout_browser.cjs")
-            browser = subprocess.run(["node", str(test), url], text=True, encoding="utf8",
-                                     stdout=subprocess.PIPE, check=True)
-            checks = json.loads(browser.stdout)
-            if smart_car:
-                smart_test = PROJECT / "tests/acceptance/smart_car.cjs"
-                checks["smart_car"] = json.loads(subprocess.check_output(["node", str(smart_test), url], encoding="utf8"))
-            if pickups:
-                test = PROJECT / "tests/acceptance/pickup_fitment.cjs"
-                checks["pickups"] = json.loads(subprocess.check_output(["node", str(test), url], encoding="utf8"))
-            if exports or pickups:
-                downloads = PROJECT / "tests/acceptance/match_exports.cjs"
-                checks["downloads"] = json.loads(subprocess.check_output(["node", str(downloads), url], encoding="utf8"))
-            if gallery:
-                code_test = PROJECT / "tests/acceptance/size_codes.cjs"
-                checks["size_codes"] = json.loads(subprocess.check_output(["node", str(code_test), url], encoding="utf8"))
-                heat_test = PROJECT / "tests/acceptance/reference_heat.cjs"
-                checks["reference_heat"] = json.loads(subprocess.check_output(["node", str(heat_test), url], encoding="utf8"))
-                resources = PROJECT / "tests/acceptance/size_resources.cjs"
-                checks["size_resources"] = json.loads(subprocess.check_output(["node", str(resources), url], encoding="utf8"))
-                mobile_test = PROJECT / "tests/acceptance/mobile_workspace.cjs"
-                checks["mobile_workspace"] = json.loads(subprocess.check_output(["node", str(mobile_test), url], encoding="utf8"))
-                tools_test = PROJECT / "tests/acceptance/car_tools.cjs"
-                checks["car_tools"] = json.loads(subprocess.check_output(["node", str(tools_test), url], encoding="utf8"))
-                compact_test = PROJECT / "tests/acceptance/compact_models.cjs"
-                checks["compact_models"] = json.loads(subprocess.check_output(["node", str(compact_test), url], encoding="utf8"))
-            if navigation or patterns or hail_patterns or gallery:
-                nav_test = PROJECT / "tests/acceptance/dashboard_navigation.cjs"
-                checks["navigation"] = json.loads(subprocess.check_output(["node", str(nav_test), url], encoding="utf8"))
-            if patterns or hail_patterns or gallery:
-                pattern_test = PROJECT / "tests/acceptance/pattern_workspace.cjs"
-                checks["patterns"] = json.loads(subprocess.check_output(["node", str(pattern_test), url], encoding="utf8"))
-                if (staged / "assets/app/pattern-overview.js").is_file():
-                    overview = PROJECT / "tests/acceptance/pattern_overview.cjs"
-                    checks["pattern_overview"] = json.loads(subprocess.check_output(["node", str(overview), url], encoding="utf8"))
-            if hail_patterns or (gallery and b'data-pattern-scope="hail"' in (staged / "custom-analysis.html").read_bytes()):
-                hail_test = PROJECT / "tests/acceptance/hail_patterns.cjs"
-                checks["hail_patterns"] = json.loads(subprocess.check_output(["node", str(hail_test), url], encoding="utf8"))
-            if record_shortcuts:
-                shortcuts = PROJECT / "tests/acceptance/record_shortcuts.cjs"
-                checks["record_shortcuts"] = json.loads(subprocess.check_output(["node", str(shortcuts), url], encoding="utf8"))
-            if year_search or image_update or gallery or record_shortcuts:
-                years = PROJECT / "tests/acceptance/search_years.cjs"
-                checks["search_years"] = json.loads(subprocess.check_output(["node", str(years), url], encoding="utf8"))
-            if image_update or year_search or gallery or record_shortcuts:
-                pictures = PROJECT / "tests/acceptance/year_images.cjs"
-                checks["year_images"] = json.loads(subprocess.check_output(["node", str(pictures), url], encoding="utf8"))
-            if pickup_sales:
-                from tools.pickup_sales_acceptance import verify_sales
-                checks["pickup_sales"] = verify_sales(url, batch.directory)
-            if not search_only:
-                theme_test = PROJECT / "tests/acceptance/site_themes.cjs"
-                checks["themes"] = json.loads(subprocess.check_output(["node", str(theme_test), url], encoding="utf8"))
+            if "ecs_size_match" in charts:
+                # The new workspace has a dock and a separate year reader instead of the legacy selection columns.
+                test = PROJECT / "tests/acceptance/ecs_size_match.cjs"
+                report = subprocess.check_output(["node", str(test), url + "size-match.html"], encoding="utf8")
+                checks = {"ecs_size_match": report.splitlines()}
+            else:
+                # The current ECS menu puts the old persistent toolbar inside popovers.
+                image_update = set(assets) in ({"vehicle-images.js", "model-cards.css", "model-cards.js"},
+                                               {"vehicle-images.js", "viewer.js", "model-cards.css"})
+                year_search = set(assets) == {"viewer-data.js", "viewer.js", "model-cards.js", "match-ui.css", "site-island.js"}
+                record_shortcuts = set(assets) == {"viewer.js", "model-cards.js", "vehicle-insights.js",
+                                                    "vehicle-insights.css", "match-scatter.js", "match-scatter.css"}
+                navigation = set(assets) in ({"site-ui.js"}, {"site-ui.js", "site-island.js"})
+                smart_car = set(assets) == {"viewer.js", "car-filters.js", "batch-fitment.js", "batch-fitment.css"}
+                search_only = (smart_car or pickups or exports or gallery or hail_patterns or ((patterns or navigation or list(assets or ()) == ["viewer-data.js"] or image_update or year_search or record_shortcuts) and not pickup_sales
+                               and (staged / "assets/app/site-island.js").is_file()
+                               and b'data-menu="filters"' in (staged / "assets/app/viewer.js").read_bytes()))
+                test = PROJECT / "tests/acceptance" / ("member_search.cjs" if search_only else "store_layout_browser.cjs")
+                browser = subprocess.run(["node", str(test), url], text=True, encoding="utf8",
+                                         stdout=subprocess.PIPE, check=True)
+                checks = json.loads(browser.stdout)
+                if smart_car:
+                    smart_test = PROJECT / "tests/acceptance/smart_car.cjs"
+                    checks["smart_car"] = json.loads(subprocess.check_output(["node", str(smart_test), url], encoding="utf8"))
+                if pickups:
+                    test = PROJECT / "tests/acceptance/pickup_fitment.cjs"
+                    checks["pickups"] = json.loads(subprocess.check_output(["node", str(test), url], encoding="utf8"))
+                if exports or pickups:
+                    downloads = PROJECT / "tests/acceptance/match_exports.cjs"
+                    checks["downloads"] = json.loads(subprocess.check_output(["node", str(downloads), url], encoding="utf8"))
+                if gallery:
+                    code_test = PROJECT / "tests/acceptance/size_codes.cjs"
+                    checks["size_codes"] = json.loads(subprocess.check_output(["node", str(code_test), url], encoding="utf8"))
+                    heat_test = PROJECT / "tests/acceptance/reference_heat.cjs"
+                    checks["reference_heat"] = json.loads(subprocess.check_output(["node", str(heat_test), url], encoding="utf8"))
+                    resources = PROJECT / "tests/acceptance/size_resources.cjs"
+                    checks["size_resources"] = json.loads(subprocess.check_output(["node", str(resources), url], encoding="utf8"))
+                    mobile_test = PROJECT / "tests/acceptance/mobile_workspace.cjs"
+                    checks["mobile_workspace"] = json.loads(subprocess.check_output(["node", str(mobile_test), url], encoding="utf8"))
+                    tools_test = PROJECT / "tests/acceptance/car_tools.cjs"
+                    checks["car_tools"] = json.loads(subprocess.check_output(["node", str(tools_test), url], encoding="utf8"))
+                    compact_test = PROJECT / "tests/acceptance/compact_models.cjs"
+                    checks["compact_models"] = json.loads(subprocess.check_output(["node", str(compact_test), url], encoding="utf8"))
+                if navigation or patterns or hail_patterns or gallery:
+                    nav_test = PROJECT / "tests/acceptance/dashboard_navigation.cjs"
+                    checks["navigation"] = json.loads(subprocess.check_output(["node", str(nav_test), url], encoding="utf8"))
+                if patterns or hail_patterns or gallery:
+                    pattern_test = PROJECT / "tests/acceptance/pattern_workspace.cjs"
+                    checks["patterns"] = json.loads(subprocess.check_output(["node", str(pattern_test), url], encoding="utf8"))
+                    if (staged / "assets/app/pattern-overview.js").is_file():
+                        overview = PROJECT / "tests/acceptance/pattern_overview.cjs"
+                        checks["pattern_overview"] = json.loads(subprocess.check_output(["node", str(overview), url], encoding="utf8"))
+                if hail_patterns or (gallery and b'data-pattern-scope="hail"' in (staged / "custom-analysis.html").read_bytes()):
+                    hail_test = PROJECT / "tests/acceptance/hail_patterns.cjs"
+                    checks["hail_patterns"] = json.loads(subprocess.check_output(["node", str(hail_test), url], encoding="utf8"))
+                if record_shortcuts:
+                    shortcuts = PROJECT / "tests/acceptance/record_shortcuts.cjs"
+                    checks["record_shortcuts"] = json.loads(subprocess.check_output(["node", str(shortcuts), url], encoding="utf8"))
+                if year_search or image_update or gallery or record_shortcuts:
+                    years = PROJECT / "tests/acceptance/search_years.cjs"
+                    checks["search_years"] = json.loads(subprocess.check_output(["node", str(years), url], encoding="utf8"))
+                if image_update or year_search or gallery or record_shortcuts:
+                    pictures = PROJECT / "tests/acceptance/year_images.cjs"
+                    checks["year_images"] = json.loads(subprocess.check_output(["node", str(pictures), url], encoding="utf8"))
+                if pickup_sales:
+                    from tools.pickup_sales_acceptance import verify_sales
+                    checks["pickup_sales"] = verify_sales(url, batch.directory)
+                if not search_only:
+                    theme_test = PROJECT / "tests/acceptance/site_themes.cjs"
+                    checks["themes"] = json.loads(subprocess.check_output(["node", str(theme_test), url], encoding="utf8"))
         finally:
             server.shutdown()
             server.server_close()
