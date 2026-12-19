@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>销量 BI · 移动端组件示例</title>
+<style>
+:root{color-scheme:dark;--bg:#111b25;--surface:#1b2937;--line:#354554;--muted:#b1c1d0;font:15px/1.5 system-ui,"Microsoft YaHei",sans-serif;color:#edf4fa;background:var(--bg)}
+*{box-sizing:border-box}body{margin:0}header,main{padding:12px clamp(12px,3vw,40px)}h1,h2,p{margin:0}h1{font-size:20px}h2{font-size:17px}
+button,input,select{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:6px 9px}button,tbody tr{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,tr:focus-visible{outline:2px solid #a9d5ff;outline-offset:2px}
+button[aria-pressed=true],.primary{background:#a9d5ff;color:#12273a}header{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+nav,.toolbar,.actions,.tags{display:flex;gap:6px;flex-wrap:wrap;align-items:center}nav,.toolbar{margin-top:8px}.toolbar label{color:var(--muted);font-size:13px}.toolbar input{max-width:100%;min-width:0}
+#status,.rank{color:var(--muted);font-size:13px}#status{margin:4px 0 10px}.tag{border-radius:5px;padding:2px 7px;color:#fff;background:#495b6f;font-size:12px;overflow-wrap:anywhere}
+.single{background:#365ca5}.extended{background:#14747b}.crew{background:#69589a}.mixed{background:#586779}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{color:var(--muted)}.num{text-align:right;font-variant-numeric:tabular-nums}
+#cards{display:none}.card{width:100%;display:grid;grid-template-columns:3ch minmax(0,1fr) auto;align-items:baseline;gap:2px 8px;margin-bottom:6px;padding:12px;text-align:left}.model{overflow-wrap:anywhere}.card .tags{grid-column:2/-1}.amount{white-space:nowrap;font-weight:700}.amount small{font-weight:400;margin-left:3px}
+dialog{background:var(--surface);color:inherit;border:1px solid var(--line);padding:18px}dialog::backdrop{background:#0009}dialog label{display:grid;margin:12px 0;gap:4px}.actions{margin-top:16px;justify-content:flex-end}
+#filter{width:min(440px,100%);border-radius:14px}#detail{margin:0 0 0 auto;width:min(420px,88vw);height:100dvh;max-height:none}#detail p{margin-top:12px}
+@media(max-width:768px){table{display:none}#cards{display:block}nav{flex-wrap:nowrap;overflow:auto}nav button{flex:none}.toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.toolbar label{display:grid}.toolbar input{width:100%}#filter{margin:auto 0 0;width:100%;max-width:none;max-height:80dvh;border-radius:16px 16px 0 0;padding-bottom:max(18px,env(safe-area-inset-bottom))}}
+@media(max-width:768px) and (prefers-reduced-motion:no-preference){#filter[open]{animation:slide .2s ease-out}@keyframes slide{from{transform:translateY(100%)}to{transform:translateY(0)}}}
+</style>
+<header><h1>销量 BI</h1><nav id="tabs" aria-label="车辆类别"></nav>
+<div class="toolbar"><select id="scope" aria-label="销售范围"><option>全部车型</option><option>已售卖</option></select><button id="openFilter" aria-haspopup="dialog">筛选</button>
+<label>开始日期<input id="start" type="date" value="2026-11-11"></label><label>结束日期<input id="end" type="date" value="2026-12-10"></label></div></header>
+<main><h2>车型销量排行</h2><p id="status" role="status"></p><div id="cards"></div><table><thead><tr><th>排名</th><th>车型</th><th>规格</th><th class="num">可计入件数</th></tr></thead><tbody id="rows"></tbody></table></main>
+<dialog id="filter" aria-labelledby="filterTitle"><form id="form"><h2 id="filterTitle">高级筛选</h2><label>驾驶室类别<select id="cab"></select></label><label>货箱规格<select id="bed"></select></label><div class="actions"><button type="button" id="clear">重置</button><button type="button" id="cancel">取消</button><button class="primary">确定</button></div></form></dialog>
+<dialog id="detail" aria-labelledby="detailTitle"><button id="closeDetail">关闭</button><h2 id="detailTitle"></h2><div id="lines"></div></dialog>
+<script>
+'use strict';
+// 演示数据每行是一项已归属规格。正式页面使用现有 update() 计算的 groups、metric(g) 和组合引用口径。
+const records=[
+ ['皮卡','Ford F-150','单排','5.5 ft','2026-12-01',40],['皮卡','Ford F-150','双排','6.5 ft','2026-12-02',25],
+ ['皮卡','Chevrolet C/K','单排','8 ft','2026-12-01',53],['皮卡','Ford F-250/F-350 Super Duty','加长','8 ft','2026-12-03',41],
+ ['皮卡','Toyota Tacoma','双排','5 ft','2026-12-05',0],['普通车','Toyota Camry','Sedan','','2026-11-18',18],
+ ['经典车','Ford Bronco','SUV','','2026-12-06',8],['其他','Chevrolet Bel Air','Sedan','','2026-12-04',3]
+];
+const $=id=>document.getElementById(id), mobile=matchMedia('(max-width:768px)');
+const colors={'单排':'single','加长':'extended','双排':'crew','跨排型':'mixed'};
+function element(tag,text,cls){const el=document.createElement(tag);if(text!=null)el.textContent=text;if(cls)el.className=cls;return el}
+let category='皮卡', applied={cab:'',bed:''}, observer;
+function tags(group){
+ const wrap=element('span',null,'tags');
+ for(const label of group.tags)wrap.append(element('span',label,'tag '+(colors[label]||'')));
+ return wrap;
+}
+function openDetail(group,trigger){
+ $('detailTitle').textContent=group.model;
+ $('lines').replaceChildren(...group.lines.map(([, ,cab,bed,day,n])=>element('p',[cab,bed,day,n+' 件'].filter(Boolean).join(' · '))));
+ $('detail').onclose=()=>trigger.focus();$('detail').showModal();
+}
+function card(group,index){
+ const button=element('button',null,'card'), amount=element('span',group.count,'amount');
+ amount.append(element('small','件'));
+ button.append(element('span',index+1,'rank'),element('strong',group.model,'model'),amount,tags(group));
+ button.onclick=()=>openDetail(group,button);return button;
+}
+function tableRow(group,index){
+ const row=element('tr');row.tabIndex=0;
+ const specs=element('td');specs.append(tags(group));
+ row.append(element('td',index+1),element('td',group.model),specs,element('td',group.count,'num'));
+ row.onclick=()=>openDetail(group,row);
+ row.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();row.click()}};
+ return row;
+}
+// 长列表按块挂载可视区域附近的卡片，滚出后保留实测高度。
+function renderCards(groups){
+ const host=$('cards');
+ if(groups.length<=50){host.replaceChildren(...groups.map(card));return}
+ observer=new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting} of entries){
+   const first=Number(target.dataset.first);
+   if(isIntersecting&&!target.childElementCount){
+    target.style.height='auto';target.replaceChildren(...groups.slice(first,first+12).map((g,i)=>card(g,first+i)));
+   }else if(!isIntersecting&&target.childElementCount&&!target.contains(document.activeElement)){
+    target.style.height=target.getBoundingClientRect().height+'px';target.replaceChildren();
+   }
+  }
+ },{rootMargin:'700px'});
+ for(let i=0;i<groups.length;i+=12){
+  const block=element('div');block.dataset.first=i;block.style.height=Math.min(12,groups.length-i)*82+'px';
+  host.append(block);observer.observe(block);
+ }
+}
+function render(){
+ observer?.disconnect();$('cards').replaceChildren();$('rows').replaceChildren();
+ const {value:start}=$('start'),{value:end}=$('end'), pickup=category==='皮卡';
+ const invalid=start&&end&&start>end, models=new Map();
+ for(const line of records){
+  const [type,model,cab,bed,day,count]=line;
+  if(type!==category||invalid||pickup&&((applied.cab&&cab!==applied.cab)||(applied.bed&&bed!==applied.bed)))continue;
+  if(!models.has(model))models.set(model,{model,count:0,tags:new Set(),lines:[]});
+  const g=models.get(model);[cab,bed].filter(Boolean).forEach(s=>g.tags.add(s));
+  if((!start||day>=start)&&(!end||day<=end)){g.count+=count;g.lines.push(line)}
+ }
+ const groups=[...models.values()].filter(g=>$('scope').selectedIndex===0||g.count>0).sort((a,b)=>b.count-a.count||a.model.localeCompare(b.model));
+ $('status').textContent=invalid?'起始日期须早于或等于截止日期':groups.length?groups.length+' 个结果 · 已归属 '+groups.reduce((n,g)=>n+g.count,0)+' 件':'当前条件没有匹配记录';
+ $('openFilter').hidden=!pickup;
+ const n=Object.values(applied).filter(Boolean).length;$('openFilter').textContent=n?'筛选（'+n+'）':'筛选';
+ if(mobile.matches)renderCards(groups);else $('rows').replaceChildren(...groups.map(tableRow));
+}
+for(const type of new Set(records.map(r=>r[0]))){
+ const b=element('button',type);b.setAttribute('aria-pressed',String(type===category));$('tabs').append(b);
+ b.onclick=()=>{category=type;for(const t of $('tabs').children)t.setAttribute('aria-pressed',String(t===b));render()};
+}
+for(const [id,column] of [['cab',2],['bed',3]]){
+ $(id).add(new Option('全部',''));for(const value of new Set(records.filter(r=>r[0]==='皮卡').map(r=>r[column])))$(id).add(new Option(value,value));
+}
+$('openFilter').onclick=()=>{$('cab').value=applied.cab;$('bed').value=applied.bed;$('filter').showModal()};
+$('clear').onclick=()=>{$('cab').value=$('bed').value=''};
+$('cancel').onclick=()=>$('filter').close();
+$('form').onsubmit=e=>{e.preventDefault();applied={cab:$('cab').value,bed:$('bed').value};$('filter').close();render()};
+$('closeDetail').onclick=()=>$('detail').close();
+for(const dialog of document.querySelectorAll('dialog'))dialog.onclick=e=>{
+ const r=dialog.getBoundingClientRect();if(e.target===dialog&&(e.clientX<r.left||e.clientX>=r.right||e.clientY<r.top||e.clientY>=r.bottom))dialog.close();
+};
+for(const id of ['scope','start','end'])$(id).onchange=render;
+mobile.addEventListener('change',render);render();
+</script>
+</html>

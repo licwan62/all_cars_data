@@ -1,5 +1,4 @@
 """Recompute the US Audi and Chevrolet C/K slices on the staged website's own A0 rows."""
-import csv
 import gzip
 import hashlib
 import json
@@ -8,6 +7,7 @@ import sys
 from pathlib import Path
 
 import pandas as pd
+from match_exports import build_exports
 from build_size_match_code_data import to_record, to_source
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -101,21 +101,11 @@ def apply(site):
         us["kind_bundles"][kind] = name
         if name != old.name:
             old.unlink()
-    export = folder / us.get("csv_exports", {}).get("compressed", "size-match-data-US-compressed.csv")
-    columns = us["compressed_columns"]
-    if export.exists():
-        with export.open(encoding="utf-8-sig", newline="") as handle:
-            columns = next(csv.reader(handle))
-    with export.open("w", encoding="utf-8-sig", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=columns, extrasaction="ignore")
-        writer.writeheader()
-        for group in us["make_groups"]:
-            shard = json.loads((folder / group["records_path"]).read_bytes())
-            writer.writerows(row["values"] for row in shard["compressed"])
     manifest["us_family_compression"] = {"source": "US A0 site snapshot", "model_mapping_sha256": hashlib.sha256(mapping_file.read_bytes()).hexdigest(),
         "shards": [list(key) for key in shard_updates], "combo_sha256": hashlib.sha256((A1/"data/车型组合.tsv").read_bytes()).hexdigest()}
     manifest_path.write_bytes(encoded(manifest))
     mapping_file.write_bytes(encoded(mapping))
+    build_exports(folder)
 
 
 if __name__ == "__main__":

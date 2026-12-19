@@ -1,0 +1,54 @@
+"""Install the drawing workspace while retaining the live records and analysis reports."""
+import re
+from hashlib import sha256
+from pathlib import Path
+
+
+def install_patterns(site: Path):
+    page = site / "custom-analysis.html"
+    html = page.read_text("utf8")
+    app = Path(__file__).parents[1] / "site_overrides/assets/app"
+    if html.count('id="pattern-board-data"') != 1 or html.count('id="pattern-fitment-data"') != 1:
+        raise ValueError("Missing pattern records")
+    if '<style id="pattern-layout">' not in html:
+        ui = re.findall(r'<link [^>]*href="assets/app/site-ui.css[^>]*>|<script src="assets/app/site-ui.js[^>]*></script>', html)
+        if len(ui) != 2:
+            raise ValueError("Unexpected pattern navigation")
+        html = (html[:html.index("<title>")] + "<title>定制&amp;通用版型</title>" + "".join(ui)
+                + '<style id="pattern-layout"></style></head><body>' + html[html.index('<div class="pattern-tools">'):])
+    start = html.index('<style id="pattern-layout">')
+    head = html[:start]
+    data_start = html.index('<script id="pattern-fitment-data"')
+    data_end = html.index('</script>', html.index('<script id="pattern-board-data"')) + len('</script>')
+    # Keep optional gallery hooks when only rebuilding the drawing workspace.
+    hooks = "".join(re.findall(
+        r'<link [^>]*href="assets/app/car-mobile\.css[^>]*>|<script src="assets/app/(?:fit-links|car-mobile|fit-match|fit-catalog)\.js[^>]*></script>',
+        html[start:data_start],
+    ))
+    reports = html[html.index('<section id="reports"', data_end):]
+    reports = reports.split('<script id="pattern-controls">')[0].split('</body>')[0]
+    reports = re.sub(r'<script data-pattern-search .*?</script>', '', reports)
+    reports = re.sub(r'<script src="assets/app/site-common.js[^>]*></script>', '', reports)
+    versions = {}
+    for name in ("site-island.js", "fit-ui.js", "fit-ui.css"):
+        content = (app / name).read_bytes()
+        (site / "assets/app" / name).write_bytes(content)
+        versions[name] = sha256(content).hexdigest()[:12]
+    css = (app / "pattern-workspace.css").read_text("utf8")
+    controls = (app / "pattern-workspace.js").read_text("utf8")
+    markup = (app / "pattern-workspace.html").read_text("utf8")
+    page.write_text(f'''{head}<style id="pattern-layout">
+{css}</style>
+<link href="assets/app/fit-ui.css?v={versions["fit-ui.css"]}" rel="stylesheet">
+<script src="assets/app/fit-ui.js?v={versions["fit-ui.js"]}"></script>{hooks}</head>
+<body class="fit-space">
+{markup}
+{html[data_start:data_end]}
+</div>
+{reports.strip()}
+<script id="pattern-controls">
+{controls}</script>
+<script data-pattern-search src="assets/app/site-island.js?v={versions["site-island.js"]}"></script>
+</body></html>
+''', encoding="utf8", newline="\n")
+    return {"updated_pages": [page.name]}

@@ -128,7 +128,7 @@ def check_public_outputs(nodes: list[dict]) -> list[str]:
     return errors
 
 
-VERSION_SUFFIX = re.compile(r"-\d{8}_\d{2}(?=\.[^.]+$)")
+VERSION_SUFFIX = re.compile(r"-\d{8}_\d{2,}(?=\.[^.]+$)")
 
 
 def check_release_naming(nodes: list[dict]) -> list[str]:

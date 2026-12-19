@@ -1,0 +1,221 @@
+@media screen and (max-width:760px){
+  html[data-site-theme] body dialog.record-sheet .inline-vehicle.insights {
+    --rule:var(--ui-line);--quiet:var(--ui-muted);--accent:var(--ui-accent);
+    font-variant-numeric:tabular-nums;font-size:14px;
+  }
+  html.mw[data-site-theme] body .record-sheet .insights .detail-action-row {
+    position:static;display:block;box-sizing:border-box;width:100%;padding:6px 0 8px;margin:0;
+    background:none;border:none;box-shadow:none;
+  }
+  html.mw[data-site-theme] body .insights .detail-action-row .vehicle-detail-tabs {
+    width:100%;box-sizing:border-box;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;
+    border:0;background:var(--ui-head);padding:4px;border-radius:28px;gap:3px
+  }
+  html.mw[data-site-theme] body .insights .vehicle-detail-tabs button[data-detail-tab] {
+    height:37px;min-height:37px;padding:0 2px;font-size:14px;line-height:1;font-weight:600;
+    border:none!important;border-radius:24px;box-shadow:none;white-space:nowrap;
+    background:transparent!important;color:var(--quiet)!important
+  }
+  html.mw[data-site-theme] body .insights .vehicle-detail-tabs button[data-detail-tab][aria-pressed=true] {
+    background:var(--accent)!important;color:var(--ui-card)!important;
+  }
+  html.mw[data-site-theme] .record-sheet .insights .vehicle-detail-body {padding:0 1px 4px}
+  html.mw[data-site-theme] .insights [data-detail-panel] {animation:none;text-align:left}
+  html.mw[data-site-theme] .insights [hidden] {display:none!important}
+  html.mw[data-site-theme] .insights [data-detail-panel=fitment] .detail-fitment-title {padding:1px 0 8px;margin:0}
+  .insights .detail-fitment-title>div {display:flex;align-items:baseline;gap:8px}
+  html.mw[data-site-theme] body .insights .detail-fitment-title h3 {font-size:20px;margin:0;line-height:1.3}
+  html.mw .insights .detail-current-axis svg {max-width:310px;margin:0 auto 6px}
+  html.mw[data-site-theme] body .insights .fitment-detail-chart {padding:3px 1px;border-radius:14px;background-image:none}
+  .insights .fitment-detail-chart>svg {max-width:384px;margin:auto}
+  html.mw[data-site-theme] body .insights .fitment-detail-legend {gap:4px 10px;font-size:11px;padding-top:8px}
+  html.mw .insights .fitment-detail-legend span {gap:4px}
+  html.mw .insights .fitment-detail-legend i {width:9px}
+  html.mw[data-site-theme] body .insights .detail-note {font-size:12px;line-height:1.5;margin:8px 0;color:var(--quiet)}
+  html.mw[data-site-theme] body .insights .detail-rule {margin:6px 0;padding:10px}
+  html.mw[data-site-theme] body .insights .vehicle-dimensions {
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:6px 0 2px;
+    background:none;border:0;border-radius:0;text-align:center
+  }
+  html.mw[data-site-theme] body .insights .vehicle-dimensions>div {padding:4px 0;border-color:var(--rule)}
+  html.mw[data-site-theme] body .insights .vehicle-dimensions span {font-size:12px;color:var(--quiet)}
+  html.mw[data-site-theme] body .insights .vehicle-dimensions strong {font-size:22px;line-height:1.25;margin-top:3px}
+  .insights .info-match {display:flex;align-items:center;gap:9px;margin:14px 0 6px;padding:10px 12px;background:var(--ui-light);color:var(--accent);border-radius:13px;font-size:13px}
+  .info-match span:last-child {margin-left:auto}
+  .insights .info-match b {font-size:16px;overflow-wrap:anywhere}
+  html.mw[data-site-theme] body .insights .vehicle-detail-fields {display:block;margin:0 0 8px}
+  html.mw[data-site-theme] body .insights .vehicle-detail-fields>div {min-height:34px;padding:8px 1px;gap:12px;font-size:13px;align-items:baseline;border-color:var(--rule)}
+  .insights .info-actions {display:flex;align-items:center;gap:8px;color:var(--quiet);flex-wrap:wrap;margin-top:8px}
+  html.mw[data-site-theme] body .insights .info-actions .vehicle-other-actions {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  html.mw[data-site-theme] body .insights .info-actions button {font-size:12px;color:var(--accent);padding:0 5px;min-height:36px;background:none;border:0;box-shadow:none}
+  .insights .info-silhouette {display:flex;align-items:center;gap:10px;color:var(--quiet);padding:9px 0}
+  .info-silhouette svg {width:82px;height:auto;flex:none}
+  .info-silhouette b,.info-silhouette small {display:block;font-size:12px;line-height:1.6}
+  .insights .rule-note {border-top:1px solid var(--rule);padding-top:8px}
+  html.mw[data-site-theme] body .insights .vehicle-detail-section {border:none;margin:0;padding:0;background:none}
+  html.mw[data-site-theme] body .insights .info-photo {display:block;width:100%;padding:0;margin:10px 0 6px;background:var(--ui-head);border-radius:14px;border:0;overflow:hidden}
+  .info-photo img {display:block;height:128px;object-fit:contain;background:#fff;width:100%}
+  .info-photo span {display:block;padding:6px 10px;text-align:center;color:var(--quiet);font-size:12px}
+  .insights [data-vehicle-photos] {display:contents}
+  .insights [data-vehicle-photos]>.photo-head,
+  .insights [data-vehicle-photos]:not(:has(.linked-photos img))>:is(p,select,.linked-photos),
+  .insights [data-vehicle-photos] select:not(:has(option:nth-child(2))),
+  .insights .info-photo:has(+[data-vehicle-photos] .linked-photos img) {display:none!important}
+  html.mw[data-site-theme] body .insights .fit-links {margin:6px 0;padding:0;border:none}
+  .insights .fit-drawings {padding:6px 0 0}
+  .insights .fit-links:not(:has(.fit-teaser,.fit-drawings,button)) {display:none}
+  html.mw[data-site-theme] body .insights:not(.inline-vehicle)>.detail-action-row {margin:4px 0;padding:0 16px;display:block}
+  html.mw[data-site-theme] body .insights:not(.inline-vehicle) .info-actions .vehicle-other-actions {display:none}
+  html.mw[data-site-theme] body .insights .vehicle-detail-fields>div {background:transparent;padding-inline:4px}
+  html.mw[data-site-theme] body .insights .vehicle-dimensions>div {background:none}
+  html.mw[data-site-theme] body .insights:not(.inline-vehicle) .vehicle-detail-body:has([data-detail-panel=analysis]:not([hidden])){padding:0 16px calc(84px + env(safe-area-inset-bottom))}
+  .insights .info-silhouette {border-radius:0}
+}
+@media screen{
+  .vehicle-detail-drawer .evolution-report {--quiet:var(--ui-muted);--accent:var(--ui-accent);--rule:var(--ui-line)}
+  /* One shared time axis, with independent scales and no nested dashboard. */
+  .vehicle-detail-drawer .evolution-report {font-size:13px;line-height:1.4;min-width:0}
+  .ev-head {display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:42px;margin-bottom:4px}
+  html[data-site-theme] body .vehicle-detail-drawer .ev-head select {
+    color:var(--ui-ink);background-color:var(--ui-card);box-shadow:none;
+    min-width:0;max-width:58%;height:36px;padding:0 8px;cursor:pointer;
+    font-size:13px;font-weight:500;border:1px solid var(--rule);border-radius:11px
+  }
+  html[data-site-theme] body .vehicle-detail-drawer .ev-head .ev-year {font-size:18px;font-weight:680;border:none;flex:none;padding-left:0;color:var(--accent)}
+  .ev-caption {color:var(--quiet);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ev-plot {--label:clamp(107px,31vw,137px);margin:0}
+  .ev-track {display:grid;grid-template-columns:var(--label) minmax(0,1fr);align-items:center;min-height:53px}
+  .ev-key {display:grid;gap:1px;min-width:0;padding-right:4px;overflow-wrap:anywhere}
+  .ev-key span,.ev-years {font-size:11px;color:var(--quiet)}
+  .ev-key strong {font-size:14px;letter-spacing:-.2px;line-height:1.3;font-weight:650}
+  .ev-graph {position:relative;align-self:stretch;display:grid;align-items:center;cursor:crosshair;isolation:isolate;overflow:hidden}
+  .ev-graph:before,.ev-graph:after {content:"";position:absolute;inset-block:0;left:var(--year-x);pointer-events:none}
+  .ev-graph:before {width:clamp(9px,var(--year-span),38px);transform:translateX(-50%);background:var(--accent);opacity:.09;z-index:-1}
+  .ev-graph:after {width:1px;opacity:.55;background:var(--accent)}
+  .ev-graph svg {display:block;overflow:visible;width:100%;height:43px;color:var(--accent)}
+  .ev-graph .ev-baseline {stroke:var(--rule);stroke-width:1;fill:none}
+  .ev-graph .ev-bar {fill:currentColor;opacity:.82}
+  .ev-potential svg {color:#d18a28}
+  .ev-widthMm svg {color:#159c90}
+  .ev-heightMm svg {color:#9774dd}
+  .ev-graph .ev-line {stroke:currentColor;stroke-width:1.8;fill:none}
+  .ev-graph .ev-band {fill:currentColor;opacity:.15}
+  .ev-years {display:flex;justify-content:space-between;padding-left:var(--label);line-height:1.4}
+  .ev-snapshot {margin-top:12px}
+  .ev-detail-title,.ev-item {display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .ev-detail-title {border-bottom:1px solid var(--rule);padding:8px 0}
+  .ev-detail-title span,.ev-item small,.ev-notes {font-size:12px;color:var(--quiet)}
+  .ev-item {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;padding:8px 0;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
+  .ev-item strong {color:var(--accent);font-size:13px;max-width:130px}
+  .ev-item small {grid-column:1/-1}
+  .ev-notes {font-size:11px;line-height:1.55;margin:10px 0 0}
+  @media(max-height:620px){.ev-track{min-height:47px}}
+  @media(max-width:350px){.ev-key strong{font-size:13px}.ev-plot{--label:101px}}
+}
+@media screen and (min-width:761px){
+  html[data-site-theme] body .insights .detail-action-row .vehicle-detail-tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:1;padding:4px;border-radius:24px}
+  html[data-site-theme] body .insights .detail-action-row .vehicle-detail-tabs button {border-radius:19px;min-height:36px}
+  .insights .vehicle-detail-body [data-detail-panel=analysis]:not([hidden]) {display:block;padding:2px 28px 24px;overflow:auto}
+  .insights .evolution-report {width:100%;box-sizing:border-box}
+  .insights .ev-track {min-height:68px}
+  .insights .ev-graph svg {height:56px}
+  .insights .ev-key strong {font-size:17px}
+  .insights .ev-key span {font-size:12px}
+  .insights .ev-item {padding:12px 0}
+  .insights .ev-notes {font-size:12px}
+  .insights .info-match {display:flex;align-items:center;gap:12px;margin:12px 0;color:var(--ui-accent);font-size:14px}
+  .insights .info-match span:last-child {margin-left:auto}
+  .insights .info-actions {display:flex;align-items:center;gap:8px;margin:16px 0;color:var(--ui-muted)}
+  .insights .info-actions .vehicle-other-actions>div {inset:auto auto 100% 0}
+  .insights .info-silhouette {display:flex;align-items:center;gap:12px;color:var(--ui-muted);margin:12px 0}
+  .insights .info-silhouette svg {width:100px;flex:none}
+  .insights .info-silhouette small {display:block;line-height:1.6}
+  .insights [data-vehicle-photos]:not(:has(.linked-photos img))>:is(.photo-head,p,select,.linked-photos),
+  .insights .fit-links:not(:has(.fit-teaser,.fit-drawings,button)),
+  .insights [data-vehicle-photos]:not(:has(.linked-photos img,.fit-drawings,.fit-teaser,button:not([hidden]))) {display:none!important}
+  html[data-site-theme] body .insights [data-vehicle-photos]:not(:has(.linked-photos img)){padding:0;border:0;margin-bottom:8px}
+  .insights .info-photo {width:100%;border:0;display:grid;justify-items:center}
+  .info-photo img {max-width:100%;height:130px;object-fit:contain}
+}
+
+/* Record shortcuts share the compact table height, including photo captions. */
+html[data-site-theme] #app .match-workspace .size-results-table :is(.record-brand,.record-year,.fitment-trigger,.record-scatter-link,.brand-line .source-toggle) {
+  box-sizing:border-box;display:flex;align-items:center;min-width:0;min-height:0;height:28px;
+  padding:0 6px;gap:6px;border:0;border-radius:8px;cursor:pointer;font:inherit;color:var(--t-text);
+  background:color-mix(in srgb,var(--ui-accent) 4%,var(--t-panel))!important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ui-accent) 16%,transparent);
+}
+html[data-site-theme] #app .match-workspace .size-results-table :is(.record-brand,.record-year,.fitment-trigger,.record-scatter-link,.brand-line .source-toggle):is(:hover,:focus-visible){
+  outline:0;color:var(--ui-accent)!important;box-shadow:inset 0 0 0 1.5px var(--ui-accent);
+  background:color-mix(in srgb,var(--ui-accent) 11%,var(--t-panel))!important;
+}
+html[data-site-theme] #app .match-workspace .size-results-table .brand-line .source-toggle {
+  flex:none;width:auto;gap:4px;justify-content:center;color:var(--ui-accent);padding:0 6px
+}
+#app .match-workspace .brand-line .source-toggle em {padding:0;background:none;color:inherit}
+#app .size-results-table .record-brand {flex:1;max-width:100%}
+#app .size-results-table .record-brand .brand-caption {flex:1}
+#app .size-results-table .record-brand :is(strong,.identity-label) {display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#app .size-results-table td[data-field=YEAR] {text-align:left;overflow:hidden}
+#app .size-results-table .record-year {max-width:100%;white-space:nowrap;justify-content:flex-start;font-variant-numeric:tabular-nums}
+#app .size-results-table .record-year :is(small,mark,span){min-width:0;text-overflow:ellipsis;overflow:hidden}
+#app .size-results-table .record-year mark {
+  flex-shrink:0;background:var(--ui-brand);color:#fff;border-radius:5px;font-weight:700;padding:0 6px;
+  line-height:20px;max-width:100%;box-sizing:border-box
+}
+#app .size-results-table .record-year:has(mark) {padding-inline:4px 6px}
+#app .size-results-table tr td[data-field=YEAR] .record-year small {display:inline;font-size:12px;color:var(--t-muted)}
+#app .size-results-table .model-line {display:flex;align-items:center;gap:4px;min-width:0}
+#app .size-results-table .model-line .identity-label{flex:1;min-width:0}
+html[data-site-theme] #app .match-workspace .size-results-table .model-line .record-scatter-link {
+  color:var(--ui-accent);width:27px;height:26px;flex:none;justify-content:center;padding:0
+}
+html[data-site-theme] #app .match-workspace .size-results-table .fitment-trigger[data-chart-family] {padding-inline:3px 5px}
+html[data-site-theme] body .size-reference-floating.record-hint {
+  width:max-content;max-width:min(380px,90vw);padding:7px 11px;border-radius:8px;border:0;
+  color:var(--t-panel);background:var(--t-text)!important;font-size:12px;line-height:1.45;
+  pointer-events:none;box-shadow:0 3px 12px #10204a20
+}
+.fitment-axis-preview::after {content:"点击查看尺码对比 →";display:block;color:var(--ui-accent);font-size:12px;margin-top:8px}
+html[data-site-theme] body :is(.vehicle-detail-drawer,.model-years) .record-scatter-link {
+  display:inline-flex;gap:6px;align-items:center;background:var(--ui-light);color:var(--ui-accent);
+  font-size:13px;font-weight:600;padding:7px 11px;min-height:34px;border:0;border-radius:10px;cursor:pointer;margin:0 0 10px
+}
+:is(.vehicle-detail-drawer,.model-years) .record-scatter-link:is(:hover,:focus-visible,[aria-expanded=true]){outline:1px solid var(--ui-accent)}
+
+.ev-bounds {display:grid;grid-template-columns:1fr 1.2fr;gap:8px;margin:6px 0 8px}
+.ev-bounds>div {display:grid;gap:2px;align-content:center;padding:8px 12px;border-radius:10px;overflow-wrap:anywhere}
+.ev-bounds span {display:flex;align-items:center;gap:6px;font-size:12px;color:var(--quiet)}
+.ev-bounds b {font-size:15px;font-weight:650}
+.ev-dates {color:var(--accent);background:var(--ui-light)}
+.evolution-report {--range-color:color-mix(in srgb,#069980 82%,var(--ui-ink))}
+.ev-length-range {color:var(--range-color);background:color-mix(in srgb,var(--range-color) 9%,transparent)}
+.ev-bounds span::before {content:"";width:8px;height:8px;border-radius:2px;flex:none;background:var(--accent)}
+.ev-length-range span::before {background:var(--range-color)}
+.ev-graph .ev-size-band {fill:var(--range-color);opacity:.17}
+.ev-graph .ev-limits {fill:none;stroke:var(--range-color);stroke-width:1;stroke-dasharray:4 3}
+.ev-period {position:absolute;inset-block:0;background:var(--accent);opacity:.085;pointer-events:none;z-index:-1}
+.ev-graph:before {opacity:.14}
+.ev-control {display:grid;grid-template-columns:var(--label) minmax(0,1fr);align-items:center;min-height:32px}
+.ev-cursor {font:600 13px/1.4 "Segoe UI","Microsoft YaHei UI",sans-serif;color:var(--accent)}
+.ev-cursor.outside {color:var(--quiet)}
+.ev-rail {position:relative;isolation:isolate;display:flex;align-items:center;height:30px}
+.ev-rail .ev-period {inset-block:7px;opacity:.2;border-radius:6px}
+html[data-site-theme] body .vehicle-detail-drawer .ev-slider {
+  --inset:calc(var(--year-span) / 2 - 8px);
+  appearance:none;box-sizing:border-box;width:calc(100% - 2 * var(--inset));margin:0 var(--inset);
+  border:0;padding:0;min-width:0;height:30px;min-height:0;background:transparent!important;box-shadow:none;cursor:ew-resize;
+  accent-color:var(--accent);touch-action:pan-y
+}
+.ev-slider::-webkit-slider-runnable-track {height:5px;border-radius:4px;background:color-mix(in srgb,var(--accent) 32%,var(--rule))}
+.ev-slider::-webkit-slider-thumb {appearance:none;height:16px;width:16px;border-radius:50%;background:var(--accent);border:2px solid var(--ui-card);margin-top:-5.5px;box-shadow:0 0 0 1px var(--accent)}
+.ev-slider::-moz-range-track {height:5px;border-radius:4px;background:var(--rule)}
+.ev-slider::-moz-range-thumb {width:13px;height:13px;border-radius:50%;background:var(--accent);border:2px solid var(--ui-card)}
+.ev-slider:focus-visible {outline:2px solid var(--accent);outline-offset:1px}
+.ev-item.is-anchor {padding-inline:10px;background:var(--ui-light);border-radius:8px;border-bottom:0}
+.ev-item.is-anchor>span {font-weight:650}
+@media(max-width:760px){
+  .ev-bounds>div {padding:7px 9px}
+  .ev-bounds b {font-size:14px}
+  .ev-cursor {font-size:11px}
+}

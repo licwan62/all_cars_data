@@ -1,0 +1,126 @@
+/* Secondary details share one bottom sheet, leaving the list above it visible. */
+@media screen and (max-width:760px){
+  html[data-site-theme] body dialog.record-sheet{
+    box-sizing:border-box;position:fixed;inset:auto 0 0;margin:0 auto;padding:0;
+    border:0;border-radius:24px 24px 0 0;width:100%;max-width:660px;
+    height:auto;max-height:min(82dvh,calc(100dvh - 100px - env(safe-area-inset-top)));
+    min-height:0;background:var(--ui-card);color:var(--ui-ink);overflow:hidden;
+    box-shadow:0 -4px 32px #081e3f16;overscroll-behavior:contain;
+    font:14px/1.45 "Segoe UI","Microsoft YaHei UI",sans-serif;text-align:left;
+  }
+  html[data-site-theme] body dialog.record-sheet[open]{display:flex;flex-direction:column}
+  html[data-site-theme] dialog.record-sheet::backdrop{background:#0a1c384e}
+  .record-sheet .record-grip,.record-sheet .record-top {flex:none;touch-action:none;user-select:none;cursor:grab}
+  .record-sheet .record-grip {height:22px;display:grid;place-items:center}
+  .record-grip::before {content:"";width:40px;height:4px;background:var(--ui-line);border-radius:5px}
+  .record-sheet .record-top {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px 13px 20px;border-bottom:1px solid var(--ui-line)}
+  .record-labels {min-width:0;overflow-wrap:anywhere;display:grid;gap:3px}
+  .record-labels strong {font-size:17px;font-weight:700}
+  .record-labels small,.record-preview-inline small {font-size:12px;color:var(--ui-muted)}
+  html[data-site-theme] body dialog.record-sheet button.record-dismiss,
+  html[data-site-theme] .record-switch button {
+    min-height:40px;min-width:40px;width:40px;height:40px;display:grid;place-items:center;
+    flex:none;color:var(--ui-ink);background:var(--ui-head);border-radius:50%;border:none;padding:0;box-shadow:none
+  }
+  html[data-site-theme] body dialog.record-sheet>.record-content {
+    display:block;box-sizing:border-box;flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;
+    padding:4px 14px calc(16px + env(safe-area-inset-bottom));scroll-padding-block:4px 16px;
+  }
+  html.mw[data-site-theme] body dialog.model-detail-sheet .year-entry button.model-year[aria-expanded=true] {
+    background:var(--ui-light)!important;color:var(--ui-ink)!important;border-color:var(--ui-accent)!important;
+  }
+  html.mw .model-detail-sheet button.model-year[aria-expanded=true] :is(.year-trim,.year-count) {color:var(--ui-muted)!important}
+  html.mw .record-sheet .record-content .year-entry [aria-expanded=true] .year-dimensions {color:var(--ui-accent)!important}
+  .record-content .model-year[aria-expanded=true]>svg {transform:rotate(90deg)}
+  .record-content .year-entry:last-child {border-bottom:none}
+  html[data-site-theme] body dialog.record-sheet dialog.inline-vehicle[open] {
+    position:static!important;inset:auto!important;box-sizing:border-box;display:block;
+    width:100%!important;min-width:0;max-width:100%;min-height:0;height:auto!important;max-height:none!important;
+    padding:0!important;margin:4px 0 8px;overflow:visible;border:none;border-radius:0;
+    color:var(--ui-ink);background:var(--ui-card);box-shadow:none;animation:none;transform:none;
+  }
+  .record-sheet .inline-vehicle .vehicle-detail-head[hidden]{display:none!important}
+  html[data-site-theme] body .record-sheet .inline-vehicle .vehicle-detail-body {
+    box-sizing:border-box;padding:6px 1px 10px;max-height:none;overflow:visible;height:auto;min-height:0
+  }
+  html[data-site-theme] body .record-sheet .inline-vehicle .detail-action-row {flex-wrap:wrap;gap:6px;padding:8px 0}
+  .record-sheet .inline-vehicle .detail-action-row button,.record-sheet .inline-vehicle .detail-action-row summary{font-size:12px;white-space:nowrap}
+  .record-sheet .inline-vehicle .vehicle-detail-tabs {min-width:0}
+  html.mw[data-site-theme] .inline-vehicle .detail-action-row button {padding-inline:8px}
+  html.mw[data-site-theme] .inline-vehicle .vehicle-other-actions {margin:0}
+  html.mw[data-site-theme] .inline-vehicle .vehicle-other-actions>div {right:0;left:auto}
+  html.mw[data-site-theme] .inline-vehicle .vehicle-detail-section:first-of-type {margin-top:0}
+  .record-sheet .inline-vehicle .vehicle-detail-section {overflow-wrap:anywhere}
+  
+  .record-sheet .record-preview-inline {
+    background:var(--ui-head);padding:12px;border-radius:16px;display:grid;grid-column:1/-1;gap:4px;
+    margin-block:6px;overflow-wrap:anywhere;min-width:0
+  }
+  .record-sheet .record-picture {
+    display:block;width:100%;height:clamp(130px,33dvh,320px);object-fit:contain;background:white;
+    margin-block:8px;border-radius:12px;touch-action:pan-y pinch-zoom
+  }
+  .record-sheet .record-preview-inline .record-picture {height:clamp(110px,25dvh,220px)}
+  .record-sheet .record-switch {display:flex;align-items:center;justify-content:center;gap:16px;padding:2px 0 8px}
+  .record-sheet .record-media {min-width:0;overflow-wrap:anywhere}
+  .record-sheet .record-version {display:grid;gap:3px;border-bottom:1px solid var(--ui-line);padding:10px 4px}
+  .record-sheet .record-version>span {color:var(--ui-muted)}
+  html[data-site-theme] body .record-sheet a.record-module {
+    display:flex;align-items:center;justify-content:center;color:var(--ui-accent);background:var(--ui-light);
+    min-height:44px;width:100%;border-radius:12px;text-decoration:none;font-size:14px;font-weight:600;margin-top:8px
+  }
+  html[data-site-theme] .record-sheet .size-row {padding:4px 0}
+  html[data-site-theme] .record-sheet .size-drawings {grid-template-columns:1fr}
+  html[data-site-theme] .record-sheet .size-row dl {margin-bottom:4px}
+}
+@media screen and (max-width:760px) and (prefers-reduced-motion:no-preference){
+  html[data-site-theme] body dialog.record-sheet[open]{animation:record-rise .24s cubic-bezier(.18,.78,.26,1)}
+  .record-sheet[open]::backdrop{animation:record-dim .2s ease-out}
+  .record-preview-inline {animation:record-dim .15s ease-out}
+}
+@keyframes record-rise {from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes record-dim {from{opacity:0}to{opacity:1}}
+/* The upper stop leaves the underlying page visible, including on a notched phone. */
+@media screen and (max-width:760px){
+  html[data-site-theme] body dialog.record-sheet {
+    --sheet-limit:calc(100dvh - max(16px,env(safe-area-inset-top)) - 4px);
+    --sheet-rest:min(73dvh,var(--sheet-limit));
+    max-height:var(--sheet-rest);
+  }
+  html[data-site-theme] body dialog.record-sheet:has(.inline-vehicle[open]) {height:var(--sheet-rest)}
+  html[data-site-theme] body dialog.record-sheet:is(.record-tall,.record-sizing) {max-height:var(--sheet-limit)}
+  html[data-site-theme] body dialog.record-sheet.record-tall[open] {height:var(--sheet-limit)}
+  html[data-site-theme] body dialog.record-sheet button.record-grip {
+    display:grid;place-items:center;width:100%;height:23px;min-height:23px;border:none;padding:0;margin:0;
+    background:none;box-shadow:none;border-radius:0;color:var(--ui-muted);touch-action:none;
+  }
+  html[data-site-theme] body dialog.record-sheet button.record-grip::before {background:currentColor;opacity:.44;width:38px}
+  html.mw[data-site-theme] body dialog.record-sheet>.record-content {overflow-anchor:none;overscroll-behavior-y:contain}
+  html.mw .record-sheet .record-top {padding:0 14px 10px 16px}
+  html.mw .record-sheet .record-labels {gap:1px}
+  html.mw .record-sheet .record-labels strong {font-size:16px}
+}
+@media screen and (max-width:760px){
+  html.mw[data-site-theme] body dialog.record-sheet[open] button.record-grip[aria-expanded],
+  html.mw[data-site-theme] body dialog.record-sheet[open] button.record-grip {
+    background:transparent!important;color:var(--ui-muted)!important;box-shadow:none!important;border:none!important
+  }
+  html[data-site-theme] body dialog.record-sheet[open]>.record-content {flex:1 1 auto}
+  html[data-site-theme] body dialog.record-sheet.picture-sheet[open]{
+    height:var(--sheet-limit);max-height:var(--sheet-limit);width:100%;max-width:none;
+    overscroll-behavior:none
+  }
+  html[data-site-theme] body dialog.record-sheet.picture-sheet>.record-content{
+    display:flex;overflow:hidden;padding:0 0 env(safe-area-inset-bottom);touch-action:none
+  }
+  html[data-site-theme] body .picture-sheet .record-labels strong {font-size:15px;line-height:1.4}
+  .picture-sheet .record-labels small:empty{display:none}
+  .picture-stage {display:grid;place-items:center;position:relative;flex:1;overflow:hidden;touch-action:none;user-select:none;background:white;-webkit-touch-callout:none}
+  .picture-stage img {position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;pointer-events:none}
+  .picture-stage.failed img {visibility:hidden}
+  .picture-stage.failed::after{content:"图片暂时无法加载";color:#53617a}
+  html.mw .year-entry .year-cover,html.mw #app .model-photo {cursor:pointer}
+  html.mw #app .model-card .model-photo svg,html.mw #app .model-card .photo-step {display:none!important}
+  html.mw .year-entry:has(.year-cover):has(.model-year[aria-expanded=true]){border-radius:11px;box-shadow:inset 0 0 0 1px var(--ui-accent)}
+  html.mw[data-site-theme] body .year-entry:has(.year-cover) button.model-year[aria-expanded=true]{border-color:transparent!important}
+}

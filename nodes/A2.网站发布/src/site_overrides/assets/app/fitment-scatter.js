@@ -21,7 +21,8 @@
     const siblings=p=>state.data.points.filter(other=>other.year===p.year&&other.lengthMm===p.lengthMm);
     function pointText(p,full=false){
       const r=p.record,rule=r.rule,delta=rule&&Number.isFinite(rule.lengthMax)?rule.lengthMax-r.lengthMm:null;
-      const size=r.sizeMeaning==="shipping"?`匹配尺码 ${p.size} → 发货 ${r.sizeValue||"—"}`:`匹配尺码 ${p.size}`;
+      const matched=window.SizeCodes?.label(p.size,r.region)||p.size;
+      const size=r.sizeMeaning==="shipping"?`匹配尺码 ${matched} → 发货 ${window.SizeCodes?.label(r.sizeValue,r.region)||r.sizeValue||"—"}`:`匹配尺码 ${matched}`;
       return `<strong>${esc(label(r))}</strong><br>${p.year} 年 · 车长 ${measurement(r.lengthMm)}<br>${esc(size)}${delta!==null?` · ${delta>=0?"余量":"超出"} ${measurement(Math.abs(delta))}`:""}<br>${state.metric==="sales"?"当年预估销量":"尺寸记录区间潜力"}：${valueText(p)}${full?`<br>原始年份 ${esc(r.yearText)} · DIMENSION-ID ${esc(r.dimensionId||"未记录")}<br>${rule?`规则 ${esc(rule.ruleId)} · 长度条件 ${measurement(rule.fitLow)}–${measurement(rule.lengthMax)}<br>${esc((rule.conditions||[]).join(" · "))}`:"无法解析同版本匹配规则，未叠加尺码范围"}`:""}`;
     }
     function details(){
@@ -29,7 +30,7 @@
       const point=state.data.points.find(p=>p.key===state.locked);
       if(!point){state.locked=null;el("[data-scatter-records]").textContent="已选散点不在当前筛选范围。";return;}
       const colocated=siblings(point);
-      el("[data-scatter-records]").innerHTML=`<p>${point.year} 年 · ${measurement(point.lengthMm)} · 同坐标 ${colocated.length} 条记录</p>${colocated.map(p=>`<article>${pointText(p,true)}</article>`).join("")}`;
+      el("[data-scatter-records]").innerHTML=`<p>${point.year} 年 · ${measurement(point.lengthMm)} · 同坐标 ${colocated.length} 条记录</p>${colocated.map(p=>`<article>${pointText(p,true)}${window.FitLinks?.resources(p.size,p.record.region)||""}</article>`).join("")}`;
     }
     const hideTip=()=>{el("[data-scatter-tooltip]").hidden=true;};
     function showTip(params){
@@ -57,7 +58,7 @@
       const input=state.input,from=input.from,to=input.to,unit=input.unit||"cm";
       const all=S.build(input.records,input.annual,{from,to,metric:state.metric});
       if(!all.sizes.includes(state.size))state.size="";
-      el("[data-scatter-size]").innerHTML='<option value="">全部匹配尺码</option>'+all.sizes.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join("");
+      el("[data-scatter-size]").innerHTML='<option value="">全部匹配尺码</option>'+all.sizes.map(s=>`<option value="${esc(s)}">${esc(window.SizeCodes?.label(s,input.records[0]?.region)||s)}</option>`).join("");
       el("[data-scatter-size]").value=state.size;
       state.data=state.size?S.build(input.records,input.annual,{from,to,metric:state.metric,size:state.size}):all;
       const data=state.data,largest=innerWidth<=760?24:32;

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN" data-site-home>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工作台 · 站点导航</title>
+<link rel="stylesheet" href="/ecs-quick-nav.css?v=b8286813ee2d">
+<script src="/ecs-quick-nav.js?v=ece15d832f25"></script>
+<link rel="stylesheet" href="/home-changes.css?v=5911d50196c9">
+<script defer src="/home-changes.js?v=d0e99c9da0cc"></script>
+</head>
+<body>
+<header class="ui-island"><strong id="site-title">工作台</strong>
+<label class="ui-query"><span></span><input id="directory-query" type="search" aria-label="搜索站点或工具" placeholder="搜索站点或工具" autocomplete="off"><kbd>/</kbd></label>
+<div id="directory-layout" aria-label="导航布局" role="group"></div>
+<button type="button" id="directory-theme" aria-label="主题" aria-expanded="false"></button>
+<div id="directory-modes" hidden></div></header>
+<main>
+<div id="overview">
+<div id="featured"><a href="/car/size-match.html">尺码配对</a></div>
+<section id="changes" aria-label="更改日志">
+<header><h2>更改日志</h2><small id="count"></small><button hidden id="create">＋ 新增日志</button></header>
+<div class="filters">
+<input id="lookup" type="search" aria-label="搜索日志" placeholder="搜索车型、尺码或版本">
+<select id="category" aria-label="日志类型"><option value="">全部类型</option><option>尺寸匹配</option><option>版本摘要</option><option>手动记录</option></select>
+<select id="mark" aria-label="变更性质"><option value="">全部标记</option><option>待标记</option><option>尝试性</option><option>决定性</option></select>
+</div>
+<div id="entries" aria-live="polite">正在读取日志…</div>
+<footer><small id="page"></small><button id="prev" aria-label="上一页" disabled>‹</button><button id="next" aria-label="下一页" disabled>›</button></footer>
+</section>
+</div>
+<nav id="sites" aria-label="站点与工具"></nav><p role="status" id="directory-status"></p>
+</main>
+<dialog id="change" aria-labelledby="heading">
+<header><h2 id="heading">日志详情</h2><button id="dismiss" aria-label="关闭">×</button></header>
+<small id="meta"></small>
+<div id="content"><h3></h3><p></p></div>
+<form id="editor" hidden>
+<label>标题<input id="subject" required maxlength="180"></label>
+<label>变更性质<select id="decision"><option>待标记</option><option>尝试性</option><option>决定性</option></select></label>
+<label>变更说明<textarea id="note" rows="4" maxlength="50000"></textarea></label>
+<footer><button type="button" id="remove">删除</button><button id="save">保存</button></footer>
+</form>
+<p role="alert" id="error"></p>
+<section id="comparison"><h3>上线差异</h3><input type="search" id="within" placeholder="筛选差异明细" aria-label="筛选差异明细"><div id="details"></div><button id="more">加载更多</button></section>
+</dialog>
+</body></html>

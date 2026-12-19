@@ -162,12 +162,10 @@ class RunBatch:
         """以 mkdir 占位分配 ``YYYY-MM-DD_NN_<描述>``，与同目录下任何批次（含发布批次）不撞号。"""
         day_text = (day or date.today()).isoformat()
         artifacts_dir.mkdir(parents=True, exist_ok=True)
-        pattern = re.compile(rf"^\.?{re.escape(day_text)}_(\d{{2}})_")
+        pattern = re.compile(rf"^\.?{re.escape(day_text)}_(\d{{2,}})_")
         while True:
             used = [int(match.group(1)) for path in artifacts_dir.iterdir() if (match := pattern.match(path.name))]
             number = max(used, default=0) + 1
-            if number > 99:
-                raise BatchError(f"{artifacts_dir} 当天批次已用尽")
             directory = artifacts_dir / f"{day_text}_{number:02d}_{description}"
             try:
                 directory.mkdir()

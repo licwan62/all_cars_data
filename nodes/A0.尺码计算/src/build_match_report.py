@@ -208,6 +208,7 @@ def size_matcher_rules_text(region: str, rules: pd.DataFrame, parameters: pd.Dat
 def ru_rules_text(parameters: pd.DataFrame) -> list[str]:
     tolerance = parameter_value(parameters, "余量长容差")
     return [
+        "- RU 长宽高使用来源配置的整数毫米。多配置组的代表尺寸按长、宽、高依次降序选取一套原始三维。每套配置单独匹配，结果与配置在同一顺序列出。出现多个自动码时，组级状态记为数据不全，原因注明需按配置选码。",
         "- 按车型 `分类` 取同分类规则；车型的长、宽、高都不超过规则的 `长_mm`、`宽_mm`、`高_mm` 时尺码合格。",
         f"- `长_mm − 长` 不得超过该尺码的 `余量长上限_mm`（规则表没有该列时统一用参数 余量长容差 {tolerance} mm）。",
         "- 合格尺码中取包络体积最小者（再按长、宽、高、亚马逊尺码排序），同时给出该行的 `OZON尺码` 与 `发货尺码`。",

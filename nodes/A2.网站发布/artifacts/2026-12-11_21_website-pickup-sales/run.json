@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "batch": "nodes/A2.网站发布/artifacts/2026-12-11_21_website-pickup-sales",
+  "version": "20261211_21",
+  "description": "website-pickup-sales",
+  "created_at": "2026-12-11T21:53:54+08:00",
+  "inputs": [
+    {
+      "node": "sku-sales-bi",
+      "path": "nodes/S1.销量统计",
+      "version": "20261211_11",
+      "file": "皮卡销量BI.json",
+      "versioned_file": "皮卡销量BI-20261211_10.json",
+      "artifact_file": "nodes/S1.销量统计/artifacts/2026-12-11_10_pickup-sales/output/皮卡销量BI-20261211_10.json",
+      "sha256": "86087bea2d9d3a32de5cf193fff54e1c576738efa23e70c0754f6d74fb9fe5b9"
+    }
+  ],
+  "status": {
+    "status": "failed",
+    "error": "TimeoutError: Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"#dailyTrend\").locator(\".trend-key\").first\n    - locator resolved to <button type=\"button\" data-series=\"0\" class=\"trend-key\" aria-pressed=\"true\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n      - waiting 100ms\n    58 × waiting for element to be visible, enabled and stable\n       - element is not visible\n     - retrying click action\n       - waiting 500ms\n"
+  }
+}

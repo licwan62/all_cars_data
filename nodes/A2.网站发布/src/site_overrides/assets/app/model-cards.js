@@ -11,12 +11,12 @@
   const esc=value=>text(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const unique=values=>[...new Set(values.filter(Boolean))];
   const evolution=()=>data||window.SizeEvolutionData;
-  function group(records,filterYears=[],research=""){
+  function group(records,filterYears=[],research="",market="US"){
     const groups=new Map();
     for(const record of records){
       const make=text(record.make||record.values.MAKE),model=text(record.model||record.values.MODEL);
       const key=JSON.stringify([record.directory,make,model||record.recordKey||record.values["DIMENSION-ID"]]);
-      if(!groups.has(key))groups.set(key,{key,make,model,records:[],filterYears,research});
+      if(!groups.has(key))groups.set(key,{key,make,model,records:[],filterYears,research,market});
       groups.get(key).records.push(record);
     }
     return [...groups.values()];
@@ -71,11 +71,11 @@
     return {group,rows,years,coverage,length,types:unique(rows.map(r=>r.type)),
       sizes:unique(rows.map(r=>r.size)),unit};
   }
-  function chip(size){
-    const code=window.matchChartCodes?.[size]||size;
+  function chip(size,market){
+    const code=window.SizeCodes?.code(size,market)||window.matchChartCodes?.[size]||size;
     const family=/^PK-/i.test(size)?"pickup":/^[cash]/i.test(code)?code[0].toLowerCase():"other";
     const unavailable=/未匹配|待核|无可用|数据不全|^NULL$/i.test(size);
-    return `<span class="model-chip" data-family="${unavailable?'none':family}">${esc(size)}</span>`;
+    return `<span class="model-chip" data-family="${unavailable?'none':family}">${esc(window.SizeCodes?.label(size,market)||size)}</span>`;
   }
   // Body silhouettes indicate shape only. Real photographs require a specific configuration and year.
   const profiles={
@@ -99,11 +99,11 @@
       <path d="M7 40L9 37L24 35L18 40Z" fill="#f9fcff"/><path d="M145 33H158L159 37H151Z" fill="#c55452"/>
       ${wheels}</svg>`;
   }
-  function distribution(rows,sizes){
+  function distribution(rows,sizes,market){
     const count=new Map(sizes.map(size=>[size,0]));
     for(const row of rows)count.set(row.size,count.get(row.size)+1);
     return `<span class="model-distribution"><b>各尺码对应的配置记录</b>${[...count].sort((a,b)=>b[1]-a[1]).map(([size,n])=>
-      `<span class="model-frequency">${chip(size)}<span class="model-bar"><i style="width:${100*n/rows.length}%"></i></span><span>${n} 条</span></span>`
+      `<span class="model-frequency">${chip(size,market)}<span class="model-bar"><i style="width:${100*n/rows.length}%"></i></span><span>${n} 条</span></span>`
     ).join("")}</span>`;
   }
   function yearMatches(group,unit){
@@ -113,7 +113,7 @@
       const config=unique([source.TYPE,source["版本"],source.CAB,source.BED]).join(" · ");
       const dims=["L","W","H"].map(k=>lengthText(source[k+"-MM"],unit)).join(" × ");
       return `<button type="button" data-year-hit="${i}" title="查看车型演变"><span><mark>${esc(year)}</mark> ${year!==source.YEAR?esc(source.YEAR):""}</span>
-        ${chip(record.size||record.values.SIZE)}<small>${esc(config)} · ${dims} ${esc(unit.toUpperCase())}</small></button>`;
+        ${chip(record.size||record.values.SIZE,group.market)}<small>${esc(config)} · ${dims} ${esc(unit.toUpperCase())}</small></button>`;
     });
     return `<details open class="card-year-hits"><summary>匹配年款 · ${items.length} 条</summary>${items.join("")}</details>`;
   }
@@ -138,9 +138,9 @@
             <span><small>车长 · ${unit.toUpperCase()}</small><b>${length}</b></span>
             <span><small>配置记录</small><b>${rows.length} 条</b></span>
           </span>
-          ${group.yearHits?.length?yearMatches(group,unit):group.sourceGap?'<span class="card-year-hits">压缩范围内未找到对应的来源记录</span>':breakdown?distribution(rows,sizes):""}
+          ${group.yearHits?.length?yearMatches(group,unit):group.sourceGap?'<span class="card-year-hits">压缩范围内未找到对应的来源记录</span>':breakdown?distribution(rows,sizes,group.market):""}
           <span class="model-options"><span class="model-sizes">${breakdown?`<small>${sizes.length} 种配对结果</small>`:
-            sizes.slice(0,sizeCount).map(chip).join("")+(sizes.length>sizeCount?`<small>+${sizes.length-sizeCount}</small>`:"")}</span>
+            sizes.slice(0,sizeCount).map(size=>chip(size,group.market)).join("")+(sizes.length>sizeCount?`<small>+${sizes.length-sizeCount}</small>`:"")}</span>
           <button type="button" class="model-more" data-open-model="${i}" aria-label="查看 ${title} 的年款与配对尺码">年款配对${icon("right",15)}</button></span>
         </div>
         ${allowSelect?`<label class="model-check" title="选择该车型当前筛选范围内的全部记录"><input class="evolution-select" type="checkbox" data-card-select="${i}" aria-label="选择 ${title} 的全部匹配记录"></label>`:""}
@@ -319,7 +319,7 @@
         const attr=full?"data-year-row":"data-size-row";
         return `<div class="year-entry">
           <button type="button" class="model-year" ${recommended?'data-suggested="true"':""} ${attr}="${index}">
-            <span class="year-overview"><b>${esc(r.year)}</b>${full?'':chip(r.size)}</span>
+            <span class="year-overview"><b>${esc(r.year)}</b>${full?'':chip(r.size,group.market)}</span>
             <span class="year-trim">${recommended?"推荐待核 · ":""}${esc(r.config)}</span>
             ${full?`<span class="year-dimensions">${esc(detail)}</span>`:`<span class="year-count">${r.members.length} 条</span>`}
             ${icon("right",15)}
@@ -349,7 +349,7 @@
         if(window.CarSheet?.enabled()){
           const layer=CarSheet.open({
             trigger:size, parent:panel, cls:"model-records is-full-grain",
-            title:entry.year+" · "+entry.size,
+            title:entry.year+" · "+(window.SizeCodes?.label(entry.size,group.market)||entry.size),
             subtitle:entry.members.length+" 条配置　长 × 宽 × 高（"+unit.toUpperCase()+"）",
             restore:()=>{
               list.scrollTop=offset;
@@ -385,7 +385,7 @@
       const entries=full?selected.members:summary;
       panel.classList.toggle("is-full-grain",full);
       panel.querySelector(".model-filters").hidden=full;
-      heading.textContent=full?selected.year+" · "+selected.size:"年款与尺码";
+      heading.textContent=full?selected.year+" · "+(window.SizeCodes?.label(selected.size,group.market)||selected.size):"年款与尺码";
       status.textContent=full?entries.length+" 条 · 长 × 宽 × 高 "+unit.toUpperCase():summary.length+" 条压缩 · "+shown.length+" 条全量";
       if(full){
         const up=document.createElement("button");

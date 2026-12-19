@@ -18,9 +18,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))  # 共享�
 from content_store import resolve_source
 from node_paths import node_output, node_page, load_record  # noqa: E402
 
-VERSION = re.compile(r"^\d{8}_\d{2}$")
+VERSION = re.compile(r"^\d{8}_\d{2,}$")
+BATCH_NAME = re.compile(r"^(\d{4}-\d{2}-\d{2})_(\d{2,})_")
 RUN_RECORD = "run.json"
 MANIFEST = "manifest.json"
+
+
+def batch_sort_key(path: Path) -> tuple[str, int, str]:
+    name = path.name
+    match = BATCH_NAME.match(name)
+    return (match[1], int(match[2]), name) if match else (name, 0, name)
 
 
 def sha256(path: Path) -> str:
@@ -54,8 +61,11 @@ def check_deliverable_source(root: Path, manifest: dict, item: dict) -> str | No
     stored = version_of(name, versioned)
     if stored is None:
         return f"{name} 的 versioned_file {versioned!r} 不是 {versioned_name(name, '<YYYYMMDD_NN>')}"
-    if stored > manifest.get("version", ""):
-        return f"{name} 的存储版本 {stored} 晚于 manifest 版本 {manifest.get('version')}"
+    released = manifest.get("version", "")
+    if not VERSION.fullmatch(released):
+        return f"manifest 版本 {released!r} 格式无效"
+    if (stored[:8], int(stored[9:])) > (released[:8], int(released[9:])):
+        return f"{name} 的存储版本 {stored} 晚于 manifest 版本 {released}"
     if not item.get("content_reference") and not source.endswith(f"/output/{versioned}"):
         return f"{name} 的 artifact_file {source!r} 应以 /output/{versioned} 结尾"
     if not resolve_source(root, source).is_file():

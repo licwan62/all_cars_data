@@ -1,0 +1,103 @@
+{
+  "before": {
+    "ecs-quick-nav.css": "068c658693c9b851c56587bf8c762df087fdc22b7c97fad26da2ed039f52e554",
+    "ecs-quick-nav.js": "f3bcf9a166799a3251c5477ae0540253f073ff40d93ec86056dd2b895aeb132f",
+    "site-navigation.html": "372c454083f7abbfd56cbace57a7245b9216550793b5e8ad0f7ab630715cb2f8",
+    "site-return-navigation.conf": "92d6e1661e0b3203137a9bc45c29db3f258227a285412454c0a3bf2a5b21b54f"
+  },
+  "after": {
+    "ecs-quick-nav.css": "b8286813ee2d591872c50b8781c62c86554272745342dc17a1ef5f44d2562ec6",
+    "ecs-quick-nav.js": "2389a4862df56049dc1ce5240a4259131d2d67bb51498e8e8278f23ca037b6ea",
+    "site-navigation.html": "4c237d30b739d0c6318bea7340c3497673a82c120b0cd85775217735fd7c4f6f",
+    "site-return-navigation.conf": "ecdd1d7f1988977db3fd7b7ccb735eee85781a58898418618264b9099baea0bd"
+  },
+  "viewer": {
+    "car-sheet.js": "603dca27d87ee9236f2a2114e3f16c9e4bd17bebe593a891ff2ca97eb3f0ed69",
+    "car-sheet.css": "1c4ae09caf6eb077feef649ed449212565abca05afa7eabbe7e46797b7106d9c"
+  },
+  "backup": "/srv/site-navigation/workspace-QED0jXhx/backup",
+  "deployed_at": "2026-12-16T02:08:00+08:00",
+  "package": "f294c747d15c175903be90f76efa0d5914f78c768152fefd163e46430d1efd8b",
+  "public_routes": {
+    "": [
+      401,
+      "Basic"
+    ],
+    "product-center/": [
+      401,
+      "Basic"
+    ],
+    "car-cover-asins/": [
+      401,
+      "Basic"
+    ],
+    "keyword-analysis/": [
+      401,
+      "Basic"
+    ],
+    "keyword-inspector/": [
+      401,
+      "Basic"
+    ],
+    "fba-labels/": [
+      401,
+      "Basic"
+    ],
+    "brand-store/": [
+      401,
+      "Basic"
+    ],
+    "ai-artboards/": [
+      401,
+      "Basic"
+    ],
+    "ai-artboards/sewing/": [
+      401,
+      "Basic"
+    ],
+    "ru-delivery/gallery": [
+      401,
+      "Basic"
+    ],
+    "listing-checker/": [
+      401,
+      "Basic"
+    ],
+    "car-logos/": [
+      401,
+      "Basic"
+    ],
+    "ru-delivery/": [
+      401,
+      "Basic"
+    ],
+    "car/size-match.html": [
+      401,
+      "Basic"
+    ],
+    "ecs-quick-nav.js?v=2389a4862df5": [
+      401,
+      "Basic"
+    ],
+    "ecs-quick-nav.css?v=b8286813ee2d": [
+      401,
+      "Basic"
+    ]
+  },
+  "validated": [
+    "nginx -t and active versions",
+    "SHA256 on ECS including car-sheet",
+    "workspace.py 18938 --full (Edge, local fixtures)",
+    "320px overflow checks (Chromium, local fixtures)",
+    "two-board ZIP and sewing SVG download (Edge + local Flask clients)",
+    "RU delivery touch - switch, pinch 2.22x, dismiss, original search retained",
+    "Logo touch - switch, dismiss, original search retained",
+    "Bundled Chromium fallback preview and ZIP via local Flask client"
+  ],
+  "limitations": [
+    "No production edits or file uploads to business services",
+    "Mobile interaction tested with emulated touch and viewport",
+    "All public probes returned HTTP 401 Basic. Authenticated browser checks ran locally against snapshots.",
+    "The bundled Chromium failed native PDF preview on the sample. Manual server preview and export succeeded. Edge rendered locally."
+  ]
+}

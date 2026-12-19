@@ -5,6 +5,7 @@ import json
 import shutil
 import sys
 import tempfile
+from collections import defaultdict
 from pathlib import Path
 
 import merge_dimension_library as merge
@@ -19,8 +20,83 @@ from regional_size_common import build_dimension_library_rows, write_dimension_l
 from us_model_splits import apply_splits, write_table, MIGRATION_FIELDS, CANDIDATE_FIELDS, PENDING_FIELDS
 from us_dimension_corrections import apply_corrections
 import us_ck_models as ck
+from us_pickup_lengths import apply_length_audit
 from us_pickup_replacements import apply_pickup_replacements
 from us_year_supplements import apply_supplements, REVIEW_FIELDS as SUPPLEMENT_FIELDS
+
+
+def attach_ru_millimetres(rows, mapping, source, rules=()):
+    """Retain whole, source-linked tuples and apply configuration-specific evidence."""
+    owners = {r["来源ID"]: r["DIMENSION-ID"] for r in mapping}
+    configs = defaultdict(lambda: defaultdict(set))
+    corrections = {}
+    for rule in rules:
+        for change in rule.get("配置尺寸", []):
+            before = tuple(change["原毫米"])
+            verified = tuple(map(tuple, [change["核实毫米"], *change.get("其他核实毫米", [])]))
+            if any(len(dims) != 3 or any(type(v) is not int or v <= 0 for v in dims)
+                   for dims in (before, *verified)):
+                raise ValueError(f"RU 配置修复毫米无效: {rule['尺寸ID']}")
+            mass = change.get("原整备质量kg")
+            if mass is not None and (type(mass) is not int or mass <= 0):
+                raise ValueError(f"RU 配置修复整备质量无效: {rule['尺寸ID']}")
+            for trim in change["原配置"]:
+                ref = (rule["尺寸ID"], trim, str(mass) if mass is not None else None)
+                if ref in corrections:
+                    raise ValueError(f"RU 配置重复修复: {ref}")
+                corrections[ref] = before, verified
+    for ident, trim, mass in corrections:
+        if mass is not None and (ident, trim, None) in corrections:
+            raise ValueError(f"RU 配置通用修复与按质量修复冲突: {ident} {trim}")
+    matched = set()
+    with source.open(encoding="utf-8-sig", newline="") as stream:
+        for r in csv.DictReader(stream):
+            key = "RU|" + r["match_key"]
+            ident, trim = owners[key], r["modification"]
+            dims = tuple(int(r[f"{axis}_mm"]) for axis in ("length", "width", "height"))
+            if min(dims) <= 0:
+                raise ValueError(f"RU 来源尺寸无效 {key}: {dims}")
+            ref = (ident, trim, r.get("weight_kg"))
+            if ref not in corrections:
+                ref = (ident, trim, None)
+            verified = (dims,)
+            if ref in corrections:
+                before, verified = corrections[ref]
+                if before != dims:
+                    raise ValueError(f"RU 配置修复与上游毫米不一致: {ref} {dims}")
+                matched.add(ref)
+            for dimensions in verified:
+                configs[ident][dimensions].add((key, trim))
+    if missing := corrections.keys() - matched:
+        raise ValueError(f"RU 配置修复缺少上游记录: {sorted(missing)}")
+    for row in rows:
+        tuples = configs[row["DIMENSION-ID"]]
+        # A stable representative for the three scalar columns. All groups with
+        # alternatives carry each original tuple and its configuration identity.
+        for axis, value in zip(("L-MM", "W-MM", "H-MM"), max(tuples)):
+            row[axis] = str(value)
+            row[axis.replace("-MM", "-IN")] = f"{value / 25.4:.1f}"
+        variants = [[*dims, sorted(refs)] for dims, refs in sorted(tuples.items())]
+        row["多配置原始毫米"] = json.dumps(variants, ensure_ascii=False, separators=(",", ":")) if len(variants)>1 else ""
+
+
+def apply_ru_evidence(rows, rules):
+    by_id = {row["DIMENSION-ID"]: row for row in rows}
+    seen = set()
+    for rule in rules:
+        ident = rule["尺寸ID"]
+        row = by_id[ident]
+        if ident in seen or any(row[k] != v for k, v in rule["原值"].items()):
+            raise ValueError(f"RU 核实记录与上游不一致: {ident}")
+        seen.add(ident)
+        for field, value in rule["修复值"].items():
+            if field not in rule["原值"] or field not in {"YEAR", "版本", "L-MM", "W-MM", "H-MM"}:
+                raise ValueError(f"RU 修复字段无旧值或不受支持: {ident} {field}")
+            row[field] = value
+            if field.endswith("-MM"):
+                if row["多配置原始毫米"]:
+                    raise ValueError(f"多配置组需要精确到配置修复: {ident}")
+                row[field.replace("-MM", "-IN")] = f"{int(value) / 25.4:.1f}"
 
 
 def run():
@@ -60,6 +136,9 @@ def run():
             pickup_plan = json.loads((PROJECT / "data/us/pickup_replacements.json").read_text(encoding="utf-8"))
             us_rows, pickup_migrations = apply_pickup_replacements(us_rows, pickup_plan)
             migrations.extend(pickup_migrations)
+            with (PROJECT / 'data/us/super_duty_lengths.csv').open(encoding='utf-8-sig', newline='') as stream:
+                us_rows, length_migrations = apply_length_audit(us_rows, csv.DictReader(stream))
+            migrations.extend(length_migrations)
             gap_rules = json.loads((PROJECT / "data/us/year_gap_resolutions.json").read_text(encoding="utf-8"))
             us_rows, supplement_review = apply_supplements(us_rows, gap_rules, PROJECT)
             model_rules = json.loads((PROJECT / 'data/us/model_identity.json').read_text(encoding='utf-8'))
@@ -71,6 +150,11 @@ def run():
             write_table(batch.output("US_CK原厂车型.csv"), ck.MODEL_FIELDS, ck_models)
             write_table(batch.output("US_CK组合尺寸对应.csv"), ck.LINK_FIELDS, ck_links)
             traced["us"] = (us_rows, traced["us"][1])
+            ru_rows, ru_stage = traced["ru"]
+            ru_mapping = merge.source_mapping("ru", {r["DIMENSION-ID"] for r in ru_rows}, ru_stage)
+            ru_rules = json.loads((PROJECT / "data/ru/已核尺寸与年份.json").read_bytes())
+            attach_ru_millimetres(ru_rows, ru_mapping, source / "RU/auto_ru_dimensions_with_match_key.csv", ru_rules)
+            apply_ru_evidence(ru_rows, ru_rules)
             merged = [row for region in merge.REGIONS for row in sorted(traced[region][0], key=lambda r: r["DIMENSION-ID"])]
             write_table(batch.output("US_ID迁移.csv"), MIGRATION_FIELDS, migrations)
             write_table(batch.output("US_拆分候选.csv"), CANDIDATE_FIELDS, candidates)

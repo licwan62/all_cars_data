@@ -7,6 +7,8 @@ from pathlib import Path
 import pytest
 
 import publish_release as release
+from artifact_batch import RunBatch
+from artifact_refs import check_deliverable_source
 
 
 def make_repo(tmp_path: Path) -> Path:
@@ -72,6 +74,29 @@ def test_rule_change_releases_lightweight_batch_referencing_previous_bytes(tmp_p
     assert "规则变化" in (second / "REPORT.md").read_text(encoding="utf-8")
     assert not (second / "output").exists()
     assert released["b"]["deliverables"][0]["versioned_file"] == f"全量表_US-{day:%Y%m%d}_01.csv"
+
+
+def test_release_and_trace_after_batch_99(tmp_path):
+    repo = make_repo(tmp_path)
+    day = date.today()
+    artifacts = repo / "00.a" / "artifacts"
+    last = artifacts / f"{day.isoformat()}_99_run"
+    last.mkdir(parents=True)
+    (last / "run.json").write_text('{"status":{"status":"passed"},"marker":99}', encoding="utf-8")
+    next_run = RunBatch.create(artifacts, "run", day=day)
+    assert next_run.version == f"{day:%Y%m%d}_100"
+    (next_run.directory / "run.json").write_text('{"status":{"status":"passed"},"marker":100}', encoding="utf-8")
+    assert [r["marker"] for r in release.passed_runs(repo / "00.a")] == [99, 100]
+
+    manifest = release.release_all(repo, only={"a"})["a"]
+    assert manifest["version"] == f"{day:%Y%m%d}_101"
+    item = manifest["deliverables"][0]
+    assert item["versioned_file"] == f"车型结构-{day:%Y%m%d}_101.csv"
+    assert check_deliverable_source(repo, manifest, item) is None
+    assert check_deliverable_source(repo, {**manifest, "version": f"{day:%Y%m%d}_99"}, item)
+    newer = release.release_all(repo, only={"a"}, force=True)["a"]
+    assert newer["version"] == f"{day:%Y%m%d}_102"
+    assert newer["deliverables"][0]["artifact_file"] == item["artifact_file"]
 
 
 def test_release_references_matching_run_batch_output(tmp_path):

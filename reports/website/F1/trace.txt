@@ -1,0 +1,38 @@
+节点                    版本             交付物    上游输入  规则快照  状态
+nodes/00.自动化尺寸抓取器     20261112_04      8       0  已记录     OK
+nodes/01.整理尺寸库        20261211_178    13       1  已记录     OK
+nodes/02.分类结构审核       20261211_164     4       1  已记录     OK
+nodes/02.销量评估         20261210_02      5       2  已记录     STALE
+    - nodes/02.销量评估: 上游 nodes/01.整理尺寸库 已变化（记录 20261210_02，当前 20261211_178）：尺寸库.json, 尺寸库_RU.json
+nodes/02.代码映射         20261210_02      2       1  已记录     STALE
+    - nodes/02.代码映射: 上游 nodes/01.整理尺寸库 已变化（记录 20261210_02，当前 20261211_178）：尺寸库.json, 尺寸库_RU.json
+nodes/03.车形分类核定       20261210_02      5       2  已记录     STALE
+    - nodes/03.车形分类核定: 上游 nodes/01.整理尺寸库 已变化（记录 20261210_02，当前 20261211_178）：尺寸库.json, 尺寸库_RU.json
+    - nodes/03.车形分类核定: 上游 nodes/02.分类结构审核 已变化（记录 20261210_02，当前 20261211_164）：车型结构.json
+nodes/A0.尺码计算         20261211_164    15       4  已记录     OK
+nodes/A1.压缩尺寸信息       20261211_02     18       2  已记录     OK
+nodes/B0.差评分析         20261112_01      3       0  已记录     OK
+nodes/B1.压缩定制评分       20261112_01      1       2  已记录     ON-DEMAND
+    · 按需待刷新 nodes/B1.压缩定制评分: 上游 nodes/A0.尺码计算 已变化（记录 20261101_07，当前 20261211_164）：EU/全量/全量表.csv, RU/全量/全量表.csv, US/全量/全量表.csv
+nodes/F0.定制分析         20261215_07     15       3  已记录     OK
+nodes/F1.套车效果图库       20261215_08      9       2  已记录     OK
+nodes/C1.车型代表分析       20261112_01      3       2  已记录     ON-DEMAND
+    · 按需待刷新 nodes/C1.车型代表分析: 上游 nodes/A0.尺码计算 已变化（记录 20261101_07，当前 20261211_164）：US/全量/全量表.csv
+    · 按需待刷新 nodes/C1.车型代表分析: 上游 nodes/A1.压缩尺寸信息 已变化（记录 20261101_03，当前 20261211_02）：US/压缩尺码表.csv
+nodes/E0.尺寸分析         20261112_01      3       1  已记录     ON-DEMAND
+    · 按需待刷新 nodes/E0.尺寸分析: 上游 nodes/A0.尺码计算 已变化（记录 20261101_07，当前 20261211_164）：EU/全量/全量表.csv, RU/全量/全量表.csv, US/全量/全量表.csv
+nodes/X1.尺寸迭代         20261009_04      0       3  已记录     待接入
+nodes/X2.尺码簇分析        20261112_01      2       1  已记录     历史保留
+nodes/M0.车型年覆盖        20261112_16     13       2  已记录     ON-DEMAND
+    · 按需待刷新 nodes/M0.车型年覆盖: 上游 nodes/01.整理尺寸库 已变化（记录 20261112_06，当前 20261211_178）：尺寸库_RU.json, 尺寸库_US.json
+    · 按需待刷新 nodes/M0.车型年覆盖: 上游 nodes/02.分类结构审核 已变化（记录 20261112_01，当前 20261211_164）：车型结构_RU.json, 车型结构_US.json
+nodes/S1.销量统计         20261211_11      1       1  已记录     OK
+nodes/A2.网站发布         20261116_06      1       3  已记录     STALE
+    - nodes/A2.网站发布: 上游 nodes/A0.尺码计算 已变化（记录 20261112_07，当前 20261211_164）：EU/全量/全量表.json, EU/尺码规则.json, RU/全量/全量表.json, RU/尺码规则.json, US/全量/全量表.json, US/尺码规则.json, US/店铺/店铺全量_HNT.json, US/店铺/店铺全量_TM.json, US/店铺/店铺全量_TM_拆分.json
+    - nodes/A2.网站发布: 上游 nodes/A1.压缩尺寸信息 已变化（记录 20261112_07，当前 20261211_02）：EU/压缩尺码表.json, EU/压缩尺码表_皮卡.json, EU/压缩来源.json, HNT/压缩尺码表.json, HNT/压缩尺码表_皮卡.json, HNT/压缩来源.json, RU/压缩尺码表.json, RU/压缩尺码表_皮卡.json, RU/压缩来源.json, TM/压缩尺码表.json, TM/压缩尺码表_皮卡.json, TM/压缩来源.json, TM_拆分/压缩尺码表.json, TM_拆分/压缩尺码表_皮卡.json, TM_拆分/压缩来源.json, US/压缩尺码表.json, US/压缩尺码表_皮卡.json, US/压缩来源.json
+    - nodes/A2.网站发布: 上游 nodes/02.销量评估 已变化（记录 20261112_01，当前 20261210_02）：原子销量.json
+    - nodes/A2.网站发布: 本节点规则在 20261116_06 发布后已变化：修改 data/pipeline.yaml；新增 data/us-tm-charts.zip, data/vehicle-name-aliases.json, data/图片年款/图片年款.csv, data/图片年款/说明.md, data/防冰雹通用/画板导出.zip
+nodes/Z1.链接运营         20261117_37     24       3  已记录     STALE
+    - nodes/Z1.链接运营: 本节点规则在 20261117_37 发布后已变化：修改 data/批次登记.csv；新增 data/发货数量倍数规则.md, data/普通车发货核对.json, data/链接/普通/发货/02.已确认/2611w3-普通车发货单.csv, data/链接/普通/发货/03.已发出/2610w5-发货单.xlsx, data/链接/普通/发货/03.已发出/2610w5-普通车发货单.csv, data/链接/普通/发货/04.已废弃/26.10.31-普通车新发货.csv, data/链接/普通/发货/04.已废弃/26.11.18-普通车新发货发货单.csv, data/链接/皮卡/上架/SKU适配.xlsx, data/链接/皮卡/发货/02.已确认/2611w3-皮卡备货单.csv, data/链接/皮卡/发货/02.已确认/2611w3-皮卡补货单.csv, data/链接/皮卡/发货/03.已发出/26.08.20-皮卡新发货发货单.csv, data/链接/皮卡/发货/03.已发出/发货事实.csv, data/链接/皮卡/发货/03.已发出/发货单明细.xlsx, data/链接/皮卡/发货/04.已废弃/26.11.18-皮卡补货发货单.csv；删除 data/链接/普通/发货/已发出/2610w5-发货单.xlsx, data/链接/普通/发货/已废弃/26.10.31-普通车新发货.csv, data/链接/普通/发货/已废弃/26.11.18-普通车新发货发货单.csv, data/链接/普通/发货/待确认/2611w3-发货单.csv, data/链接/皮卡/发货/已发出/发货事实.csv, data/链接/皮卡/发货/已发出/发货单明细.xlsx, data/链接/皮卡/发货/已确认/26.11.18-皮卡补货发货单.csv
+    · 按需待刷新 nodes/Z1.链接运营: 上游 nodes/A0.尺码计算 已变化（记录 20261117_02，当前 20261211_164）：US/全量/全量表.json, US/尺码规则.json
+    · 按需待刷新 nodes/Z1.链接运营: 身份未承接：发货评估身份映射.json 未完整承接 nodes/A0.尺码计算/output/US/全量/全量表.json：缺 20 个上游当前身份（如 Ford F-250/F-350 Super Duty F-250 Pickup 1999-2001 Regular 8 US；Ford F-250/F-350 Super Duty F-250 Pickup 1999-2001 SuperCab 8 US；Ford F-250/F-350 Super Duty F-350 Pickup 1999-2001 Regular 8 US；Ford F-250/F-350 Super Duty F-350 Pickup 1999-2001 SuperCab 8 US；Ford F-250/F-350 Super Duty Pickup 1999-2003 Crew 6.8 US），保留 7 个上游已不存在的身份（如 Ford F-250/F-350 Super Duty Pickup 1999-2000 SuperCab 8 US；Ford F-250/F-350 Super Duty Pickup 1999-2007 Crew 6.8 US；Ford F-250/F-350 Super Duty Pickup 1999-2007 Crew 8 US；Ford F-250/F-350 Super Duty Pickup 1999-2007 Regular 8 US；Ford F-250/F-350 Super Duty Pickup 1999-2007 SuperCab 6.8 US）

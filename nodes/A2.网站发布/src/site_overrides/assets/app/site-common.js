@@ -42,7 +42,7 @@
           </div>
           <nav class="sidebar-nav" aria-label="Pages">
             ${link("home", "index.html", "首", "首页")}
-            ${link("chart", "size-chart.html", "S", "Size Chart")}
+            ${link("chart", "size-charts.html", "S", "尺码表总览")}
             ${link("ref", "size-ref.html", "参", "尺码参考")}
             ${link("match", "size-match.html", "尺", "尺码配对")}
           </nav>

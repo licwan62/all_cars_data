@@ -137,6 +137,20 @@
     tableMode: initialTableMode()  // 压缩表 / 全量表：同一份分片的两种视图（config.tableModes），?view= 可直接指定
   };
   let batchScope = null;
+  let aiRequest=null;
+  function cancelAI(){
+    aiRequest?.abort();
+    aiRequest=null;
+  }
+  document.addEventListener("smart-results",({detail})=>{
+    window.clearTimeout(globalSearchTimer);
+    resetSearchFilters();
+    batchScope={plans:detail.plans,label:"AI 查询",text:detail.query||"",evidence:detail.evidence||""};
+    Object.assign(searchState,{query:"",selectedSource:detail.source,tableMode:"full",vehicleKind:"all",
+      resultView:"table",resultPage:1,resetResultScroll:true});
+    syncTableModeUrl();
+    render();
+  });
   document.addEventListener("batch-fitment-table", ({detail}) => {
     window.clearTimeout(globalSearchTimer);
     resetSearchFilters();
@@ -191,7 +205,7 @@
   let copyFeedbackTimer = 0;
   // 压缩代号页：已展开来源车型的记录（记录对象随数据缓存常驻，重绘后保持展开）与当前表格渲染的记录
   let expandedSourceRecords = new WeakSet(), collapsedSources = new WeakSet(), expansionQuery = "";
-  const sourceHits = record => window.SizeViewerData.matchingSources(record,searchState.query,recordMatchesToken,makeAliases,modelGroups);
+  const sourceHits = record => window.SizeViewerData.matchingSources(record,window.SizeCodes?.query(searchState.query,recordSourceName(record))??searchState.query,recordMatchesToken,makeAliases,modelGroups);
   let renderedResultRecords = [];
   // 车型代码表（CODE 前四位 → MAKE、MODEL、类别），有搜索词时才加载，用于 8 位代码解析与按车型自动切换类别；
   // 首屏的 ?q= 只在首次渲染时检查一次。lastAutoKind：上次按查询识别出的类别，识别结果不变时不再切换（保留用户随后的手动选择）
@@ -418,6 +432,7 @@
   }
 
   function render() {
+    cancelAI();
     const isSearchPage = pageMode !== "charts";
     if (!isSearchPage) {
       app.innerHTML = `
@@ -440,8 +455,21 @@
             <div class="global-search">
             <label>
               ${ui.icon("search")}
-              <input class="global-search-input" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="global-search-options" value="${escapeHtml(searchState.query)}" aria-label="搜索车型" placeholder="搜索车型，逗号多选" autocomplete="off">
+              <input class="global-search-input" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="global-search-options" value="${escapeHtml(batchScope?.text||searchState.query)}" aria-label="搜索车型" placeholder="搜索车型，逗号多选" autocomplete="off">
             </label>
+            ${!window.offlineMatch && window.BatchFitmentData ? `<button class="smart-launch" type="button" data-smart-car aria-expanded="false" aria-controls="car-ai-panel" title="进入 AI 查询或上传车辆图片">AI 查询</button>
+              <section id="car-ai-panel" class="car-ai-panel" hidden aria-label="AI 识图">
+                <div class="lens-head"><strong>识图查车</strong><button type="button" data-exit-ai aria-label="退出 AI 模式">×</button></div>
+                <input type="file" accept="image/jpeg,image/png,image/webp" hidden data-car-image>
+                <button type="button" class="lens-drop">
+                  <svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 13V9q0-4 4-4h5m6 0h5q4 0 4 4v4m-24 6v4q0 4 4 4h5"/><circle cx="16" cy="16" r="6"/><circle cx="26" cy="25" r="3" fill="#19aa87" stroke="none"/></svg>
+                  <img hidden alt="待识别车辆预览">
+                  <span><b>上传图片</b> 或拖到这里</span>
+                  <small>支持粘贴 · JPG、PNG、WebP · 最大 10 MB</small>
+                </button>
+                <button type="button" data-remove-image hidden>移除图片</button>
+                <div class="lens-hint" role="status"></div>
+              </section>` : ""}
             <div id="global-search-options" class="global-search-options" role="listbox" aria-label="搜索候选" hidden></div></div>
             ${trigger("market",ui.icon("world")+'<span data-market-label></span>'+arrow,"市场与批次")}
             ${trigger("data",ui.icon("layers")+'<span>'+escapeHtml(tableModeLabel(searchState.tableMode))+'</span>'+arrow,"数据口径")}
@@ -490,7 +518,7 @@
             </select></label>
               <div class="active-filter-chips" aria-label="已应用的条件"></div>
               <h3>字段筛选与排序</h3><div class="match-fields"></div>
-              ${batchScope && !batchScope.product ? `<button type="button" data-clear-batch>批量分析 · ${escapeHtml(batchScope.label)}（清除）</button>` : ""}
+              ${batchScope && !batchScope.product ? `<button type="button" data-clear-batch>${batchScope.plans?"":"批量分析 · "} ${escapeHtml(batchScope.label)}（清除）</button>` : ""}
               <button type="button" class="search-reset">${ui.icon("reset")}清除搜索与筛选</button>
             </section>
             <section data-pane="analysis" hidden><h2>分析</h2>
@@ -511,6 +539,9 @@
                 `<button type="button" data-size-font="${id}" aria-pressed="${searchState.tableFontSize===id}">${name}</button>`).join("")}</div>
             </section>
           </div>
+          ${batchScope?.evidence?'<div class="lens-evidence" role="status">'+escapeHtml(batchScope.evidence)+'</div>':""}
+          <div class="ai-notice" role="status" hidden></div>
+          <div class="smart-summary" hidden></div>
           <div class="search-results"></div>
           <footer class="match-dock" aria-label="结果与翻页">
             ${evolutionOn() ? `<button type="button" class="match-select-mode" aria-pressed="false">
@@ -810,8 +841,17 @@
     }
     refreshSearchSuggestions = () => {
       hideOptions();
-      if (dismissed || document.activeElement !== globalInput || searchState.status !== "ready") return;
+      if (globalInput.closest(".lens-on") || dismissed || document.activeElement !== globalInput || searchState.status !== "ready") return;
       options = searchSuggestions(globalInput.value, recordsInSearchKind(), searchRecords);
+      if(window.SizeCodes){
+        const term=globalInput.value.trim(),market=searchState.selectedSource;
+        const size=SizeCodes.raw(term,market);
+        if(size)options=[{label:"尺码 "+SizeCodes.label(size,market),query:'SIZE="'+size+'"'}];
+        else for(const option of options){
+          const match=/^size="([^"]+)"$/i.exec(option.label);
+          if(match)option.label="尺码 "+SizeCodes.label(match[1],market);
+        }
+      }
       if (!options.length) return;
       suggestions.innerHTML = options.map((item, i) =>
         `<div role="option" aria-selected="false" id="global-search-opt-${i}" data-option="${i}">${escapeHtml(item.label)}${item.count ? `<small>${item.count} 条</small>` : ""}</div>`
@@ -846,14 +886,165 @@
         document.removeEventListener("pointerdown",dismissOutside,true);
         return;
       }
+      if(globalInput.closest(".lens-on")){
+        if(globalInput.closest(".lens-on").contains(event.target))return;
+        exitMode();
+      }
       if (event.target===globalInput || suggestions.contains(event.target) || event.target.closest?.(".global-search .market-options")) return;
       dismissed=true;
       hideOptions();
       if (document.activeElement===globalInput) globalInput.blur();
     }
     document.addEventListener("pointerdown",dismissOutside,true);
+    const aiButton=app.querySelector("[data-smart-car]");
+    const notice=app.querySelector(".ai-notice");
+    const search=globalInput.closest(".global-search");
+    const panel=search.querySelector(".car-ai-panel");
+    const picker=panel?.querySelector("[data-car-image]");
+    const drop=panel?.querySelector(".lens-drop");
+    const preview=drop?.querySelector("img");
+    const hint=panel?.querySelector(".lens-hint");
+    const remove=panel?.querySelector("[data-remove-image]");
+    const originalPlaceholder=globalInput.placeholder;
+    let composing=false,mode=false,photo=null;
+    function panelHint(message,error=false){
+      hint.toggleAttribute("data-error",error);
+      hint.textContent=message;
+    }
+    function refreshPhoto(){
+      picker.value="";
+      preview.hidden=!photo;
+      if(!photo)preview.removeAttribute("src");
+      drop.querySelector("svg").hidden=!!photo;
+      drop.querySelector("span").hidden=!!photo;
+      drop.querySelector("small").hidden=!!photo;
+      remove.hidden=!photo;
+      globalInput.placeholder=photo?"补充年款（可选）":batchScope?.follow?"在上次结果中追问":"输入问题，或上传车辆照片";
+      panelHint(photo?"点击查询后发送至 Qwen3-VL-Plus。仅按识别车型和填写的单个年款筛选。":"选图后点查询再识别，不保存到上架批次。");
+    }
+    function stopAI(){
+      cancelAI();
+      if(aiButton){
+        aiButton.disabled=false;
+        aiButton.textContent=mode?"查询":"AI 查询";
+        notice.hidden=true;
+      }
+    }
+    function enterMode(){
+      if(mode)return;
+      mode=true;
+      window.clearTimeout(globalSearchTimer);
+      stopAI();
+      hideOptions();
+      search.classList.add("lens-on");
+      aiButton.setAttribute("aria-expanded","true");
+      aiButton.title="提交 AI 查询";
+      panel.hidden=false;
+      refreshPhoto();
+      if(globalInput.value===batchScope?.text)globalInput.value="";
+      if(!matchMedia("(max-width:760px)").matches)globalInput.focus();
+    }
+    function exitMode(){
+      if(!mode)return;
+      mode=false;
+      stopAI();
+      photo=null;
+      refreshPhoto();
+      search.classList.remove("lens-on");
+      panel.hidden=true;
+      aiButton.setAttribute("aria-expanded","false");
+      aiButton.title="进入 AI 查询或上传车辆图片";
+      globalInput.placeholder=originalPlaceholder;
+      globalInput.value=batchScope?.text||searchState.query;
+      if(batchScope)batchScope.follow=false;
+      const follow=app.querySelector(".smart-summary>button");
+      if(follow)follow.textContent="追问";
+      if(!batchScope)loadSearchIndex(currentSearchDirectories());
+    }
+    function selectPhoto(files){
+      stopAI();
+      photo=null;
+      refreshPhoto();
+      const f=files[0];
+      if(files.length!==1||!["image/jpeg","image/png","image/webp"].includes(f?.type)||!f.size||f.size>10*1024**2){
+        panelHint("请选择一张 10 MB 以内的 JPG、PNG 或 WebP 图片。",true);
+        return;
+      }
+      const reader=new FileReader();
+      photo=f;
+      refreshPhoto();
+      reader.onload=()=>{if(photo===f)preview.src=reader.result;};
+      reader.onerror=()=>{if(photo===f){photo=null;refreshPhoto();panelHint("无法读取图片，请重新选择。",true);}};
+      reader.readAsDataURL(f);
+    }
+    async function submitAI(){
+      if(!aiButton||composing||aiRequest)return;
+      dismissed=true;
+      hideOptions();
+      const text=globalInput.value.trim();
+      if(!text&&!photo){enterMode();globalInput.focus();return;}
+      globalInput.blur();
+      const controller=aiRequest=new AbortController();
+      const timeout=setTimeout(()=>controller.abort(),photo?100000:35000);
+      const market=searchState.selectedSource,scope=batchScope;
+      aiButton.disabled=true;
+      aiButton.textContent=photo?"识别中…":"查询中…";
+      if(mode)panelHint(photo?"正在识别车辆，请稍候…":"正在解析筛选条件…");
+      else{notice.hidden=false;notice.textContent="qwen-plus 正在解析查询条件…";}
+      try{
+        const detail=await window.BatchFitmentData.queryVehicle(text,market,scope?.follow?scope.plans:[],controller.signal,photo);
+        if(aiRequest!==controller||!globalInput.isConnected||globalInput.value.trim()!==text||
+          market!==searchState.selectedSource||scope!==batchScope)return;
+        document.dispatchEvent(new CustomEvent("smart-results",{detail}));
+      }catch(error){
+        if(aiRequest===controller){
+          const message=controller.signal.aborted?"AI 查询超时，请重试。":error.message;
+          if(mode)panelHint(message,true);
+          else notice.textContent=message;
+        }
+      }finally{
+        clearTimeout(timeout);
+        if(aiRequest===controller){
+          aiRequest=null;
+          aiButton.disabled=false;
+          aiButton.textContent=mode?"查询":"AI 查询";
+          if(notice.textContent.startsWith("qwen-plus 正在"))notice.hidden=true;
+        }
+      }
+    }
+    if(aiButton){
+      aiButton.addEventListener("click",()=>mode?submitAI():enterMode());
+      panel.querySelector("[data-exit-ai]").onclick=()=>{exitMode();aiButton.focus();};
+      drop.onclick=()=>picker.click();
+      picker.onchange=()=>{if(picker.files.length)selectPhoto([...picker.files]);};
+      remove.onclick=()=>{stopAI();photo=null;refreshPhoto();drop.focus();};
+      search.addEventListener("dragover",event=>{
+        if(!event.dataTransfer.types.includes("Files"))return;
+        event.preventDefault();enterMode();drop.classList.add("over");
+      });
+      search.addEventListener("dragleave",event=>{
+        if(!search.contains(event.relatedTarget))drop.classList.remove("over");
+      });
+      search.addEventListener("drop",event=>{
+        if(!event.dataTransfer.files.length)return;
+        event.preventDefault();enterMode();drop.classList.remove("over");
+        selectPhoto([...event.dataTransfer.files]);
+      });
+      search.addEventListener("paste",event=>{
+        if(!event.clipboardData?.files.length)return;
+        event.preventDefault();enterMode();selectPhoto([...event.clipboardData.files]);
+      });
+      search.addEventListener("keydown",event=>{
+        if(mode&&event.key==="Escape"&&!event.isComposing&&!composing){
+          event.preventDefault();event.stopPropagation();exitMode();aiButton.focus();
+        }
+      },true);
+      globalInput.title="输入即时搜索，回车发送至 qwen-plus。请勿填写个人信息。";
+      globalInput.addEventListener("compositionstart",()=>{composing=true;stopAI();});
+      globalInput.addEventListener("compositionend",()=>{composing=false;});
+    }
     globalInput.addEventListener("keydown", event => {
-      if (event.isComposing) return;
+      if (event.isComposing||composing||event.keyCode===229) return;
       if (event.key === "Escape") {
         if (!suggestions.hidden) event.preventDefault();
         dismissed = true;
@@ -867,7 +1058,16 @@
         const option = suggestions.children[active];
         globalInput.setAttribute("aria-activedescendant", option.id);
         option.scrollIntoView({block: "nearest"});
-      } else if (event.key === "Enter" && !suggestions.hidden && active >= 0) {
+      } else if(event.key==="Enter"&&!mode&&window.SizeCodes?.isQuery(globalInput.value)){
+        event.preventDefault();
+        dismissed=true;
+        hideOptions();
+        globalInput.blur();
+      } else if(event.key==="Enter"&&aiButton){
+        event.preventDefault();
+        if(photo)aiButton.focus();
+        else if(!event.repeat)submitAI();
+      } else if ((event.key==="Tab"||event.key==="Enter") && !suggestions.hidden && active >= 0) {
         event.preventDefault();
         chooseOption(active);
       } else if (event.key === "Enter") {
@@ -878,7 +1078,15 @@
     });
     globalInput.addEventListener("compositionend", () => globalInput.dispatchEvent(new Event("input")));
     globalInput.addEventListener("input", event => {
-      if (event.isComposing) return;
+      if (event.isComposing||composing) return;
+      stopAI();
+      if(mode){refreshPhoto();return;}
+      if(batchScope?.plans&&!batchScope.follow){
+        app.querySelector(".lens-evidence")?.remove();
+        batchScope=null;
+        app.querySelector(".smart-summary").hidden=true;
+        app.querySelector("[data-clear-batch]")?.remove();
+      }
       dismissed = false;
       hideOptions();
       window.clearTimeout(globalSearchTimer);
@@ -1050,6 +1258,7 @@
     const resetButton = app.querySelector(".search-reset");
     resetButton.addEventListener("click", () => {
       window.clearTimeout(globalSearchTimer);
+      stopAI();
       searchState.query = "";
       if (!batchScope && searchState.selectedSource !== "TM" && searchState.vehicleKind === "all") searchState.vehicleKind = "nonpick";
       lastAutoKind = "";
@@ -1445,6 +1654,9 @@
       const sorted=key==="SIZE" || key==="YEAR" ? sortedSizeFilterValues(key,[...values]) : [...values].sort(compareValues);
       const label=select.getAttribute("aria-label");
       fillSelect(select,"全部"+label,sorted,selected[0]);
+      if(key==="SIZE"&&window.SizeCodes)for(const option of select.options){
+        if(option.value)option.textContent=SizeCodes.label(option.value,searchState.selectedSource);
+      }
       if (selected.length>1) select.add(new Option("已选 "+selected.length+" 项","",true,true),0);
       select.disabled=searchState.status!=="ready" || !sorted.length;
       select.classList.toggle("filtered",!!selected.length);
@@ -1484,6 +1696,8 @@
     if (exporter) exporter.disabled = searchState.status !== "ready";
     app.querySelector("[data-page-slot]")?.replaceChildren();
     const summary = app.querySelector(".search-summary");
+    const smartBox=app.querySelector(".smart-summary");
+    if(smartBox)smartBox.hidden=!batchScope?.plans;
     const results = app.querySelector(".search-results");
     if (!summary || !results) {
       return;
@@ -1521,7 +1735,7 @@
     const queryRecords = queryFilteredRecords();
     if (!app.querySelector('[data-pane="filters"]').hidden) updateQuickFilters(queryRecords);
     if (!queryRecords.length && searchState.resultView !== "scatter") {
-      summary.textContent = batchScope ? "批量筛选结果：0 条记录。" : searchState.query.trim() ? `${vehicleCodeHint()}未找到匹配记录。` : searchState.message;
+      summary.textContent = batchScope?.plans ? "智能查车没有符合条件的记录。" : batchScope ? "批量筛选结果：0 条记录。" : searchState.query.trim() ? `${vehicleCodeHint()}未找到匹配记录。` : searchState.message;
       exportFiltered.disabled = true;
       results.innerHTML = `<div class="match-empty">${escapeHtml(summary.textContent)}<button type="button" data-reset-empty>清除搜索与筛选</button></div>`;
       updateActiveFilterChips();
@@ -1534,7 +1748,7 @@
     const matches = sortSizeRows(getSearchMatches(queryRecords));
     updateModelPicker(matches);
     const cardMode = searchState.resultView === "list";
-    const groups = cardMode ? window.VehicleCards.group(matches,cardYearScope(),searchState.research) : null;
+    const groups = cardMode ? window.VehicleCards.group(matches,cardYearScope(),searchState.research,searchState.selectedSource) : null;
     const total = groups ? groups.length : matches.length;
     const continuousResults = matchMedia("(max-width:760px)").matches;
     const pageLength = pageSizeFor(total);
@@ -1937,12 +2151,75 @@
   }
 
   function searchRecords(records, query) {
-    return runGlobalSearch(records, query, recordMatchesToken, makeAliases, modelGroups);
+    const resolved=window.SizeCodes?.query(query,searchState.selectedSource)??query;
+    return runGlobalSearch(records, resolved, recordMatchesToken, makeAliases, modelGroups);
   }
 
   function queryFilteredRecords() {
     let records = recordsInSearchKind();
     if (batchScope?.product) records = productRecords(records, batchScope.product);
+    else if(batchScope?.plans){
+      const box=app.querySelector(".smart-summary");
+      const D=window.BatchFitmentData;
+      const summary=[];
+      let groups=[];
+      for(const plan of batchScope.plans){
+        const result=D.runPlan(records,plan);
+        summary.push(D.planLabels(plan).join(" · ")+" ｜ "+result.count+" 条"+(result.missing?"，缺值 "+result.missing+" 条":""));
+        records=result.rows;
+        groups=result.groups;
+      }
+      box.hidden=false;
+      box.innerHTML='<span>'+escapeHtml(summary.join(" → "))+'</span><button type="button">追问</button><button type="button">清除</button>';
+      const plans=batchScope.plans;
+      const last=plans.at(-1);
+      const wrap=box.firstElementChild;
+      wrap.textContent="";
+      if(summary.length>1)wrap.append("上轮 "+summary.slice(0,-1).join(" → ")+" → ");
+      D.planLabels(last).forEach((label,i)=>{
+        const chip=document.createElement("button");
+        chip.type="button";chip.textContent=label+" ×";chip.title="移除此条件";
+        chip.onclick=()=>{
+          const updated=structuredClone(last);
+          if(i<updated.filters.length)updated.filters.splice(i,1);
+          else if(updated.order&&i===updated.filters.length){updated.order="";updated.limit=0;}
+          else if(updated.limit&&i===updated.filters.length+Number(!!updated.order))updated.limit=0;
+          else updated.group="";
+          const next=plans.slice(0,-1);
+          if(updated.filters.length||updated.order||updated.group)next.push(updated);
+          if(!next.length){resetSearchFilters();render();return;}
+          document.dispatchEvent(new CustomEvent("smart-results",{detail:{source:searchState.selectedSource,plans:next}}));
+        };
+        wrap.append(chip);
+      });
+      wrap.append(" 匹配 "+summary.at(-1).split(" ｜ ").at(-1));
+      if(groups.length){
+        const select=document.createElement("select");
+        select.setAttribute("aria-label","分组统计");
+        select.add(new Option(groups.length+" 组 · "+groups[0].join(" × "),""));
+        for(const [name,count] of groups)select.add(new Option(name+" · "+count+" 条",name));
+        select.title="查看各组记录数";
+        wrap.append(select);
+      }
+      box.children[1].textContent=batchScope.follow?"取消追问":"追问";
+      box.children[1].onclick=()=>{
+        const input=app.querySelector(".global-search-input");
+        cancelAI();
+        batchScope.follow=!batchScope.follow;
+        if(!batchScope.follow){
+          searchState.query="";
+          window.clearTimeout(globalSearchTimer);
+          render();
+          return;
+        }
+        box.children[1].textContent="取消追问";
+        input.value="";
+        input.placeholder="在上次结果中追问";
+        app.querySelector("[data-smart-car]")?.click();
+        input.focus();
+      };
+      box.children[2].onclick=()=>{resetSearchFilters();render();};
+    }
     else if (batchScope) records = records.flatMap(record => {
       const years = batchScope.members.get(record.values["DIMENSION-ID"]);
       if (!years) return [];
@@ -1997,6 +2274,11 @@
         window.VehicleCards.open(group,{
           unit:searchState.dimensionUnit,
           addScatter(host,record) {
+            const market=recordSourceName(record);
+            const matched=cleanField(record.values?.["匹配尺码"]);
+            const code=matched||record.values?.SIZE||record.size;
+            const links=window.FitLinks?.resources(code,matched&&market==="TM"?"US":market);
+            if(links)host.insertAdjacentHTML("beforeend",links);
             if (!recordSources(record).length || !evolutionOn()) return;
             host.insertAdjacentHTML("afterbegin",scatterButton(record,true));
             const button = host.querySelector("[data-record-scatter]");
@@ -2752,12 +3034,12 @@
 
   function openRecordScatter(record, trigger) {
     const size = scatterSize(record), compressed = recordSources(record).length > 0;
-    const title = size + " · 同尺码散点图";
+    const title = (window.SizeCodes?.label(size,recordSourceName(record))||size) + " · 同尺码散点图";
     const subtitle = [record.make,record.model,record.year].filter(Boolean).join(" ");
     const source = batchScope?.product ? batchOptions().find(b=>b.name===batchScope.product)?.label : recordSourceName(record);
     const axes = Object.keys(scatterDimensions).filter(axis => Number(dimensionSourceValue(record,axis+"-MM")) > 0);
     const plot = {axes:axes.length >= 2 ? {x:axes[0],y:axes[1]} : {x:"L",y:"W"},groupBy:"make",hidden:new Set(),anchor:record,
-      scope:source + " · " + (compressed ? "A1 压缩" : "A0 全量") + " · " + size};
+      scope:source + " · " + (compressed ? "A1 压缩" : "A0 全量") + " · " + (window.SizeCodes?.label(size,recordSourceName(record))||size)};
     const host = document.createElement("div");
     host.className = "record-scatter-host";
     const cleanup = () => {
@@ -2982,7 +3264,9 @@
   }
 
   function fitmentForRecord(record) {
-    const fit = sizeRules.neighbors(record, recordSourceName(record), sizeRuleVersionsConsistent());
+    const market=recordSourceName(record);
+    const fit = sizeRules.neighbors(record, market, sizeRuleVersionsConsistent());
+    fit.market=market;
     if (fit.currentBand || !String(record.size || record.values?.SIZE).includes("无可用尺码")) return fit;
     const refs = recordSources(record);
     const reasons = unique((refs.length ? refs : [record.values]).map(source => {
@@ -2999,7 +3283,7 @@
   function fitmentCell(record) {
     const fit = fitmentForRecord(record);
     const market = recordSourceName(record);
-    const code = (["US","TM"].includes(market) && window.matchChartCodes?.[fit.currentSize]) || fit.currentSize || "";
+    const code = window.SizeCodes?.code(fit.currentSize,market) || (["US","TM"].includes(market) && window.matchChartCodes?.[fit.currentSize]) || fit.currentSize || "";
     return window.SizeViewerRules.fitmentMarkup(fit, {
       chartFamily: /^[cash]/i.test(code) ? code[0].toLowerCase() : "other",
       measurement: mm => dimensionDisplay("L-MM", mm), unit: searchState.dimensionUnit.toUpperCase()
@@ -3218,7 +3502,7 @@
     const allLabel = `All ${column.label}`;
     const options = [{ value: "", label: allLabel }, ...values.map((value) => ({
       value,
-      label: sameColumn(column.key, "SOURCE") ? sourceLabel(value) : value,
+      label: sameColumn(column.key, "SOURCE") ? sourceLabel(value) : isSizeColumn(column.key)&&window.SizeCodes ? SizeCodes.label(value,searchState.selectedSource) : value,
       count: counts.get(value)
     }))];
     arrayFilterValue(currentValue).forEach((selectedValue) => {
@@ -3280,7 +3564,7 @@
     const applied = app.querySelector(".match-applied");
     const active = items.filter(item => item.key !== "source").map(item => item.label + " " + item.value);
     if (searchState.research) active.push(researchPresets[searchState.research]);
-    if (batchScope && !batchScope.product) active.push("批量筛选");
+    if (batchScope && !batchScope.product) active.push(batchScope.plans?"智能查车":"批量筛选");
     applied.hidden = !active.length;
     applied.textContent = active.length > 1 ? `${active.length} 项筛选` : active[0] || "";
     applied.title = active.join(" · ") + "，点击调整";
@@ -3894,7 +4178,7 @@
         ${familyDetails}${basis ? `<p>${escapeHtml(basis)}</p>` : ""}${intervals.map(item => `<p>${escapeHtml(item)}</p>`).join("")}<dl class="vehicle-detail-fields">${fields}</dl>
         ${record.tableVersion !== undefined && /\bL\d{3,5}\s+W\d{3,5}\s+H\d{3,5}\b/i.test(resultColumnValue(record,"版本")) ? '<p class="detail-note">版本中的 L、W、H 分别表示车长、车宽、车高，单位为毫米。尺寸库用这组数值区分重名记录。</p>' : ""}
         <section class="vehicle-detail-section"><h3>车形 SHAPE</h3>${shape ? shapeMarkup(shape) : '<p class="detail-note">暂无车形信息</p>'}${unique(reviewNotes).join("")}</section>
-      </div><div data-detail-panel="fitment" ${tab !== "fitment" ? "hidden" : ""}><div class="detail-fitment-title"><div><span>当前匹配</span><h3>${escapeHtml(fit.currentSize || "未匹配")}</h3></div><span>车长 ${escapeHtml(detailMeasurement(fit.length))} ${searchState.dimensionUnit.toUpperCase()}</span></div>${window.SizeViewerRules.fitmentDetailMarkup(fit,detailFormat)}${rule ? `<details class="detail-rule"><summary>查看当前尺码规则</summary>${sizeRuleMarkup({...rule, exact:true, size:fit.currentSize, rows:[rule.row], matchSizes:[rule.matchSize]})}</details>` : ""}</div>${evolutionOn() ? `<div data-detail-panel="analysis" ${tab !== "analysis" ? "hidden" : ""}></div>` : ""}</div>
+      </div><div data-detail-panel="fitment" ${tab !== "fitment" ? "hidden" : ""}><div class="detail-fitment-title"><div><span>当前匹配</span><h3>${escapeHtml(fit.currentSize || "未匹配")}${window.SizeCodes?.badge(fit.currentSize,fit.market)||""}</h3></div><span>车长 ${escapeHtml(detailMeasurement(fit.length))} ${searchState.dimensionUnit.toUpperCase()}</span></div>${window.SizeViewerRules.fitmentDetailMarkup(fit,detailFormat)}${rule ? `<details class="detail-rule"><summary>查看当前尺码规则</summary>${sizeRuleMarkup({...rule, exact:true, size:fit.currentSize, rows:[rule.row], matchSizes:[rule.matchSize]})}</details>` : ""}</div>${evolutionOn() ? `<div data-detail-panel="analysis" ${tab !== "analysis" ? "hidden" : ""}></div>` : ""}</div>
 `;
     vehicleDialog.querySelector("[data-detail-close]").onclick = () => vehicleDialog.close();
     vehicleDialog.querySelectorAll("[data-detail-tab]").forEach(button => button.onclick = () => {
@@ -3935,6 +4219,15 @@
       if (link) link.onclick = () => openRecordScatter(record,link);
     }
     window.VehicleCards.presentRecord(vehicleDialog, trigger, {fit, format:detailFormat, preferredYear, tab, record});
+    const scope = recordSourceName(record);
+    const matched = rule?.matchSize || cleanField(record.values?.["匹配尺码"]);
+    const links = window.FitLinks?.resources(matched || fit.currentSize, scope === "TM" && matched ? "US" : scope);
+    if (links) {
+      const prefix = matched && matched !== fit.currentSize ? `<small>匹配尺码 ${escapeHtml(window.SizeCodes?.label(matched,scope)||matched)}</small>` : "";
+      for (const title of vehicleDialog.querySelectorAll(".detail-fitment-title,.info-match")) {
+        title.insertAdjacentHTML("afterend", prefix + links);
+      }
+    }
     window.VehicleImages.mount(vehicleDialog.querySelector("[data-vehicle-photos]"),record,
       evolutionRefs(record),recordSourceName(record),vehicleDialog,row,trigger?.matches(".record-image"),preferredYear);
     const photoSlot = vehicleDialog.querySelector("[data-detail-photos]");
@@ -4733,7 +5026,7 @@
     const minimums = { MAKE: pickup ? 144 : 156, MODEL: pickup ? 107 : 120, CAB: pickup ? 70 : 85, BED: 52 };
     const floor = (column) => {
       if (column.key === "YEAR" && evolutionOn()) return pixels(column);
-      if (column.size) return pickup ? 145 : 168;
+      if (column.size) return pickup ? 177 : 196;
       return minimums[column.key] ?? Math.max(60, Math.min(100, headerColumnWidth(column.label)));
     };
     const room = flexible.map((column) => Math.max(0, pixels(column) - floor(column)));
@@ -4928,7 +5221,9 @@
       return queryVehicleKind(tokens, vehicleCodes, makeAliases, modelGroups);
     }))];
     const mixed = branches.length > 1 && (kinds.length !== 1 || !kinds[0]);
-    const kind = window.CarFilters?.kind(query) || (mixed ? "all" : kinds[0] || (searchState.vehicleKind === "all" ? "nonpick" : ""));
+    const resolved=window.SizeCodes?.query(query,searchState.selectedSource)??query;
+    const direct=window.SizeCodes?.isCode(query);
+    const kind = (direct?(query.trim().toUpperCase().startsWith("P")?"pick":"nonpick"):window.CarFilters?.kind(resolved)) || (mixed ? "all" : kinds[0] || (searchState.vehicleKind === "all" ? "nonpick" : ""));
     if (kind === lastAutoKind) return;
     lastAutoKind = kind;
     if (!kind) return;

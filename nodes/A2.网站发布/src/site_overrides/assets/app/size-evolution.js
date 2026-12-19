@@ -280,6 +280,10 @@
     const back = overlay.querySelector("[data-evo-close]");
     back.textContent = options.dashboard ? "← 返回一览表" : "×";
     back.setAttribute("aria-label", options.dashboard ? "返回一览表" : "关闭可视化");
+    if (options.dashboard && window.frameElement?.closest("[data-detail-panel]")) {
+      back.textContent = "← 车辆参数";
+      back.setAttribute("aria-label", "返回车辆参数");
+    }
     overlay.querySelector("#evo-title").textContent = "车型尺寸演变";
     setSubtitle(`${options.sourceLabel || options.source} · ${options.kind === "pick" ? "皮卡" : "非皮卡"}`);
     body().innerHTML = `<div class="evo-status" role="status"><span class="evo-spinner" aria-hidden="true"></span>正在加载车型历史与图表组件…</div>`;
@@ -590,13 +594,18 @@
     return parts.join(" · ");
   }
 
+  function sizeResources(record) {
+    const scope = record.sizeMeaning === "shipping" && !record.matchedSize ? "TM" : record.region;
+    return window.FitLinks?.resources(record.matchedSize || record.sizeValue, scope) || "";
+  }
+
   function sizeTextMarkup(record) {
     const heading = D.sizeHeading(record.sizeMeaning);
-    const size = record.sizeValue || "—";
+    const size = window.SizeCodes?.label(record.sizeValue,record.region) || record.sizeValue || "—";
     const extra = [];
-    if (record.sizeMeaning === "shipping" && record.matchStatus === "matched") extra.push(record.matchedSize ? `匹配尺码 ${escapeHtml(record.matchedSize)} → 发货` : "匹配尺码未记录");
+    if (record.sizeMeaning === "shipping" && record.matchStatus === "matched") extra.push(record.matchedSize ? `匹配尺码 ${escapeHtml(window.SizeCodes?.label(record.matchedSize,record.region) || record.matchedSize)} → 发货` : "匹配尺码未记录");
     if (record.ozonSize) extra.push(`OZON尺码 ${escapeHtml(record.ozonSize)}`);
-    if (record.shippingSize) extra.push(`发货尺码 ${escapeHtml(record.shippingSize)}`);
+    if (record.shippingSize) extra.push(`发货尺码 ${escapeHtml(window.SizeCodes?.label(record.shippingSize,record.region)||record.shippingSize)}`);
     return `${heading} <strong>${escapeHtml(size)}</strong>${extra.length ? `（${extra.join(" · ")}）` : ""}`;
   }
 
@@ -623,7 +632,7 @@
           <span>YEAR <strong>${escapeHtml(record.yearText || "—")}</strong>${record.intervals.length > 1 ? `（${escapeHtml(D.formatIntervals(record.intervals))}）` : ""}</span>
           ${record.generation ? `<span>代际 ${escapeHtml(record.generation)}</span>` : ""}
           <span>长 ${escapeHtml(measure(record.lengthMm))} · 宽 ${escapeHtml(measure(record.widthMm))} · 高 ${escapeHtml(measure(record.heightMm))}</span>
-          <span>${sizeTextMarkup(record)}</span>
+          <span>${sizeTextMarkup(record)}</span>${sizeResources(record)}
           <span>市场潜力 ${potentialNumber(record.marketPotential)} · 基础 ${potentialNumber(record.marketPotential === null || record.potentialAdjustment === null ? null : Math.max(0, record.marketPotential - record.potentialAdjustment))} · 销量潜力调整 ${potentialNumber(record.potentialAdjustment)}</span>
           <span>长度余量 ${escapeHtml(record.lengthMarginMm === null ? "—" : measure(record.lengthMarginMm))}</span>
           ${record.shape ? `<span>SHAPE ${escapeHtml(record.shape)}</span>` : ""}
@@ -721,8 +730,8 @@
                   <td>${escapeHtml(measure(record.lengthMm))}</td>
                   <td>${escapeHtml(measure(record.widthMm))}</td>
                   <td>${escapeHtml(measure(record.heightMm))}</td>
-                  <td>${escapeHtml(record.sizeValue || "—")}</td>
-                  ${meaning === "shipping" ? `<td>${escapeHtml(record.matchedSize || "未记录")}</td>` : ""}
+                  <td>${escapeHtml(window.SizeCodes?.label(record.sizeValue,record.region) || record.sizeValue || "—")}${sizeResources(record)}</td>
+                  ${meaning === "shipping" ? `<td>${escapeHtml(window.SizeCodes?.label(record.matchedSize,record.region) || record.matchedSize || "未记录")}</td>` : ""}
                   <td>${escapeHtml(record.lengthMarginMm === null ? "—" : measure(record.lengthMarginMm))}</td>
                   <td>${record.ruleId ? `<code>${escapeHtml(record.ruleId)}</code>` : ""}</td>
                   <td>${record.rule && record.rule.fitLow !== null ? escapeHtml(`${D.formatMeasure(record.rule.fitLow, session.unit, { withUnit: false })}–${measure(record.rule.lengthMax)}`) : ""}</td>
@@ -947,7 +956,7 @@
     if (!plan || !session.showSizeBand) return;
     const sizes = new Map();
     for (const config of session.view.visible) for (const record of config.records) {
-      const size = record.sizeValue || "尺码待核";
+      const size = window.SizeCodes?.label(record.sizeValue,record.region) || record.sizeValue || "尺码待核";
       if (!sizes.has(size)) sizes.set(size, []);
       for (const interval of record.intervals) {
         const start = Math.max(interval.startYear, Math.ceil(session.zoom?.startValue ?? interval.startYear));
@@ -1540,6 +1549,24 @@
       secondary.querySelectorAll("[data-market-tab]").forEach(button => button.onclick = () => {
         session.marketMetric = button.dataset.marketTab;
         refreshDashboard();
+      });
+    }
+    if (session.options.dashboard) {
+      if (!session.scatterView) {
+        const host = document.createElement("article");
+        host.className = "dashboard-card";
+        host.dataset.dashboardScatter = "";
+        secondary.append(host);
+        session.scatterView = window.FitmentScatter.create(host, session.scatterPreferences);
+      }
+      const colors = new Map(session.view.visible.flatMap(c =>
+        c.records.map(r => [r.recordKey, colorFor(c.colorIndex)])));
+      session.scatterView.update({
+        records, annual: session.sales?.supported ? session.sales.records : null,
+        from: session.zoom ? Math.ceil(session.zoom.startValue) : session.extent?.[0],
+        to: session.zoom ? Math.floor(session.zoom.endValue) : session.extent?.[1],
+        unit: session.unit, salesState: session.salesState, salesError: session.salesError,
+        color: record => colors.get(record.recordKey)
       });
     }
     secondary.querySelector("[data-dashboard-sizes]").innerHTML = window.ModelDashboard.sizesMarkup(summary, D.isStoreSource(session.options.source));

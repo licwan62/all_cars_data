@@ -1,0 +1,21 @@
+[Unit]
+Description=Blender cover fit gallery
+After=network.target site-auth.service
+[Service]
+Type=simple
+User=cover-fits
+Group=cover-fits
+StateDirectory=cover-fits
+WorkingDirectory=/opt/cover-fits/current
+Environment=PYTHONDONTWRITEBYTECODE=1 MALLOC_ARENA_MAX=2
+ExecStart=/opt/cover-fits/current/env/bin/gunicorn --bind 127.0.0.1:8856 --workers 1 --threads 4 --timeout 150 server:app
+Restart=on-failure
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/cover-fits
+UMask=0077
+MemoryMax=460M
+[Install]
+WantedBy=multi-user.target

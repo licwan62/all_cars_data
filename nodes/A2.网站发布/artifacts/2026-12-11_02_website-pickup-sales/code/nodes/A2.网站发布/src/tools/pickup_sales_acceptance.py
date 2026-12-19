@@ -1,0 +1,77 @@
+"""Chromium checks on the staged A2 site and its real published sales interface."""
+from pathlib import Path
+from collections import Counter
+from playwright.sync_api import sync_playwright, expect
+
+
+def verify_sales(url, evidence):
+    with sync_playwright() as pw, pw.chromium.launch() as browser:
+        page = browser.new_page(viewport={"width":1536,"height":864}, locale="zh-CN")
+        errors = []
+        page.on("pageerror",lambda e:errors.append(str(e)))
+        page.goto(url+"pickup-sales.html")
+        ranks = page.locator("#ranking tr[data-index]")
+        expect(ranks.first).to_be_visible()
+        data = page.request.get(url+"data/generated/pickup-sales.json").json()
+        totals = Counter()
+        for r in data["sales"]:
+            totals[r["model"]] += r["units"]
+        counts = page.locator("#status").inner_text()
+        assert f"已归属 {sum(totals.values()) - totals['待匹配']} 件" in counts
+        assert f"待匹配 {totals['待匹配']} 件" in counts
+        page.locator("#scope [value=sold]").click()
+        page.locator("#search").fill("Ford Ranger")
+        row = ranks.filter(has=page.get_by_text("Ford Ranger",exact=True)).first
+        expect(row.locator("td").nth(2)).to_have_text(str(totals["Ford Ranger"]))
+        segment = row.locator(".seg").first
+        segment.hover()
+        expect(page.locator("#tip")).to_be_visible()
+        row.focus()
+        row.press("Enter")
+        expect(page.locator("#drawer")).to_be_visible()
+        page.locator("#detailTitle").click()
+        expect(page.locator("#drawer")).to_be_visible()
+        page.keyboard.press("Escape")
+        expect(row).to_be_focused()
+        page.locator("#cab summary").click()
+        page.locator('#cab input[value="Regular"]').check()
+        page.locator("h1").click()
+        part = row.locator("td").nth(4).inner_text()
+        refs = sum(r["units"] for r in data["sales"] if r["model"]=="Ford Ranger" and "Regular" in r["cab"].split("/") and "/" in r["cab"])
+        assert part == str(refs)
+        page.locator("#cab summary").click()
+        page.locator('#cab input[value="SuperCab"]').check()
+        page.locator("h1").click()
+        expected = sum(r["units"] for r in data["sales"] if r["model"]=="Ford Ranger" and set(r["cab"].split("/")) <= {"Regular","SuperCab"})
+        expect(row.locator("td").nth(2)).to_have_text(str(expected))
+        for grain in ("Model + Cab","Model + Bed","Model + Cab + Bed"):
+            page.locator("#grain").select_option(grain)
+            expect(ranks.first).to_be_visible()
+        page.locator("#reset").click()
+        page.locator("#next").click()
+        expect(page.locator("#prev")).to_be_enabled()
+        page.locator("#prev").click()
+        with page.expect_download():
+            page.locator("#download").click()
+        page.locator("#start").fill("2099-01-01")
+        expect(page.locator("#status")).to_contain_text("起始日期")
+        page.locator("#reset").click()
+        dest=Path(evidence)/"extra"
+        dest.mkdir(exist_ok=True)
+        page.screenshot(path=dest/"皮卡销量排行.png")
+        ranks.first.click()
+        page.screenshot(path=dest/"规格销量侧栏.png")
+        page.mouse.click(10,400)
+        expect(page.locator("#drawer")).not_to_be_visible()
+        page.set_viewport_size({"width":390,"height":844})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.screenshot(path=dest/"手机销量排行.png")
+        ranks.first.focus()
+        ranks.first.press("Enter")
+        page.keyboard.press("Escape")
+        expect(ranks.first).to_be_focused()
+        assert not errors, errors
+        return dict(rows=len(data["sales"]), units=sum(totals.values()),models=len(totals),
+                    grain_modes=4,scope_modes=2,combined_ranger_reference=refs,combined_selection_units=expected,
+                    desktop="1536x864",mobile="390x844",csv=True,keyboard=True,backdrop=True,hover=True)
+

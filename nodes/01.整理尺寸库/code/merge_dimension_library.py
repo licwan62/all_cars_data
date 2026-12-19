@@ -376,7 +376,10 @@ def write_csv_atomic(path: Path, rows: list[dict[str, str]]) -> None:
         "w", encoding="utf-8-sig", newline="", dir=path.parent, delete=False
     ) as handle:
         temporary_path = Path(handle.name)
-        writer = csv.DictWriter(handle, fieldnames=DIMENSION_COLUMNS, lineterminator="\n")
+        fields = list(DIMENSION_COLUMNS)
+        if any("L-MM" in row for row in rows):
+            fields.extend(["L-MM", "W-MM", "H-MM", "多配置原始毫米"])
+        writer = csv.DictWriter(handle, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
     temporary_path.replace(path)

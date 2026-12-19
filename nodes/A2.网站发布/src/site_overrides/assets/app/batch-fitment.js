@@ -63,6 +63,41 @@
     return lists.flat();
   }
 
+  D.queryVehicle = async (query,market,history,signal,photo)=>{
+    if(query.length>500)throw Error("AI 查询最多 500 个字符。");
+    if(history.length>=8)throw Error("已连续筛选八次，请重新查询。");
+    const aliases={美国:"US",俄罗斯:"RU",欧洲:"EU"};
+    const mentions=new Set([...query.toUpperCase().matchAll(/\b(?:US|EU|RU|TM|HNT)\b|美国|俄罗斯|欧洲/g)].map(([t])=>aliases[t]||t));
+    if(mentions.has("TM"))mentions.delete("US");
+    if(mentions.size>1)throw Error("请一次查询一个市场或店铺。");
+    const source=[...mentions][0]||market||"US";
+    if(history.length&&source!==market)throw Error("跨市场请先取消追问。");
+    const text=query.replace(/\b(?:US|EU|RU|TM)\b|美国|俄罗斯|欧洲|店铺/gi," ").trim();
+    if(!photo&&!text)throw Error("请补充车型或筛选条件。");
+    const {value:manifest}=await json("data/generated/size-match-data.json");
+    if(!manifest.sources.some(s=>s.name===source))throw Error("当前站点没有该市场或店铺的全量表。");
+    const headers={"X-Car-Query":"1"};
+    let body;
+    if(photo){
+      body=new FormData();
+      body.set("photo",photo,"vehicle");
+      body.set("text",text);
+    }else{
+      headers["Content-Type"]="application/json";
+      body=JSON.stringify({text});
+    }
+    const response=await fetch("/listing-checker/api/"+(photo?"vehicle-photo":"vehicle-plan"),{
+      method:"POST",headers,body,signal
+    });
+    const payload=await response.json().catch(()=>null);
+    if(!response.ok)throw Error(typeof payload?.detail==="string"?payload.detail:"AI 查询失败，请稍后重试。");
+    const plan=D.validateQuery(photo?payload.plan:payload);
+    if(!photo)return {source,plans:[...history,plan],query};
+    const name=payload.make+" "+payload.model;
+    return {source,plans:[...history,plan],query:name,
+      evidence:"图片候选 · "+name+"　"+(payload.evidence||"")+" 请核对年款和配置后再选码。"};
+  };
+
   function fields(mode) {
     return Object.keys(data.config.fields).filter(field => mode === "existing" || field !== "尺码");
   }

@@ -121,7 +121,11 @@ def test_pickup_size_code_uses_new_generic_size_mapping(tmp_path):
     import sys
     sys.path.insert(0, str(ROOT.parents[1] / "lib"))
     from json_interface import materialize
-    source = ROOT.parents[1] / "json/size-calculation/US/新旧尺码对应.json"
+    from node_paths import node_output
+    import json
+    repo = ROOT.parents[1]
+    a0 = next(n for n in json.loads((repo / "pipeline.json").read_bytes())["nodes"] if n["id"] == "size-calculation")
+    source = node_output(repo, a0) / "US/新旧尺码对应.json"
     materialize(source, tmp_path / "mapping.csv")
     mapping = load_size_code_map(tmp_path / "mapping.csv")
     assert mapping == {"PK-S": "P0", "PK-M": "P1", "PK-L": "P2", "PK-XL": "P3", "PK-XXL-645": "P4", "PK-XXL-680": "P5"}

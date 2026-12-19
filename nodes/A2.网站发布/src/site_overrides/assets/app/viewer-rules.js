@@ -258,7 +258,7 @@
     if (!fit.currentBand) {
       const hint = fit.squareLength > 0 ? lengthMarkers(fit, format).map(m => m.label).join("，") : "";
       const attrs = hint ? ` data-record-hint="${escapeHtml(hint)}"` : "";
-      return `<div class="fitment-mini"><button type="button" class="fitment-trigger fitment-unavailable"${attrs} aria-label="查看尺码匹配详情${hint ? "，" + escapeHtml(hint) : ""}"><b>${label}</b><small>${escapeHtml(fit.reason || "暂无匹配规则")}</small></button></div>`;
+      return `<div class="fitment-mini"><button type="button" class="fitment-trigger fitment-unavailable"${attrs} aria-label="查看尺码匹配详情${hint ? "，" + escapeHtml(hint) : ""}"><b>${label}${globalThis.SizeCodes?.badge(fit.currentSize,fit.market)||""}</b><small>${escapeHtml(fit.reason || "暂无匹配规则")}</small></button></div>`;
     }
     const describe = band => `${band.size} 上限 ${format.measurement(band.upper)} ${format.unit}，${band.delta >= 0 ? "余量" : "超出"} ${format.measurement(Math.abs(band.delta))} ${format.unit}`;
     const delta = fit.currentBand.delta;
@@ -266,7 +266,7 @@
     const exact = mm => unit === "cm" ? mm/10 : unit === "in" ? Number((mm/25.4).toFixed(2)) : mm;
     const upper = `上限 ${exact(fit.currentBand.upper)} ${format.unit}`;
     const margin = `${delta >= 0 ? "余量" : "超出"} ${exact(Math.abs(delta))} ${format.unit}`;
-    return `<div class="fitment-mini"><button type="button" class="fitment-trigger" data-axis-upper="${escapeHtml(upper)}" data-axis-margin="${escapeHtml(margin)}" data-chart-family="${escapeHtml(format.chartFamily || "other")}" aria-label="${label}；${escapeHtml(describe(fit.currentBand))}；${escapeHtml(lengthMarkers(fit, format).map(m => m.label).join("，"))}；查看多尺码对比"><span><b>${label}</b><small>${delta >= 0 ? "余量" : "超出"} ${format.measurement(Math.abs(delta))} ${format.unit} ↗</small></span>${fitmentAxis(fit,format,true)}${fitmentAxis(fit,format)}</button></div>`;
+    return `<div class="fitment-mini"><button type="button" class="fitment-trigger" data-axis-upper="${escapeHtml(upper)}" data-axis-margin="${escapeHtml(margin)}" data-chart-family="${escapeHtml(format.chartFamily || "other")}" aria-label="${label}；${escapeHtml(describe(fit.currentBand))}；${escapeHtml(lengthMarkers(fit, format).map(m => m.label).join("，"))}；查看多尺码对比"><span><b>${label}${globalThis.SizeCodes?.badge(fit.currentSize,fit.market)||""}</b><small>${delta >= 0 ? "余量" : "超出"} ${format.measurement(Math.abs(delta))} ${format.unit} ↗</small></span>${fitmentAxis(fit,format,true)}${fitmentAxis(fit,format)}</button></div>`;
   }
 
   let axisPreview = null;
@@ -291,7 +291,7 @@
     panel.id = "fitment-axis-preview";
     panel.setAttribute("role","tooltip");
     const label = document.createElement("b");
-    label.textContent = button.querySelector("b").textContent;
+    label.textContent = button.querySelector("b").innerText;
     const header = document.createElement("div");
     const margin = document.createElement("strong");
     margin.textContent = button.dataset.axisMargin;
@@ -360,23 +360,23 @@
     const ticks = Array.from({length:5}, (_,i) => low+(high-low)*i/4);
     const rows = bands.map((band,i) => {
       const y = 48+i*72, current = band.upper === fit.currentBand.upper;
-      return `<g class="fitment-detail-band" data-upper="${band.upper}"><text x="24" y="${y-(format.narrow ? 29 : 16)}" font-size="13" font-weight="${current ? 700 : 500}">${escapeHtml(band.size)}${current ? " · 当前匹配" : ""}</text><text x="${format.narrow ? 24 : width-24}" y="${y-(format.narrow ? 12 : 16)}" text-anchor="${format.narrow ? "start" : "end"}" font-size="12">上限 ${f(band.upper)} · ${band.delta>=0 ? "余量" : "超出"} ${f(Math.abs(band.delta))} ${escapeHtml(format.unit)}</text>${fitmentSegments(band.upper).map(s=>`<rect x="${x(s.from)}" y="${y}" width="${x(s.to)-x(s.from)}" height="12" rx="2" fill="${s.color}" opacity=".55"/>`).join("")}<path d="M ${x(band.upper)} ${y-4} v 20" stroke="currentColor"/>${markerCircles(markers, x, y+6, true)}</g>`;
+      return `<g class="fitment-detail-band" data-upper="${band.upper}"><text x="24" y="${y-(format.narrow ? 29 : 16)}" font-size="13" font-weight="${current ? 700 : 500}">${escapeHtml(globalThis.SizeCodes?.label(band.size,fit.market)||band.size)}${current ? " · 当前匹配" : ""}</text><text x="${format.narrow ? 24 : width-24}" y="${y-(format.narrow ? 12 : 16)}" text-anchor="${format.narrow ? "start" : "end"}" font-size="12">上限 ${f(band.upper)} · ${band.delta>=0 ? "余量" : "超出"} ${f(Math.abs(band.delta))} ${escapeHtml(format.unit)}</text>${fitmentSegments(band.upper).map(s=>`<rect x="${x(s.from)}" y="${y}" width="${x(s.to)-x(s.from)}" height="12" rx="2" fill="${s.color}" opacity=".55"/>`).join("")}<path d="M ${x(band.upper)} ${y-4} v 20" stroke="currentColor"/>${markerCircles(markers, x, y+6, true)}</g>`;
     }).join("");
-    return `<div class="detail-current-axis"><strong>${escapeHtml(fit.currentSize || fit.currentBand.size)}</strong>${fitmentAxis(fit,format)}</div><div class="fitment-detail-chart"><svg viewBox="0 0 ${width} ${height}" role="img" aria-label="多尺码统一车长数轴与匹配点对比"><g fill="currentColor">${ticks.map(v=>`<path d="M ${x(v)} 20 V ${height-24}" stroke="currentColor" opacity=".08"/><text x="${x(v)}" y="${height-7}" text-anchor="middle" font-size="12">${f(v)}</text>`).join("")}${markers.map(m => `<path d="M ${x(m.value)} 20 V ${height-24}" stroke="${m.color}" stroke-dasharray="3 4" opacity=".45"/>`).join("")}${rows}</g></svg></div><div class="fitment-detail-legend">${FITMENT_ZONES.map(z=>`<span><i style="background:${z.color}"></i>${z.label}</span>`).join("")}${markerLegend(markers)}</div><p class="detail-note">各尺码使用同一车长刻度，余量按实车长计算。色带表示长度关系，相邻尺码仅用于对比，最终匹配以发布数据为准。</p>`;
+    return `<div class="detail-current-axis"><strong>${escapeHtml(globalThis.SizeCodes?.label(fit.currentSize || fit.currentBand.size,fit.market)||fit.currentSize||fit.currentBand.size)}</strong>${fitmentAxis(fit,format)}</div><div class="fitment-detail-chart"><svg viewBox="0 0 ${width} ${height}" role="img" aria-label="多尺码统一车长数轴与匹配点对比"><g fill="currentColor">${ticks.map(v=>`<path d="M ${x(v)} 20 V ${height-24}" stroke="currentColor" opacity=".08"/><text x="${x(v)}" y="${height-7}" text-anchor="middle" font-size="12">${f(v)}</text>`).join("")}${markers.map(m => `<path d="M ${x(m.value)} 20 V ${height-24}" stroke="${m.color}" stroke-dasharray="3 4" opacity=".45"/>`).join("")}${rows}</g></svg></div><div class="fitment-detail-legend">${FITMENT_ZONES.map(z=>`<span><i style="background:${z.color}"></i>${z.label}</span>`).join("")}${markerLegend(markers)}</div><p class="detail-note">各尺码使用同一车长刻度，余量按实车长计算。色带表示长度关系，相邻尺码仅用于对比，最终匹配以发布数据为准。</p>`;
   }
 
   function ruleMarkup(rule, format) {
     const sections = rule.rows.map((row, index) => {
       const matchSize = cleanField(rule.matchSizes[index]);
       const via = rule.store && (rule.exact || rule.rows.length > 1 || matchSize.toUpperCase() !== rule.size.toUpperCase())
-        ? `<div class="size-reference-meta">匹配尺码 ${escapeHtml(matchSize)} → 发货 ${escapeHtml(rule.size)}</div>`
+        ? `<div class="size-reference-meta">匹配尺码 ${escapeHtml(globalThis.SizeCodes?.label(matchSize,rule.region)||matchSize)} → 发货 ${escapeHtml(globalThis.SizeCodes?.label(rule.size,rule.region)||rule.size)}</div>`
         : "";
       return `${via}${rule.region === "RU" ? ruMarkup(row, rule, format) : lengthMarkup(row, rule, format)}`;
     }).join('<hr class="size-reference-divider">');
     const scope = rule.store ? `${rule.region} · 店铺 ${rule.store}` : rule.region;
     const heading = rule.exact ? `命中规则 ${rule.ruleId}` : "尺码规则";
     return `
-      <div class="size-reference-title">${escapeHtml(rule.size)}<small>${escapeHtml(scope)} ${escapeHtml(heading)}</small></div>
+      <div class="size-reference-title">${escapeHtml(globalThis.SizeCodes?.label(rule.size,rule.region)||rule.size)}<small>${escapeHtml(scope)} ${escapeHtml(heading)}</small></div>
       ${sections}
     `;
   }

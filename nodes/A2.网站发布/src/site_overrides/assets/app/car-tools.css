@@ -1,0 +1,44 @@
+@media screen and (max-width:760px) {
+  html.mw[data-car-tool] {padding:0!important}
+  html.mw[data-car-tool] body {padding:0!important;margin:0!important;background:var(--ui-bg)}
+  html.mw[data-car-tool] :is(#site-switcher,ecs-site-switcher,.theme-control,.car-island,#ci-island,.topic-page-heading,.ref-section-heading,.ref-heading,.ref-scopes,.ref-filters, .size-chart-filters,.size-charts-header h1,.sales-topline,#salesOptions) {display:none!important}
+  html.mw[data-car-tool] body .mw-head {inset:calc(10px + env(safe-area-inset-top)) var(--mw-pad) auto!important;min-width:0;height:52px;display:flex;flex-wrap:nowrap!important;gap:6px;margin:0}
+  html.mw[data-car-tool] body .mw-tabs {margin:0!important;padding:4px;display:flex;top:auto;overflow:visible}
+  html.mw[data-car-tool] body :is(.mw-search,.mw-tabs,.mw-head){width:auto;max-width:none}
+  html.mw[data-car-tool] .mw-panel .tool-field {display:grid;gap:6px;margin-bottom:14px;font-size:14px}
+  html.mw[data-car-tool] .mw-panel :is(input,select,.tool-choices button,.tool-controls button) {box-sizing:border-box;padding:8px 10px;border-radius:12px;min-height:44px;min-width:0;background:var(--ui-card);color:var(--ui-ink);font-size:16px;border:1px solid var(--ui-line)}
+  html.mw[data-car-tool] .mw-panel .tool-field :is(input,select) {width:100%;max-width:none}
+  html.mw[data-car-tool] .mw-panel .tool-choices {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+  html.mw[data-car-tool] .mw-panel .tool-choices button[aria-pressed=true]{background:var(--ui-light);color:var(--ui-accent)}
+  html.mw[data-car-tool] .mw-panel .tool-controls {display:grid;grid-template-columns:1fr 2fr;gap:8px}
+  html.mw[data-car-tool] .mw-panel .tool-controls button:last-child {background:var(--ui-brand);color:white}
+  html.mw[data-car-tool] .mw-panel .mw-theme {display:flex;justify-content:center;margin-top:12px}
+  html.mw[data-car-tool] main:not(.viewer-main){box-sizing:border-box;padding:var(--mw-top) 10px var(--mw-space)!important;width:100%;margin:0}
+  html.mw[data-car-tool=ref] .reference-workspace {padding:var(--mw-top) 12px var(--mw-space)!important}
+  html.mw[data-car-tool=ref] .ref-results {border:0!important;padding:0!important;background:transparent!important}
+  html.mw[data-car-tool=ref] .ref-card-grid {gap:10px}
+  html.mw[data-car-tool=ref] .ref-rule {border-radius:18px}
+  html.mw[data-car-tool=ref] dialog.ref-dialog {width:100%;max-width:100%;margin:auto 0 0;inset:auto 0 0;max-height:80dvh;border-radius:24px 24px 0 0}
+  html.mw[data-car-tool=batch] main>:is(header,nav,footer),html.mw[data-car-tool=batch] main>section>:not(.grid),
+  html.mw[data-car-tool=eu] main>:not(.sheet) {display:none!important}
+  html.mw:is([data-car-tool=eu],[data-car-tool=batch]) main {height:100dvh;max-height:100dvh!important;display:block;padding-bottom:0!important}
+  html.mw[data-car-tool=batch] main>section {padding:0;border:0;background:transparent}
+  html.mw[data-car-tool=eu] main>.sheet {margin:0}
+  html.mw[data-car-tool=eu] main>.sheet,html.mw[data-car-tool=batch] .grid {
+    box-sizing:border-box;border-radius:16px 16px 0 0;overflow:auto;height:calc(100dvh - var(--mw-top));max-height:none;
+    padding-bottom:var(--mw-space);scroll-padding-bottom:var(--mw-space);background:var(--ui-card)
+  }
+  html.mw[data-car-tool=batch] body>dialog:not(.mw-panel){inset:auto 0 0;width:100%;max-width:100%;max-height:80dvh;height:auto;margin:0;border-radius:22px 22px 0 0}
+  html.mw[data-car-tool=charts] .size-charts-header {top:var(--mw-top);border-radius:16px;padding:8px}
+  html.mw[data-car-tool=charts] .size-chart-jumps {margin:0}
+  html.mw[data-car-tool=charts] [id^=chart-] {scroll-margin-top:66px}
+  html.mw[data-car-tool=sales] main {display:block}
+  html.mw[data-car-tool=sales] .board {margin-top:12px}
+}
+
+@media screen and (max-width:760px) {
+  html.mw[data-car-tool] body .mw-head>button {border-radius:36px!important}
+  html.mw[data-car-tool] .mw-search>button:first-child::before {background-color:var(--ui-ink)!important}
+  html.mw[data-car-tool] .mw-search>button:first-child {background:var(--ui-light)!important}
+  html.mw[data-car-tool] .mw-tabs button {max-width:none!important}
+}

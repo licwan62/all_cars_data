@@ -84,6 +84,10 @@ class SizeEvolutionSiteTests(unittest.TestCase):
             page = (root / "size-match.html").read_text(encoding="utf-8")
             version = build_publish_site.ASSET_VERSION
             self.assertEqual(page.count("size-evolution.js"), 1)
+            for module in ("match-scatter", "vehicle-insights"):
+                self.assertEqual(page.count(module + ".js"), 1)
+                self.assertEqual(page.count(module + ".css"), 1)
+                self.assertLess(page.index(module + ".js"), page.index("assets/app/viewer.js"))
             self.assertIn("enabled: true", page)
             self.assertIn(f"assets/vendor/echarts/echarts.min.js?v={version}", page)
             # 可视化历史读表格同一份数据（size-match-data.json 的全量行），不另发一套全量分片

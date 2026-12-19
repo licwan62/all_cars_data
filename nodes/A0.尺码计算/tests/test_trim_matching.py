@@ -72,3 +72,17 @@ def test_each_region_has_markdown_match_report():
         assert text.startswith(f"# {region} 尺码匹配报告")
         assert "## 匹配概况" in text and "## 尺码规则" in text
     assert "## TRIM 匹配" in (OUTPUT / layout.match_report("US")).read_text(encoding="utf-8")
+
+def test_super_duty_trim_follows_member_and_order_year():
+    _, rows = read_rows(PROJECT / "data/US/TRIM/TrimList.csv")
+    hits = [r for r in rows if r["DIMENSION-ID"].startswith("Ford F-250/F-350 Super Duty ")]
+    assert hits
+    for row in hits:
+        identity = row["DIMENSION-ID"]
+        member = row["Model"].upper().replace("-", "")
+        if " Super Duty F-250 Pickup " in identity:
+            assert "F250" in member
+        if " Super Duty F-350 Pickup " in identity:
+            assert "F350" in member
+        if row["Year"] == "2025":
+            assert not identity.endswith("SuperCab 6.8")

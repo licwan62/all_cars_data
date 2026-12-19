@@ -1,10 +1,8 @@
 """Update only published SHAPE values on a pinned site, preserving its vehicle identities."""
-import csv
 import gzip
 import hashlib
 import json
 import re
-from collections import defaultdict
 from pathlib import Path
 
 from cover_shape_names import CHINESE_NAMES, PROFILES
@@ -29,13 +27,7 @@ def update_shapes(site, shape_path):
     changed_ids = set()
     for source in manifest["sources"]:
         for mode in ("full", "compressed"):
-            path = folder / source["csv_exports"][mode]
-            with path.open(encoding="utf-8-sig", newline="") as stream:
-                reader = csv.DictReader(stream)
-                fields = reader.fieldnames
-                exports = list(reader)
-            keys = [key for key in fields if key != "SHAPE"]
-            updates = defaultdict(set)
+            # Rebuild downloads from the updated shards in layout_release, never join on display columns.
             for group in source["make_groups"]:
                 shard_path = folder / group["records_path"]
                 shard = json.loads(shard_path.read_bytes())
@@ -57,19 +49,9 @@ def update_shapes(site, shape_path):
                     else:
                         label = " / ".join(dict.fromkeys(records[i]["values"]["SHAPE"] for i, _ in item["refs"]))
                     values["SHAPE"] = label
-                    updates[tuple(str(values.get(k, "")) for k in keys)].add(label)
                 raw = encoded(shard)
                 shard_path.write_bytes(raw)
                 group["sha256"] = hashlib.sha256(raw).hexdigest()
-            with path.open("w", encoding="utf-8-sig", newline="") as stream:
-                writer = csv.DictWriter(stream, fieldnames=fields)
-                writer.writeheader()
-                for row in exports:
-                    candidates = updates[tuple(row[k] for k in keys)]
-                    if len(candidates) != 1:
-                        raise ValueError(f"CSV identity ambiguity in {path.name}: {row['MODEL']}")
-                    row["SHAPE"] = next(iter(candidates))
-                    writer.writerow(row)
         for kind, name in list(source["kind_bundles"].items()):
             groups = [g for g in source["make_groups"] if g["kind"] == kind]
             raw = gzip.compress(encoded([json.loads((folder / g["records_path"]).read_bytes()) for g in groups]), mtime=0)

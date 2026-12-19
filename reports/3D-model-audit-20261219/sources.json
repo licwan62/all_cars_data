@@ -1,0 +1,223 @@
+{
+ "date": "2026-12-19",
+ "purpose": "只读映射预审，未写回正式库或原工程",
+ "source_project": "D:\\Licheng\\Repo\\Car Cover Cloth Simulation",
+ "inputs": {
+  "size-calculation/US/全量/全量表.json": {
+   "version": "20261217_11",
+   "business_page": "nodes\\A0.尺码计算\\尺码计算与匹配.html",
+   "artifact": "nodes/A0.尺码计算/artifacts/2026-12-17_10_json-node/output/US/全量/全量表-20261217_10.json",
+   "sha256": "e09883d8313d8d8cf27fe7020802c4758440052878a9a610d05dc0107f67b96f",
+   "upstream": [
+    [
+     "dimension-library",
+     "20261217_05",
+     "run"
+    ],
+    [
+     "structure-review",
+     "20261217_05",
+     "run"
+    ],
+    [
+     "shape-classification",
+     "20261217_08",
+     "run"
+    ],
+    [
+     "sales-estimation",
+     "20261217_05",
+     "run"
+    ]
+   ]
+  },
+  "size-calculation/RU/全量/全量表.json": {
+   "version": "20261217_11",
+   "business_page": "nodes\\A0.尺码计算\\尺码计算与匹配.html",
+   "artifact": "nodes/A0.尺码计算/artifacts/2026-12-17_01_json-node/output/RU/全量/全量表-20261217_01.json",
+   "sha256": "1fc912a9b94bc8516c6c34723b7ebcdf481f9dbb43955f6ac3f2eb6edb99482e",
+   "upstream": [
+    [
+     "dimension-library",
+     "20261217_05",
+     "run"
+    ],
+    [
+     "structure-review",
+     "20261217_05",
+     "run"
+    ],
+    [
+     "shape-classification",
+     "20261217_08",
+     "run"
+    ],
+    [
+     "sales-estimation",
+     "20261217_05",
+     "run"
+    ]
+   ]
+  },
+  "size-calculation/EU/全量/全量表.json": {
+   "version": "20261217_11",
+   "business_page": "nodes\\A0.尺码计算\\尺码计算与匹配.html",
+   "artifact": "nodes/A0.尺码计算/artifacts/2026-12-06_02_json-node/output/EU/全量/全量表-20261206_02.json",
+   "sha256": "efeb6090a289fdbbe4ad8aa814768bc2e26d61e2b5fb4a4895888b99a8b2bdbf",
+   "upstream": [
+    [
+     "dimension-library",
+     "20261217_05",
+     "run"
+    ],
+    [
+     "structure-review",
+     "20261217_05",
+     "run"
+    ],
+    [
+     "shape-classification",
+     "20261217_08",
+     "run"
+    ],
+    [
+     "sales-estimation",
+     "20261217_05",
+     "run"
+    ]
+   ]
+  },
+  "cover-fit-gallery/套车效果索引.json": {
+   "version": "20261216_14",
+   "business_page": "nodes\\F1.套车效果图库\\套车效果图库.html",
+   "artifact": "nodes/F1.套车效果图库/artifacts/2026-12-16_13_cover-fit-gallery/output/套车效果索引-20261216_13.json",
+   "sha256": "32e18e391549887deccb7332a42597348542885ef72d7b1a301be7cc82d51515",
+   "upstream": [
+    [
+     "size-calculation",
+     "20261211_164",
+     "run"
+    ],
+    [
+     "custom-analysis",
+     "20261216_02",
+     "run"
+    ]
+   ]
+  },
+  "cover-fit-gallery/US/车型关联.json": {
+   "version": "20261216_14",
+   "business_page": "nodes\\F1.套车效果图库\\套车效果图库.html",
+   "artifact": "nodes/F1.套车效果图库/artifacts/2026-12-16_13_cover-fit-gallery/output/US/车型关联-20261216_13.json",
+   "sha256": "45c1223d234ab0b7bfc5eb66a612e316f55d2054b43346f93b1724bddbf93427",
+   "upstream": [
+    [
+     "size-calculation",
+     "20261211_164",
+     "run"
+    ],
+    [
+     "custom-analysis",
+     "20261216_02",
+     "run"
+    ]
+   ]
+  }
+ },
+ "blender": "5.2.1 LTS",
+ "blends": [
+  {
+   "file": "blender/collection/hatch.blend",
+   "bytes": 215104613,
+   "mtime_ns": "1797239382536641200"
+  },
+  {
+   "file": "blender/collection/jeep.blend",
+   "bytes": 257096375,
+   "mtime_ns": "1797224691001520600"
+  },
+  {
+   "file": "blender/collection/pickup.blend",
+   "bytes": 352817773,
+   "mtime_ns": "1797331681692746400"
+  },
+  {
+   "file": "blender/collection/sedan.blend",
+   "bytes": 630960176,
+   "mtime_ns": "1797297569118185400"
+  },
+  {
+   "file": "blender/collection/square-body.blend",
+   "bytes": 223690750,
+   "mtime_ns": "1797240170114687000"
+  },
+  {
+   "file": "blender/collection/suv.blend",
+   "bytes": 580283277,
+   "mtime_ns": "1797314796019400300"
+  },
+  {
+   "file": "blender/collection/tesla.blend",
+   "bytes": 61231514,
+   "mtime_ns": "1797224698730411400"
+  },
+  {
+   "file": "blender/collection/van.blend",
+   "bytes": 221603362,
+   "mtime_ns": "1797224699615005700"
+  },
+  {
+   "file": "blender/collection/wagon.blend",
+   "bytes": 108940526,
+   "mtime_ns": "1797224700197302400"
+  },
+  {
+   "file": "blender/collection/定制.blend",
+   "bytes": 156210707,
+   "mtime_ns": "1797224700879772000"
+  }
+ ],
+ "historical_leads": {
+  "file": "reports\\US-Sketchfab-20261214\\US-Sketchfab.csv",
+  "sha256": "fe9736e2e57161276cf66317b3ec3d54d04fadc7cf901ff42e2d173beb5276db"
+ },
+ "scripts": {
+  "scripts/automation/catalog.py": "5a6cca8c76c732bbd8f6ed04783f3bad97730519c7a14db3a7d5fb13001a53bf",
+  "scripts/automation/catalog_vehicles.py": "edae09ab42d049760a8ada79494503c47346a69c63e06bf85795d1d3814f22dc",
+  "scripts/automation/catalog_blender.py": "497d5c393bcb5d93dc303611799f170e6504ee4c9025ea11311a99bf3ff35b2d",
+  "scripts/automation/registry.py": "9a16c22fa8fb637fabb8edc43479118de0c1f153ee5258dce1169119e4b71b6b",
+  "scripts/blender/resize_vehicle.py": "52049f7ec3b6bb4b0594a28f6a307285ff8bdd74b4cd435dc075ebb4679c88c8"
+ },
+ "model_lookups": [
+  {
+   "url": "https://sketchfab.com/3d-models/2022-honda-cr-v-cf55df17d2154cbbb157c2e1b062ac23",
+   "author": "tonielpro520",
+   "title": "2022 Honda CR-V",
+   "faces": 484734,
+   "downloadable": true,
+   "license": "CC Attribution",
+   "license_url": "http://creativecommons.org/licenses/by/4.0/",
+   "preview": "https://media.sketchfab.com/models/cf55df17d2154cbbb157c2e1b062ac23/thumbnails/93cde7fd576d4e0bba1d2666f2666866/e21e0f5bc1cb4452919c5f276df1fd11.jpeg"
+  },
+  {
+   "url": "https://sketchfab.com/3d-models/2015-toyota-4runner-ba1216e61c974d0195143edaaab274fd",
+   "author": "David_Holiday",
+   "title": "2015 Toyota 4Runner",
+   "faces": 300980,
+   "downloadable": true,
+   "license": "CC Attribution",
+   "license_url": "http://creativecommons.org/licenses/by/4.0/",
+   "preview": "https://media.sketchfab.com/models/ba1216e61c974d0195143edaaab274fd/thumbnails/55dd88ddc0614dbfb06260e2ac87e2af/f2c35dcca0e64d57a70da249a7e306dd.jpeg"
+  },
+  {
+   "url": "https://sketchfab.com/3d-models/2019-chevrolet-silverado-trail-boss-z71-652324cc8a974d3a9869ce2b0f3beaaa",
+   "author": "ddiaz-design",
+   "title": "2019 Chevrolet Silverado Trail Boss Z71",
+   "faces": 479112,
+   "downloadable": true,
+   "license": "CC Attribution",
+   "license_url": "http://creativecommons.org/licenses/by/4.0/",
+   "preview": "https://media.sketchfab.com/models/652324cc8a974d3a9869ce2b0f3beaaa/thumbnails/9025c6215fb44900ad533662fa73ebe0/c695fedf6bb74e58a017a7e6d9121fa8.jpeg"
+  }
+ ]
+}

@@ -386,3 +386,34 @@ def write_dimension_library(
             quoting=csv.QUOTE_MINIMAL,
             na_rep="",
         )
+
+
+def read_repaired_csv(path: Path) -> tuple[pd.DataFrame, int]:
+    """读取 EU 抓取结果里偶发的错位分隔 CSV，尝试按已知列布局修复。"""
+    with path.open(encoding="utf-8-sig", newline="") as handle:
+        reader = csv.reader(handle)
+        header = next(reader)
+        rows: list[list[str]] = []
+        repaired = 0
+        for line_number, row in enumerate(reader, start=2):
+            if len(row) != len(header):
+                repaired += 1
+                if path.name.startswith("DimensionGroup") and len(row) >= 8:
+                    row = row[:6] + [",".join(row[6:-1]), row[-1]]
+                elif path.name == "Ktype.csv" and len(row) >= 11:
+                    row = row[:2] + [",".join(row[2:-8])] + row[-8:]
+                elif path.name == "KtypeMatched.csv" and len(row) >= 10:
+                    dimension_positions = [i for i, value in enumerate(row) if value.startswith("EU-")]
+                    if len(dimension_positions) == 1:
+                        position = dimension_positions[0]
+                        row = (
+                            row[:3]
+                            + [",".join(row[3 : position - 2]), row[position - 2], row[position - 1]]
+                            + [row[position], row[position + 1], ",".join(row[position + 2 : -1]), row[-1]]
+                        )
+            if len(row) != len(header):
+                raise RegionalDataError(
+                    f"{path.name} 第 {line_number} 行无法恢复：预期 {len(header)} 列，实际 {len(row)} 列"
+                )
+            rows.append(row)
+    return pd.DataFrame(rows, columns=header), repaired

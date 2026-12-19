@@ -2315,8 +2315,12 @@ class PickupMergeValidator:
                 return reason
         if first_unaffected is not None:
             return first_unaffected[1]
-        brand, model, models, _version, _incl, _tokens, cab_text, cabs, years, _bed = _pickup_record_profile(merged)
+        brand, model, models, _version, _incl, _tokens, cab_text, cabs, years, bed = _pickup_record_profile(merged)
         names = frozenset(models) | {model}
+        for make, excluded_model, cab, box, year in self.rules.pickup_exclusions:
+            if (brand == make and excluded_model in names and year in years
+                    and cab in cabs and _bed_matches_cached(box, bed)):
+                return f"该市场 {year} 款 {cab} {box} ft 已确认未供售"
         if any((brand, name) in self.rules.continuous_pickups for name in names):
             missing = set(years) - {self.atoms[index][5] for index in merged_set}
             if missing:

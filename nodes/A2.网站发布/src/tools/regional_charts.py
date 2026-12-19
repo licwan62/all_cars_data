@@ -6,19 +6,43 @@ from html import escape
 from itertools import groupby
 from pathlib import Path
 from urllib.parse import quote
+from zipfile import ZipFile
+
+from build_user_size_json import load_type_confirmations, long_type_for_row, type_parts_needed
 
 ASSETS = "../../../../../assets/app"
 UNAVAILABLE = {"", "无可用尺码", "数据不全", "NULL"}
 COLORS = {"coupe": "#d62828", "sedan": "#f28c28", "hatchback": "#00a6a6", "suv": "#596471"}
 
 
-def render_markets(site: Path, sizes: dict, markets=("US", "EU", "RU"), *, pickup_only=False) -> tuple[dict, dict]:
+DATA = Path(__file__).resolve().parents[2] / "data"
+
+
+def restore_tm_charts(site):
+    directories = {}
+    with ZipFile(DATA / "us-tm-charts.zip") as archive:
+        for path in archive.namelist():
+            kind, filename = path.split("/")
+            directory = f"TM/{kind}"
+            folder = site / "data/source/html" / directory
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / filename).write_bytes(archive.read(path))
+            directories.setdefault(directory, []).append(filename)
+    return directories
+
+
+def render_markets(site: Path, sizes: dict, markets=("US", "EU", "RU", "TM"), *, pickup_only=False) -> tuple[dict, dict]:
     generated = site / "data/generated"
     manifest = json.loads((generated / "size-match-data.json").read_bytes())
-    directories, counts = {}, {}
+    refresh_tm = bool(manifest.get("pickup_fitment"))
+    directories = restore_tm_charts(site) if "TM" in markets and not refresh_tm else {}
+    if refresh_tm and "TM" in markets and not pickup_only:
+        directories["TM/nonpick"] = sorted(p.name for p in (site / "data/source/html/TM/nonpick").glob("output_*.html"))
+    counts = {}
+    confirmed = load_type_confirmations(DATA / "type-manual-confirm.csv", 16)
     for source in manifest["sources"]:
         market = source["name"]
-        if market not in markets:
+        if (market == "TM" and not refresh_tm) or market not in markets:
             continue
         only_pick = pickup_only or market == "TM"
         groups = {"pick": defaultdict(list), "nonpick": defaultdict(list)}
@@ -30,6 +54,13 @@ def render_markets(site: Path, sizes: dict, markets=("US", "EU", "RU"), *, picku
             rows = shard["compressed"]
             if len(rows) != group["compressed_count"] or shard["name"] != market:
                 raise ValueError(f"Wrong chart input {group['records_path']}")
+            if group["kind"] == "nonpick":
+                # Unavailable variants still matter when distinguishing which vehicles fit.
+                inputs = [dict(item["values"], VERSION=item["values"].get("版本", "")) for item in rows]
+                needed = type_parts_needed(inputs, [row["SIZE"] for row in inputs])
+                for item, row, flags in zip(rows, inputs, needed):
+                    label = long_type_for_row(row, *flags)
+                    item["values"]["_chart_type"] = confirmed.get(label, label)
             for item in rows:
                 values = item["values"]
                 size = values["SIZE"].strip()
@@ -79,7 +110,7 @@ def row_markup(values, code, pickup, stripe):
         bed = " ".join(filter(None, [values.get("BED"), values.get("BED-TYPE")]))
         columns = cell("year", year) + cell("cab", cab) + cell("bed", bed)
     else:
-        structure = " · ".join(filter(None, [values.get("TYPE"), version]))
+        structure = values["_chart_type"]
         columns = cell("model", values["MODEL"]) + cell("year", year) + cell("type", structure)
     color = code[0].lower() if code[0].lower() in "cash" else "other"
     return f'<tr class="{stripe}" data-chart-row>{columns}<td class="size size-{color}">{escape(code)}</td></tr>'

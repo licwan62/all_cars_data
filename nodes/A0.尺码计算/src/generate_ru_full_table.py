@@ -172,8 +172,11 @@ def build_ru_full_base(dimensions: pd.DataFrame, sales: pd.DataFrame) -> pd.Data
     for column in ["MAKE", "MODEL", "版本", "结构", "CAB", "BED", "代际", "YEAR", "分类", "DIMENSION-ID"]:
         result[column] = dimensions[column]
     result["TRIM"] = ""
-    for source, destination in [("L-IN", "L-MM"), ("W-IN", "W-MM"), ("H-IN", "H-MM")]:
-        result[destination] = analysis._round_nullable(analysis._numeric(dimensions[source]) * analysis.MM_PER_INCH)
+    for column in ("L-MM", "W-MM", "H-MM"):
+        values = pd.to_numeric(dimensions[column], errors="raise")
+        if values.isna().any() or values.le(0).any() or values.mod(1).ne(0).any():
+            raise analysis.DataContractError(f"RU 原始毫米无效: {column}")
+        result[column] = values.astype("Int64")
     result = result.merge(sales, on="DIMENSION-ID", how="left", validate="one_to_one")
     sales_column = analysis.SIZE_GROUP_SALES
     result[sales_column] = pd.to_numeric(result[sales_column], errors="coerce").fillna(0)
@@ -249,6 +252,24 @@ def main() -> int:
         ordered = [*analysis.DEFAULT_OUTPUT_COLUMNS[:split], "OZON尺码", "发货尺码", *analysis.DEFAULT_OUTPUT_COLUMNS[split:]]
         # 只有 US 有 TRIM 匹配环节，RU 全量表不带 TRIM 列
         result = result[[column for column in ordered if column != "TRIM"]]
+        variants = dimensions.set_index("DIMENSION-ID")["多配置原始毫米"]
+        result["多配置原始毫米"] = result["DIMENSION-ID"].map(variants)
+        result["分配置自动尺码"] = ""
+        for index in result.index[result["多配置原始毫米"].ne("")]:
+            choices = json.loads(result.at[index, "多配置原始毫米"])
+            vehicles = pd.DataFrame(
+                [[base.at[index,"分类"], *item[:3]] for item in choices],
+                columns=["分类","L-MM","W-MM","H-MM"],
+            )
+            fits = match_ru_sizes(vehicles, rules, parameters,
+                restricted=pd.Series(restricted.at[index], index=vehicles.index), blocked_sizes=exclusion["sizes"])
+            codes = fits["自动尺码"].tolist()
+            result.at[index, "分配置自动尺码"] = json.dumps(codes, ensure_ascii=False)
+            if len(set(codes)) > 1:
+                for field in matched.columns:
+                    result.at[index, field] = ""
+                result.at[index, "自动尺码"] = "数据不全"
+                result.at[index, "原因"] = "需按配置选码，见分配置自动尺码"
         expected_rows = len(dimensions)
         summary = analysis.validate_result(result, expected_rows)
         if result["DIMENSION-ID"].duplicated().any():

@@ -46,7 +46,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))  # 共享�
 from pipeline_contract import publishable
 from json_interface import legacy_metadata, table_row_count
 from content_store import resolve_source, ContentIndex, content_lock
-from artifact_refs import RUN_RECORD, sha256, versioned_name
+from artifact_refs import RUN_RECORD, batch_sort_key, sha256, versioned_name
 from node_paths import repository_metadata, node_output, node_page, load_record  # noqa: E402
 from identity_coverage import check_node as identity_gaps
 from pipeline_status import HTML_NAME, STATUS_NAME, is_on_demand, write_status
@@ -104,11 +104,9 @@ def next_batch(artifacts_dir: Path, day: str, slug: str) -> tuple[str, str]:
     used = [
         int(match.group(1))
         for path in artifacts_dir.glob(f"{day}_*")
-        if path.is_dir() and (match := re.match(rf"^{re.escape(day)}_(\d{{2}})_", path.name))
+        if path.is_dir() and (match := re.match(rf"^\.?{re.escape(day)}_(\d{{2,}})_", path.name))
     ]
     number = max(used, default=0) + 1
-    if number > 99:
-        raise ReleaseError(f"{artifacts_dir} 当天批次已用尽")
     return f"{day}_{number:02d}_{slug}", f"{day.replace('-', '')}_{number:02d}"
 
 
@@ -332,9 +330,10 @@ def _reusable(root: Path, item: dict | None, digest: str) -> bool:
 
 
 def passed_runs(project: Path) -> list[dict]:
-    """节点运行批次中状态为 passed 的 run.json，按批次名（时间）排序。"""
+    """节点运行批次中状态为 passed 的 run.json，按日期和批次序号排序。"""
     records = []
-    for record_path in sorted((project / "artifacts").glob(f"*/{RUN_RECORD}")):
+    for record_path in sorted((project / "artifacts").glob(f"*/{RUN_RECORD}"),
+                              key=lambda path: batch_sort_key(path.parent)):
         try:
             record = load_record(record_path)
         except (OSError, ValueError):

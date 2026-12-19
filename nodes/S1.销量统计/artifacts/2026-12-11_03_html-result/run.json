@@ -1,0 +1,136 @@
+{
+  "schema_version": 2,
+  "batch": "nodes/S1.销量统计/artifacts/2026-12-11_03_html-result",
+  "version": "20261211_03",
+  "description": "html-result",
+  "created_at": "2026-12-11T18:02:38+08:00",
+  "finished_at": "2026-12-11T18:02:44+08:00",
+  "command": [
+    "run_nodes.py",
+    "--nodes",
+    "sku-sales-bi"
+  ],
+  "inputs": [
+    {
+      "node": "sku-sales-bi",
+      "path": "nodes/S1.销量统计",
+      "version": "20261211_02",
+      "file": "皮卡销量BI.json",
+      "versioned_file": "皮卡销量BI-20261211_01.json",
+      "artifact_file": "nodes/S1.销量统计/artifacts/2026-12-11_01_pickup-sales/output/皮卡销量BI-20261211_01.json",
+      "sha256": "7f8b11ac8a165c20b2943c9be2af6cbb4502323ed8715de5941184dfa1258b8b"
+    },
+    {
+      "file": "json/sku-sales-bi/manifest.json",
+      "artifact_file": "nodes/S1.销量统计/artifacts/2026-12-11_03_html-result/input/data-manifest.json",
+      "sha256": "c4cca775e6db294bf7eea432d25e1cf4f3b918c7a34a2577141cc26b9ecbb74a",
+      "copied_because": "json/sku-sales-bi/manifest.json 未登记 manifest.json"
+    }
+  ],
+  "rules": {
+    "data_dir": null,
+    "files": []
+  },
+  "code": {
+    "git_commit": "79a4e61d7a1acb2eb58090d22f394b73c5d02812",
+    "files": [
+      {
+        "file": "lib/artifact_batch.py",
+        "sha256": "ad87435115b0e58147edc8ed574c2ddba9aa8397bb36beb467a0d897cfe2c595",
+        "artifact_file": "nodes/01.整理尺寸库/artifacts/2026-12-10_100_json-node/code/lib/artifact_batch.py"
+      },
+      {
+        "file": "lib/content_store.py",
+        "sha256": "1b2bf16b5046219f0017e5db2728408bc1ce4d92a034edf4c2635697120453eb"
+      },
+      {
+        "file": "lib/cover_shape_contract.py",
+        "sha256": "5783dda3dcb3e9452f71006f8257517e844448889825b6211b0459b74443cfa5"
+      },
+      {
+        "file": "lib/cover_shape_names.py",
+        "sha256": "c947762fe53a526f21c6d439eb82920831671f691ed3965bb05a303d5a42f941"
+      },
+      {
+        "file": "lib/full_table_schema.py",
+        "sha256": "72ca5b6f20db4cbaa7f0d528d9f7a37eabbf294fc706dabffd59a713c58b74b4"
+      },
+      {
+        "file": "lib/id_scheme.py",
+        "sha256": "15fe6b656434986a57bf037cc885632b1efdea66571f92c4139e5a47bc4e4a44"
+      },
+      {
+        "file": "lib/json_interface.py",
+        "sha256": "f62877a53662d767a7dbb7dd5576691bcc35f77a8458fcea0ee05d50f41405fd"
+      },
+      {
+        "file": "lib/materials.py",
+        "sha256": "6bc0d0f60c9ee6a3e53f237a68572ab596116cdb8ba5059057e09e743ff5b139"
+      },
+      {
+        "file": "lib/model_identity.py",
+        "sha256": "b1bcc25d2b8ab6110083e030f9acf555dbfe6689f742cd021aa30465edac5872"
+      },
+      {
+        "file": "lib/model_members.py",
+        "sha256": "f2fd9633cc9191a74111f60379efaa9a87898e6b9cef176cadb87190843c343f"
+      },
+      {
+        "file": "lib/node_html.py",
+        "sha256": "27a8202876cbca64a6badc7352c54649000ab41dba73f220133a8cc51b58391c"
+      },
+      {
+        "file": "lib/node_paths.py",
+        "sha256": "278bd0fc0d8468be7a6130a3f92a423b075e329a011c1ee2bf1f7ac6b1a61783"
+      },
+      {
+        "file": "lib/pipeline_contract.py",
+        "sha256": "0e43c0763737043207e57a2dfbb811aed0798182d9964891b01adc6de1d23d84"
+      },
+      {
+        "file": "lib/regional_size_common.py",
+        "sha256": "18da1f56f69fa04d53de595e691fecb81f604bb1b6db667a787e443097c26725"
+      },
+      {
+        "file": "lib/rules_snapshot.py",
+        "sha256": "7eb9f174b1ca80b93522c22af54b7dfbf32b099f04b4361530f29ad3514b18b6"
+      },
+      {
+        "file": "lib/vehicle_doors.py",
+        "sha256": "5a454c2b2f5ce77da15f0f2b5f94919ab8813780831a6c0f533e200c0cce5e58"
+      },
+      {
+        "file": "nodes/S1.销量统计/src/run.py",
+        "sha256": "8d85cc9f15e1e0f19d5d43a6d7ac8c589c0fbeba52b4b79018c7d2c03c3cdc14",
+        "artifact_file": "nodes/S1.销量统计/artifacts/2026-12-11_01_pickup-sales/code/nodes/S1.销量统计/src/run.py"
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "file": "皮卡销量统计.html",
+      "versioned_file": "皮卡销量统计-20261211_03.html",
+      "artifact_file": "nodes/S1.销量统计/artifacts/2026-12-11_03_html-result/output/皮卡销量统计-20261211_03.html",
+      "content_reference": true,
+      "sha256": "6411973e19282f7f22c90efb9994cdcfdadad9131204f7edea4988e239185050",
+      "bytes": 56616,
+      "rows": null
+    },
+    {
+      "file": "html_manifest.json",
+      "versioned_file": "html_manifest-20261211_03.json",
+      "artifact_file": "nodes/S1.销量统计/artifacts/2026-12-11_03_html-result/output/html_manifest-20261211_03.json",
+      "content_reference": true,
+      "sha256": "ee030922e7183cb44a01ab5c8a9c8963acdf3850e71f999561324a8c2242a994",
+      "bytes": 1146,
+      "rows": null
+    }
+  ],
+  "extras": [],
+  "extra_records": [],
+  "status": {
+    "status": "passed",
+    "purpose": "html-presentation",
+    "data_verified": false
+  }
+}

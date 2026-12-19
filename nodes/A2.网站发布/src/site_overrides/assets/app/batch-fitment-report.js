@@ -28,13 +28,14 @@
     }
 
     function mount(container, report) {
+      const displaySize=value=>window.SizeCodes?.label(value,report.source)||value;
       let tab = "概览", search = "", bodyType = "", zone = "", size = "", page = 0, auditPage = 0, cm = false, sort = false;
       const tabs = ["概览", "问题清单", "车型图鉴", "审核记录"];
       const text = (value, max = 240) => escape(String(value ?? "").slice(0, max));
       const length = value => value == null ? "—" : `${Number((value / (cm ? 10 : 1)).toFixed(2))} ${cm ? "cm" : "mm"}`;
       const filtered = () => report.rows.flatMap(row => {
         const items = allItems(row);
-        const haystack = [row.line, ...Object.values(row.input), ...items.map(modelName)].join(" ").toLowerCase();
+        const haystack = [row.line, ...Object.values(row.input), ...items.map(modelName),...items.flatMap(item=>[displaySize(matchSize(item)),displaySize(item.published)])].join(" ").toLowerCase();
         if (!haystack.includes(search.trim().toLowerCase())) return [];
         if (!zone && !size && !bodyType) return [row];
         const evaluated = items.filter(item => (!zone || item.zone === zone || item.status === zone) &&
@@ -52,7 +53,7 @@
           <label>分区或状态 <select data-report-zone><option value="">全部</option>${[...report.config.riskOrder,
             "不通过", "依据不足", "未匹配"].map(label => `<option>${label}</option>`).join("")}</select></label>
           <label>尺码 <select data-report-size><option value="">全部</option>${[...new Set(report.rows.flatMap(row =>
-            allItems(row).map(matchSize)))].sort().map(label => `<option>${escape(label)}</option>`).join("")}</select></label>
+            allItems(row).map(matchSize)))].sort().map(label => `<option value="${escape(label)}">${escape(displaySize(label))}</option>`).join("")}</select></label>
           <label>车身结构 <select data-report-body-type><option value="">全部结构</option>${[...new Set(report.rows.flatMap(row =>
             allItems(row).map(item => item.record.values["结构"])).filter(Boolean))].sort().map(label => `<option>${escape(label)}</option>`).join("")}</select></label>
           <label>单位 <select data-report-unit><option>mm</option><option>cm</option></select></label>
@@ -71,7 +72,7 @@
 
       function memberRow(row, item) {
         return [row.line, `<button data-locate="${row.line}">${escape(modelName(item))}</button>`, escape(structure(item)),
-          item.years.join("、"), escape(matchSize(item)), escape(item.published || "—"), length(item.delta),
+          item.years.join("、"), escape(displaySize(matchSize(item))), escape(displaySize(item.published) || "—") + (window.FitLinks?.resources(item.published,report.source==="TM"?"US":report.source)||""), length(item.delta),
           label(item, item.zone || "—"), escape(item.status), status(item.reasons)];
       }
       function memberRows(rows) {
@@ -92,7 +93,7 @@
         }
         const renderBars = ([name, groups]) => {
           const total = Object.values(groups).reduce((a, b) => a + b, 0);
-          return `<div class="bf-bar-row"><strong>${escape(name)} · ${total}</strong><div class="bf-bar">
+          return `<div class="bf-bar-row"><strong>${escape(displaySize(name))} · ${total}</strong><div class="bf-bar">
             ${Object.entries(groups).map(([bucket, count]) => `<button data-zone="${escape(bucket)}" data-size="${escape(name)}"
               style="background:${colors[bucket] || "#43536a"};flex:${count}">${escape(bucket)} ${count}</button>`).join("")}</div></div>`;
         };
@@ -110,7 +111,7 @@
         ${table(["输入车型与年份","尺码与覆盖范围"], rows.slice(page * 20, page * 20 + 20).map(row => {
           const groups = new Map();
           allItems(row).forEach(item => {
-            const name = report.mode === "auto" ? (matchSize(item) === "—" ? "未匹配" : matchSize(item)) : `${item.size} → ${item.shipping || item.published || "未匹配"}`;
+            const name = report.mode === "auto" ? (matchSize(item) === "—" ? "未匹配" : displaySize(matchSize(item))) : `${displaySize(item.size)} → ${displaySize(item.shipping || item.published) || "未匹配"}`;
             if (!groups.has(name)) groups.set(name, []);
             groups.get(name).push(`${modelName(item)} ${structure(item)} ${item.years.join("、")}`);
           });
@@ -153,11 +154,11 @@
             ${table(["配置","尺寸(mm)","规则 ID","条件与结论"], items.map(item => {
               const values = item.record.values;
               return [escape(structure(item)), ["L-MM","W-MM","H-MM"].map(field => escape(values[field] || "—")).join(" × "),
-                escape(item.ruleId || "—"), `${escape(item.status)} · ${length(item.delta)}
+                escape(item.ruleId || "—") + (window.FitLinks?.resources(item.published,report.source==="TM"?"US":report.source)||""), `${escape(item.status)} · ${length(item.delta)}
                 <details><summary>查看规则与车辆条件</summary>${Object.entries(item.rule || {}).map(([k,v]) => `${escape(k)} ${escape(v)}`).join(" · ")}
                 <p>车辆分类 ${escape(values["分类"])} · 插片指数 ${escape(values["插片指数"] || "—")} · ${status(item.reasons)}</p></details>
                 ${item.comparison?.length ? `<details><summary>相邻尺码 · 对比参考</summary>${item.comparison.map(band =>
-                  `<div>${escape(band.size)} · 长度范围 ${length(band.lower)} 至 ${length(band.upper)} · 余量 ${length(band.delta)}</div>`).join("")}</details>` : ""}`];
+                  `<div>${escape(displaySize(band.size))} · 长度范围 ${length(band.lower)} 至 ${length(band.upper)} · 余量 ${length(band.delta)}</div>`).join("")}</details>` : ""}`];
             }))}
             <h4>车长 × 年份</h4><canvas data-bf-scatter="${row.line}" aria-label="车长和年份散点图，明细见上表"></canvas></details>`;
         }).join("") + pagination(rows.length, 20);

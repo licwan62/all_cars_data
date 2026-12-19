@@ -1,0 +1,134 @@
+<header class="fit-island" id="patternHeader">
+  <h1>定制&amp;通用版型</h1>
+  <div data-island-search-host></div>
+  <button class="mobile-only accent" id="openDirectory">目录</button>
+  <button id="pattern-pdf-tab" aria-pressed="false">PDF</button>
+  <button id="pattern-full-tab" hidden>图纸</button>
+  <button id="optionsButton" class="icon-only" aria-label="更多操作"></button>
+</header>
+<dialog class="fit-menu" id="patternMenu" aria-label="版型操作">
+  <nav class="modes menu-list"><a href="#patterns">版型一览</a><a href="#sizes">尺码与尺寸</a><a href="#reports">车型分析报告</a></nav>
+  <div class="menu-list" id="drawingActions">
+    <button id="pattern-enlarge">全屏查看</button>
+    <button id="pattern-download">导出当前 PDF</button>
+    <button id="pattern-batch">批量导出 PDF</button>
+    <button id="pattern-gallery-toggle">卡片浏览</button>
+    <button id="pattern-export">导出 CSV</button>
+    <button id="pattern-json-export">下载 JSON</button>
+  </div>
+  <div class="menu-list" id="sizeActions" hidden>
+    <a id="sizeChart" href="size-chart.html">店铺尺码表</a>
+    <a id="sizeReference" href="size-ref.html?store=US">完整尺码规则</a>
+  </div>
+  <a class="back" href="size-match.html">尺码配对 ↗</a>
+  <a class="back" href="#fits">套车管理</a>
+</dialog>
+<dialog id="directoryMenu" class="fit-menu" aria-label="版型目录"></dialog>
+<main><div id="patterns">
+<div class="board-bar">
+  <nav id="patternViews" aria-label="版型模块">
+    <button id="drawingsTab" type="button">版型一览</button>
+    <button id="sizesTab" type="button">适配尺寸</button>
+    <button id="caseToggle" type="button" aria-controls="fitManager">套车管理</button>
+    <button id="changesTab" type="button" aria-controls="patternChanges">更改日志</button>
+  </nav>
+  <div id="pdfActions">
+    <button id="pdfCurrent">图纸原件</button>
+    <button id="pdfBatch">批量图纸</button>
+    <button id="reportCurrent" title="先列版型图，再列当前版型的所选套车板">导出集成 PDF</button>
+    <button id="reportMerge" title="按筛选结果合订，先排全部版型图，再排所选套车板">合订 PDF</button>
+    <button id="reportBatch" title="按筛选结果导出有套车效果的版型，每个版型一份集成 PDF">批量集成 PDF</button>
+  </div>
+</div>
+<div class="board-notices"><span id="fitState" role="status"></span><button id="retryCases" hidden>重新加载</button><span id="pdfStatus" role="status"></span><button id="stopReport" hidden>取消导出</button></div>
+<section id="patternChanges" hidden aria-label="更改日志">
+  <header><h2>更改日志</h2><input id="changeSearch" type="search" placeholder="搜索尺码、车型或版本" aria-label="搜索更改日志">
+    <button id="clearChanges">查看全部</button><a href="/#changes" target="_top">主页日志 ↗</a></header>
+  <div id="changeEntries" aria-live="polite"></div>
+  <footer><button id="prevChanges">上一页</button><span id="changeCount"></span><button id="nextChanges">下一页</button></footer>
+</section>
+<!-- fit-manager -->
+<section id="sizeLibrary" hidden aria-label="尺码与尺寸">
+  <div id="sizeControls">
+    <input id="sizeSearch" type="search" aria-label="搜索尺码、车型或版型" placeholder="尺码、代码、车型或版型">
+    <div id="sizeOptions">
+      <label>市场与批次<select id="sizeMarket">
+        <option value="US">美国 US</option><option value="EU">欧洲 EU</option><option value="RU">俄罗斯 RU</option>
+        <option value="TM">美国 TM 发货</option>
+      </select></label>
+      <label>分类<select id="sizeCategory"><option value="">全部分类</option></select></label>
+      <button id="resetSizes" type="button">重置</button>
+      <button class="mobile-only" data-done type="button">查看结果</button>
+    </div>
+    <button id="sizeFilter" class="mobile-only" type="button">筛选尺码</button>
+  </div>
+  <div id="sizeResults" aria-live="polite"></div>
+  <div id="sizeRows"></div>
+  <dialog id="sizeFilterMenu" class="fit-menu" aria-label="筛选尺码"></dialog>
+</section>
+<section class="pattern-board" id="pattern-board" aria-label="版型图纸">
+  <nav class="pattern-directory" aria-label="版型目录">
+    <div class="pattern-tools">
+      <div class="pattern-scopes" role="group" aria-label="版型类型">
+        <button data-pattern-scope="all">全部</button>
+        <button data-pattern-scope="general">通用</button>
+        <button data-pattern-scope="custom">定制</button>
+        <button data-pattern-scope="hail">防冰雹通用</button>
+      </div>
+      <input id="pattern-search" type="search" placeholder="版型、套车车型、尺码或代码" aria-label="搜索版型">
+      <div class="board-filters">
+        <select id="sizePivot" aria-label="关联尺码"><option value="">全部尺码</option></select>
+        <select id="fitPivot" aria-label="套车关联">
+          <option value="">全部状态</option><option value="has">有套车效果</option><option value="pending">套车待核</option><option value="none">暂无套车</option>
+        </select>
+      </div>
+      <select id="pattern-make" aria-label="按品牌筛选"></select>
+      <div class="pattern-directory-title"><span id="pattern-count" role="status"></span><button id="pattern-reset">重置</button></div>
+    </div>
+    <div class="pattern-directory-list" id="pattern-directory-list"></div>
+  </nav>
+  <div id="pattern-workbench">
+    <div class="pattern-heading">
+      <div id="currentLabel"></div>
+      <div class="pattern-nav">
+        <button id="prevPattern" aria-label="上个版型"></button>
+        <span id="position"></span>
+        <button id="nextPattern" aria-label="下个版型"></button>
+      </div>
+    </div>
+    <div id="pattern-parameters" aria-label="版型资料">
+      <section id="overviewSizes" aria-label="适配尺寸"></section>
+      <div class="compare-panes">
+        <section class="drawing-pane">
+          <div class="pane-head"><h3>版型图</h3><button id="expandPattern">放大查看</button></div>
+          <div id="pattern-viewport" class="gesture" tabindex="0" aria-label="图纸浏览"></div>
+          <div id="drawingFacts"></div>
+        </section>
+        <section id="overviewFit" class="fit-links" aria-label="套车效果"></section>
+      </div>
+      <div id="drawingSource"></div>
+    </div>
+  </div>
+  <div class="pattern-empty" hidden id="pattern-empty">没有匹配的版型，请调整搜索词或筛选条件。</div>
+  <section id="pattern-gallery" hidden>
+    <div class="pattern-heading"><h2>版型卡片</h2><button id="pattern-gallery-close">返回图纸</button></div>
+    <div id="pattern-grid"></div>
+    <div id="pattern-more"></div>
+  </section>
+</section>
+<dialog id="fitLightbox" aria-label="套车大图">
+  <header><strong></strong><button type="button">关闭</button></header>
+  <img alt=""><nav aria-label="大图视角"></nav>
+</dialog>
+<dialog id="pattern-dialog" aria-labelledby="pattern-modal-title">
+  <header class="full-head">
+    <button id="pattern-close">返回</button><strong id="pattern-modal-title"></strong>
+    <div id="pattern-zoom-tools">
+      <button id="pattern-zoom-out" aria-label="缩小">−</button>
+      <button id="pattern-fit" title="适应窗口"><span id="pattern-zoom-value">100%</span></button>
+      <button id="pattern-zoom-in" aria-label="放大">＋</button>
+    </div>
+    <button id="pattern-modal-download">下载 PDF</button>
+  </header>
+  <div id="pattern-dialog-body" class="gesture" tabindex="0"></div>
+</dialog>

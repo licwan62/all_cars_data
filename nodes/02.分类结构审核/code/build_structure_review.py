@@ -28,6 +28,7 @@ STANDARD_PATH = DATA / "分类标准.json"
 DECISIONS_PATH = DATA / "分类联网判定.csv"
 REPAIRS_PATH = DATA / "结构联网修正.csv"
 REGIONS = ("US", "EU", "RU")
+RU_MM_FIELDS = ["L-MM", "W-MM", "H-MM", "多配置原始毫米"]
 FIELDS = ["DIMENSION-ID", "MAKE", "MODEL", "版本", "CAB", "BED", "结构", "代际", "YEAR", "分类",
           "L-IN", "W-IN", "H-IN", "参考车型", "备注", "迭代状态"]
 DECISION_FIELDS = ["区域", "MAKE", "MODEL", "结构", "YEAR", "分类", "依据", "来源URL", "核实日期"]
@@ -209,7 +210,7 @@ def validate(result: dict, region_rows: dict[str, list[dict[str, str]]], standar
             errors.append(f"{region} DIMENSION-ID 顺序或集合变化")
         for before, after in zip(source, rows, strict=True):
             expected, _ = repair_structure(region, before, repairs or [], standard)
-            if any(expected[f] != after[f] for f in FIELDS if f != "分类"):
+            if any(expected[f] != after[f] for f in expected if f != "分类"):
                 errors.append(f"{region} {after['DIMENSION-ID']} 非分类字段被修改")
                 break
         for row in rows:
@@ -250,7 +251,8 @@ def run(upstream: Path = UPSTREAM, output_dir: Path = PROJECT / "output", artifa
         region_rows = {}
         for region in REGIONS:
             rows = read_csv(upstream / f"尺寸库_{region}.csv")
-            if rows and list(rows[0].keys()) != FIELDS:
+            fields = FIELDS + (RU_MM_FIELDS if region == "RU" else [])
+            if rows and list(rows[0].keys()) != fields:
                 raise ReviewError(f"尺寸库_{region}.csv 字段与约定不一致")
             region_rows[region] = rows
         result = review(region_rows, standard, decisions, repairs)
@@ -265,7 +267,8 @@ def run(upstream: Path = UPSTREAM, output_dir: Path = PROJECT / "output", artifa
         files = {f"车型结构_{region}.csv": result["outputs"][region] for region in REGIONS}
         files["车型结构.csv"] = combined
         for name, rows in files.items():
-            write_csv(batch.output(name), FIELDS, rows)
+            fields = FIELDS + (RU_MM_FIELDS if name in ("车型结构.csv", "车型结构_RU.csv") else [])
+            write_csv(batch.output(name), fields, rows)
         write_csv(batch.extra("changes.csv", compress=False), CHANGE_FIELDS, result["changes"])
         write_csv(batch.extra("structure_changes.csv", compress=False), REPAIR_CHANGE_FIELDS, result["structure_changes"])
         write_csv(batch.extra("待联网.csv", compress=False), QUEUE_FIELDS, result["queue"])

@@ -162,3 +162,24 @@ def test_direct_publish_packages_validated_files_without_nas(tmp_path, monkeypat
     (source / "size-match.html").write_bytes(b"changed after validation")
     with pytest.raises(ValueError, match="Source file SHA-256"):
         publish_ecs_site.publish_candidate(source, target, files)
+
+def test_change_log_identifies_market_and_size_without_row_order_noise(tmp_path):
+    from tools.ecs_site_install import change_log
+    name = "data/generated/size-match-data-TM-full.csv"
+    def version(label, rows):
+        site = tmp_path / label / "car"
+        path = site / name
+        path.parent.mkdir(parents=True)
+        path.write_text("DIMENSION-ID,SIZE,匹配尺码\n" + rows, encoding="utf-8-sig")
+        return site, {"published_at": label, "files": {name: sha256_file(path)}}
+    before = version("before", "A,M,M\nB,S,S\nC,L,L\n")
+    after = version("after", "B,S,S\nA,M,L\nD,S,S\n")
+    log = change_log(*before, *after)
+    assert log["previous"] == "before"
+    assert "TM 1 条" in log["entries"][0]["title"]
+    assert log["entries"][1]["body"] == "A｜匹配尺码 M → L"
+    assert "移除车型" in log["entries"][2]["title"]
+    assert "新增车型" in log["entries"][3]["title"]
+    assert change_log(*after, *after)["entries"] == []
+    with pytest.raises(ValueError, match="duplicate"):
+        change_log(*before, *version("bad", "A,M,M\nA,S,S\n"))

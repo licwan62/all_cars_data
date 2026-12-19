@@ -24,6 +24,7 @@ import json
 import re
 from pathlib import Path
 
+from match_exports import build_exports
 from build_size_match_data import (
     COLUMNS as FULL_COLUMNS, DEFAULT_SOURCE as A0_SOURCE, KINDS, REGION_FILES, STORES, parse_years, read_verified, slug, write_json,
 )
@@ -283,6 +284,7 @@ def build(source_dir: Path, out_dir: Path, a0_dir: Path = A0_SOURCE, *, lines=No
         "sources": sources, "origin": origin,
         "shape_labels": {shape: {"label": label, "description": description, "code": code} for code, (label, description) in PROFILES.items() for shape in (label, code)},
     })
+    build_exports(out_dir)
     write_json(out_dir / VEHICLE_CODES_FILE, {
         "format_version": 1, "codes": dict(sorted(vehicle_codes.items())), "origin": origin,
         "model_groups": pickup_families(vehicle_codes),

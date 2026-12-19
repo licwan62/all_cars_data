@@ -74,6 +74,13 @@ def main() -> None:
         codes = dimension_codes(batch.input(CODES))
         with batch.input(REVIEWS).open(encoding="utf-8-sig", newline="") as handle:
             reviews = list(csv.DictReader(handle))
+        from pattern_board import inspect_board
+        custom = inspect_board(ROOT)["fitments"]["patterns"]
+        general = json.loads((PROJECT / "data/通用版型档案.json").read_bytes())["patterns"]
+        patterns = [dict(r, category="定制" if r in custom else "通用", edition=r["pdf_sha256"]) for r in custom + general]
+        if len({r["id"] for r in patterns}) != len(patterns):
+            raise ValueError("版型编号重复")
+        batch.output("版型登记.json").write_text(json.dumps({"schema":"vehicle-patterns/v1","items":patterns}, ensure_ascii=False), encoding="utf8")
         cases = []
         for path in configs:
             config = json.loads(path.read_text(encoding="utf-8"))
@@ -91,7 +98,7 @@ def main() -> None:
             report = render_report(config, rows, codes, reviews, batch.inputs, reference_tasks)
             batch.output(f"{case}/{REPORT_NAME}").write_text(report, encoding="utf-8")
             cases.append({"case": case, "input_rows": len(rows)})
-        batch.finish({"cases": cases, "change": "按配置生成完整 Markdown；支持驾驶室、货斗、版本排除及年份交集筛选，保留来源年款和身份"}, publish_to=PROJECT / "output")
+        batch.finish({"cases": cases, "change": "登记 PAT / GEN 版型及图纸哈希；按配置生成完整 Markdown；支持驾驶室、货斗、版本排除及年份交集筛选，保留来源年款和身份"}, publish_to=PROJECT / "output")
         print(f"batch={batch.directory} cases={len(cases)}")
 
 

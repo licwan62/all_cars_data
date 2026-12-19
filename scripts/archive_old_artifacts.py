@@ -23,7 +23,7 @@ import subprocess
 from datetime import datetime
 from pathlib import Path
 
-from artifact_refs import referenced_batches, sha256
+from artifact_refs import batch_sort_key, referenced_batches, sha256
 from node_paths import repository_metadata
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -57,7 +57,7 @@ def batch_dirs(artifacts_dir: Path) -> list[Path]:
         for child in artifacts_dir.iterdir()
         if child.is_dir() and child.name[:1].isdigit()
     ]
-    return sorted(candidates, key=lambda p: p.name)
+    return sorted(candidates, key=batch_sort_key)
 
 
 def legacy_dirs(artifacts_dir: Path) -> list[Path]:

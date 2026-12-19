@@ -1,0 +1,50 @@
+{
+  "schema_version": 2,
+  "node": "sku-sales-bi",
+  "path": "nodes/S1.销量统计",
+  "version": "20261211_02",
+  "artifact": "nodes/S1.销量统计/artifacts/2026-12-11_02_sku-sales-bi-release",
+  "published_at": "2026-12-11T18:02:31+08:00",
+  "deliverables": [
+    {
+      "file": "皮卡销量BI.json",
+      "versioned_file": "皮卡销量BI-20261211_01.json",
+      "artifact_file": "nodes/S1.销量统计/artifacts/2026-12-11_01_pickup-sales/output/皮卡销量BI-20261211_01.json",
+      "content_reference": true,
+      "sha256": "7f8b11ac8a165c20b2943c9be2af6cbb4502323ed8715de5941184dfa1258b8b",
+      "bytes": 178833,
+      "rows": null
+    }
+  ],
+  "upstream": [
+    {
+      "node": "size-calculation",
+      "version": "20261211_164",
+      "basis": "run",
+      "files": [
+        {
+          "file": "US/全量/全量表.json",
+          "versioned_file": "US/全量/全量表-20261210_02.json",
+          "artifact_file": "nodes/A0.尺码计算/artifacts/2026-12-10_02_json-node/output/US/全量/全量表-20261210_02.json",
+          "sha256": "0b1c9fde4e3e5a9575f9b4b0363cf392860d997ea1f4d42558b4d27fdfe2c1ec"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "file": "data/映射来源.md",
+      "sha256": "ec6714737c59414fd0d4dd35f7d1ea32bb4031b3671ad1080482dd17ce6c676b"
+    },
+    {
+      "file": "data/皮卡SKU对应.csv",
+      "sha256": "697153921163820ac66b235e9372b5c07eb35acea6246bbc541d00c3d20a743c"
+    },
+    {
+      "file": "data/销量/销量统计-ASIN-分列显示-2131314250766336002.xlsx",
+      "sha256": "a25bdace3584e00e042db8a8385eaba982a955879c1f78b06daa0e94f3d9b9af"
+    }
+  ],
+  "pending": [],
+  "notes": []
+}

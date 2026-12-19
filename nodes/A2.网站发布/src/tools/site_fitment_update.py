@@ -1,5 +1,4 @@
 """Apply published shape exclusions to a pinned ECS release by dimension ID and year."""
-import csv
 import gzip
 import hashlib
 import json
@@ -78,16 +77,6 @@ def refresh_files(folder, source, touched):
         if filename != name:
             (folder / name).unlink()
         source["kind_bundles"][kind] = filename
-    for mode, name in source["csv_exports"].items():
-        path = folder / name
-        with path.open(encoding="utf-8-sig", newline="") as stream:
-            fields = next(csv.reader(stream))
-        with path.open("w", encoding="utf-8-sig", newline="") as stream:
-            writer = csv.DictWriter(stream, fields, extrasaction="ignore")
-            writer.writeheader()
-            for g in source["make_groups"]:
-                shard = load(folder / g["records_path"])
-                writer.writerows(r["values"] for r in shard["records" if mode == "full" else "compressed"])
 
 
 def apply(site, batch, work, changed_shape_ids=()):

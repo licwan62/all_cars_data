@@ -29,7 +29,7 @@
   }
   function sizesMarkup(s, shipping) {
     const max = Math.max(1,...s.sizes.map(x=>x[1]));
-    return `<article class="dashboard-card"><h3>${shipping ? "发货尺码" : "匹配尺码"}分布</h3><p>按唯一尺寸记录计数，不代表销量占比。</p><div class="dashboard-size-bars">${s.sizes.length ? s.sizes.map(([size,n])=>`<div class="dashboard-bar"><span>${esc(size)}</span><meter min="0" max="${max}" value="${n}" aria-label="${esc(size)}：${n} 条记录">${n}</meter><strong>${n}</strong></div>`).join("") : '<p>当前配置与年份范围没有记录。</p>'}</div></article>`;
+    return `<article class="dashboard-card"><h3>${shipping ? "发货尺码" : "匹配尺码"}分布</h3><p>按唯一尺寸记录计数，不代表销量占比。</p><div class="dashboard-size-bars">${s.sizes.length ? s.sizes.map(([size,n])=>`<div class="dashboard-bar"><span>${esc(globalThis.SizeCodes?.label(size,s.rows[0]?.region)||size)}</span><meter min="0" max="${max}" value="${n}" aria-label="${esc(size)}：${n} 条记录">${n}</meter><strong>${n}</strong>${globalThis.FitLinks?.resources(size,shipping?"TM":s.rows[0]?.region)||""}</div>`).join("") : '<p>当前配置与年份范围没有记录。</p>'}</div></article>`;
   }
   function salesMarkup(sales, state, zoom, error) {
     const lead = '<div class="dashboard-sales">';

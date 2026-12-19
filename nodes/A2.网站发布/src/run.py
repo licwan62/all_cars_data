@@ -35,7 +35,8 @@ def configuration():
 
 
 def source_hashes():
-    hashes = {"../../lib/cover_shape_names.py": sha256(ROOT / "lib/cover_shape_names.py")}
+    hashes = {f"../../lib/{name}": sha256(ROOT / "lib" / name)
+              for name in ("cover_shape_names.py", "regional_size_common.py")}
     for folder in (SRC, PROJECT / "data", PROJECT / "tests"):
         for parent, dirs, files in os.walk(folder):
             dirs[:] = sorted(d for d in dirs if d not in {"__pycache__", "node_modules"})
@@ -147,6 +148,10 @@ def build():
                     "--config-path", data / "html-style.yaml", "--html-script", SRC / "chart_generator/tsv_to_size_chart_html.py")
             staged = build_staged_site(SRC / "skeleton", work / "html", runtime, data / "html-style.yaml",
                                        work / "site", a0, a1, sales)
+            from tools.pickup_sales_site import install_sales
+            install_sales(staged, work / "upstream/sku-sales-bi/皮卡销量BI.json")
+            from tools.fit_gallery import install_gallery
+            install_gallery(staged)
             verify_inputs(digests)
             if source_hashes() != original_sources:
                 raise ValueError("Website source/rules changed during build")

@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "batch": "nodes/A2.网站发布/artifacts/2026-12-11_01_website-pickup-sales",
+  "version": "20261211_01",
+  "description": "website-pickup-sales",
+  "created_at": "2026-12-11T18:05:53+08:00",
+  "inputs": [
+    {
+      "node": "sku-sales-bi",
+      "path": "nodes/S1.销量统计",
+      "version": "20261211_02",
+      "file": "皮卡销量BI.json",
+      "versioned_file": "皮卡销量BI-20261211_01.json",
+      "artifact_file": "nodes/S1.销量统计/artifacts/2026-12-11_01_pickup-sales/output/皮卡销量BI-20261211_01.json",
+      "sha256": "7f8b11ac8a165c20b2943c9be2af6cbb4502323ed8715de5941184dfa1258b8b"
+    }
+  ],
+  "status": {
+    "status": "failed",
+    "error": "CalledProcessError: Command '['node', 'D:\\\\Licheng\\\\Repo\\\\all_cars_data\\\\nodes\\\\A2.网站发布\\\\tests\\\\acceptance\\\\store_layout_browser.cjs', 'http://127.0.0.1:57218/car/']' returned non-zero exit status 1."
+  }
+}

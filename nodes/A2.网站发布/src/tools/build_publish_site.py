@@ -144,7 +144,7 @@ MATCH_PAGE_OVERRIDE = f"""      matchDataPath: "{MATCH_DATA_PATH}",
 
 
 # 前端资源版本：改动 viewer.js/css、site-common.js、size-evolution*、vendor 资源后递增，构建时统一写入所有页面，避免浏览器沿用旧缓存。
-ASSET_VERSION = "20261205-5"
+ASSET_VERSION = "20261216-records"
 # assets/app/*.js|css 与 assets/vendor/<库>/*.js|css（ECharts 由页面配置 evolution.echartsPath 懒加载，路径同样带 ?v=）
 ASSET_REFERENCE = re.compile(r"(assets/(?:app|vendor/[\w.-]+)/[\w.-]+\.(?:js|css))\?v=[\w-]+")
 
@@ -167,6 +167,10 @@ EVOLUTION_CONFIG = f"""      evolution: {{
       }},
 """
 EVOLUTION_ASSETS = [
+    "assets/app/match-scatter.js",
+    "assets/app/match-scatter.css",
+    "assets/app/vehicle-insights.js",
+    "assets/app/vehicle-insights.css",
     "assets/app/size-evolution-data.js",
     "assets/app/fitment-scatter-data.js",
     "assets/app/fitment-scatter.js",
@@ -227,6 +231,11 @@ def add_size_evolution(site_output: Path) -> None:
         raise FileNotFoundError(f"site_overrides 缺少可视化资源：{', '.join(missing)}")
     page = site_output / EVOLUTION_PAGE
     text = page.read_text(encoding="utf-8")
+    for module in ("match-scatter", "vehicle-insights"):
+        if f"assets/app/{module}.css" not in text:
+            text = text.replace("</head>", f'  <link rel="stylesheet" href="assets/app/{module}.css?v={ASSET_VERSION}">\n</head>', 1)
+        if f"assets/app/{module}.js" not in text:
+            text = text.replace(VIEWER_SCRIPT, f'<script src="assets/app/{module}.js?v={ASSET_VERSION}"></script>\n  {VIEWER_SCRIPT}', 1)
     if "size-evolution.js" in text:
         for asset in ("fitment-scatter-data.js", "fitment-scatter.js"):
             if f"assets/app/{asset}" not in text:

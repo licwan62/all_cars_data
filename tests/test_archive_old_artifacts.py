@@ -33,6 +33,14 @@ def test_referenced_batches_follow_retained_manifests(tmp_path):
     assert f"00.a/artifacts/{day}" in refs  # b 的上游记录与 a 的交付物都指向它
 
 
+def test_archive_keeps_batch_100_ahead_of_99(tmp_path):
+    artifacts = tmp_path / "node" / "artifacts"
+    old = artifacts / "2026-12-10_99_run"
+    old.mkdir(parents=True)
+    (artifacts / "2026-12-10_100_run").mkdir()
+    assert [src for src, _ in archive.plan_moves(tmp_path, keep=1, tracked_only=False)] == [old]
+
+
 def test_archive_to_dest_verifies_copy_deletes_local_and_writes_index(tmp_path):
     (tmp_path / "repo").mkdir()
     repo = make_repo(tmp_path / "repo")

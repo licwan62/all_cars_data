@@ -48,8 +48,8 @@ def build_generations(site):
     if set(mapping.values()) != set(records):
         raise ValueError("EU source mapping and site refer to different dimension identities")
     raw = interface("dimension-crawler", "EU/KtypeMatched.json")
-    sys.path.insert(0, str(ROOT / "nodes/01.整理尺寸库/code"))
-    from regional_sources import read_repaired_csv
+    sys.path.insert(0, str(ROOT / "lib"))
+    from regional_size_common import read_repaired_csv
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp) / "KtypeMatched.csv"
         with path.open("w", encoding="utf8", newline="") as stream:

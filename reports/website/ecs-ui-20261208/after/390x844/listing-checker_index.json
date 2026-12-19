@@ -1,0 +1,465 @@
+{
+ "route": "/listing-checker/",
+ "viewport": [
+  390,
+  844
+ ],
+ "browser": "156.0.8078.4",
+ "landed": "/listing-checker/",
+ "title": "上架图片检查",
+ "width": 390,
+ "scroll": 390,
+ "heading": [
+  "上架图片检查",
+  "批次管理"
+ ],
+ "navHits": [],
+ "titleHits": [],
+ "overlaps": [],
+ "lines": {
+  "listing": [
+   [
+    "搜索批次",
+    [
+     29,
+     159,
+     210,
+     34
+    ]
+   ],
+   [
+    "全部状态\n检查中\n已完成\n有识别失败",
+    [
+     247,
+     159,
+     114,
+     34
+    ]
+   ],
+   [
+    "回收站",
+    [
+     29,
+     201,
+     66,
+     34
+    ]
+   ],
+   [
+    "新建批次",
+    [
+     103,
+     201,
+     80,
+     34
+    ]
+   ]
+  ]
+ },
+ "typography": [
+  [
+   "header",
+   [
+    0,
+    36,
+    390,
+    366
+   ],
+   "\"Microsoft YaHei\", Inter, system-ui, sans-serif",
+   "14px",
+   "400",
+   "normal",
+   "rgb(21, 40, 58)",
+   "rgb(255, 255, 255)",
+   "0px",
+   "normal"
+  ],
+  [
+   "h1",
+   [
+    16,
+    55,
+    141.5,
+    30
+   ],
+   "\"Microsoft YaHei\", Inter, system-ui, sans-serif",
+   "23px",
+   "700",
+   "normal",
+   "rgb(255, 255, 255)",
+   "rgba(0, 0, 0, 0)",
+   "0px",
+   "normal"
+  ],
+  [
+   "button#edit-model",
+   [
+    173.9,
+    53,
+    98.1,
+    34
+   ],
+   "\"Microsoft YaHei\", Inter, system-ui, sans-serif",
+   "14px",
+   "400",
+   "normal",
+   "rgb(255, 255, 255)",
+   "rgba(0, 0, 0, 0)",
+   "3px 11px",
+   "normal"
+  ],
+  [
+   "button#edit-vocabulary",
+   [
+    280,
+    53,
+    94,
+    34
+   ],
+   "\"Microsoft YaHei\", Inter, system-ui, sans-serif",
+   "14px",
+   "400",
+   "normal",
+   "rgb(255, 255, 255)",
+   "rgba(0, 0, 0, 0)",
+   "3px 11px",
+   "normal"
+  ],
+  [
+   "h2#batches-title",
+   [
+    29,
+    129,
+    68,
+    22
+   ],
+   "\"Microsoft YaHei\", Inter, system-ui, sans-serif",
+   "17px",
+   "700",
+   "normal",
+   "rgb(21, 40, 58)",
+   "rgba(0, 0, 0, 0)",
+   "0px",
+   "normal"
+  ],
+  [
+   "input#batch-search",
+   [
+    29,
+    159,
+    210,
+    34
+   ],
+   "\"Microsoft YaHei\", Inter, system-ui, sans-serif",
+   "14px",
+   "400",
+   "normal",
+   "rgb(21, 40, 58)",
+   "rgb(255, 255, 255)",
+   "3px 11px",
+   "normal"
+  ],
+  [
+   "select#batch-state",
+   [
+    247,
+    159,
+    114,
+    34
+   ],
+   "\"Microsoft YaHei\", Inter, system-ui, sans-serif",
+   "14px",
+   "400",
+   "normal",
+   "rgb(21, 40, 58)",
+   "rgb(255, 255, 255)",
+   "3px 11px",
+   "normal"
+  ],
+  [
+   "button#batch-trash",
+   [
+    29,
+    201,
+    66,
+    34
+   ],
+   "\"Microsoft YaHei\", Inter, system-ui, sans-serif",
+   "14px",
+   "400",
+   "normal",
+   "rgb(21, 40, 58)",
+   "rgb(255, 255, 255)",
+   "3px 11px",
+   "normal"
+  ],
+  [
+   "button#new-batch",
+   [
+    103,
+    201,
+    80,
+    34
+   ],
+   "\"Microsoft YaHei\", Inter, system-ui, sans-serif",
+   "14px",
+   "700",
+   "normal",
+   "rgb(255, 255, 255)",
+   "rgb(0, 103, 93)",
+   "3px 11px",
+   "normal"
+  ],
+  [
+   "table.batch-table",
+   [
+    17,
+    245,
+    655,
+    69
+   ],
+   "\"Microsoft YaHei\", Inter, system-ui, sans-serif",
+   "14px",
+   "400",
+   "normal",
+   "rgb(21, 40, 58)",
+   "rgba(0, 0, 0, 0)",
+   "0px",
+   "normal"
+  ],
+  [
+   "th",
+   [
+    17,
+    245.5,
+    156.4,
+    33
+   ],
+   "\"Microsoft YaHei\", Inter, system-ui, sans-serif",
+   "12px",
+   "700",
+   "normal",
+   "rgb(70, 96, 115)",
+   "rgb(239, 244, 247)",
+   "8px",
+   "normal"
+  ],
+  [
+   "th",
+   [
+    173.4,
+    245.5,
+    130.3,
+    33
+   ],
+   "\"Microsoft YaHei\", Inter, system-ui, sans-serif",
+   "12px",
+   "700",
+   "normal",
+   "rgb(70, 96, 115)",
+   "rgb(239, 244, 247)",
+   "8px",
+   "normal"
+  ],
+  [
+   "th",
+   [
+    303.8,
+    245.5,
+    130.3,
+    33
+   ],
+   "\"Microsoft YaHei\", Inter, system-ui, sans-serif",
+   "12px",
+   "700",
+   "normal",
+   "rgb(70, 96, 115)",
+   "rgb(239, 244, 247)",
+   "8px",
+   "normal"
+  ],
+  [
+   "th",
+   [
+    434.1,
+    245.5,
+    156.4,
+    33
+   ],
+   "\"Microsoft YaHei\", Inter, system-ui, sans-serif",
+   "12px",
+   "700",
+   "normal",
+   "rgb(70, 96, 115)",
+   "rgb(239, 244, 247)",
+   "8px",
+   "normal"
+  ],
+  [
+   "th",
+   [
+    590.5,
+    245.5,
+    81.5,
+    33
+   ],
+   "\"Microsoft YaHei\", Inter, system-ui, sans-serif",
+   "12px",
+   "700",
+   "normal",
+   "rgb(70, 96, 115)",
+   "rgb(239, 244, 247)",
+   "8px",
+   "normal"
+  ],
+  [
+   "td",
+   [
+    17,
+    278.5,
+    655,
+    35.5
+   ],
+   "\"Microsoft YaHei\", Inter, system-ui, sans-serif",
+   "14px",
+   "400",
+   "normal",
+   "rgb(21, 40, 58)",
+   "rgba(0, 0, 0, 0)",
+   "8px",
+   "normal"
+  ],
+  [
+   "input#search",
+   [
+    16,
+    353,
+    358,
+    34
+   ],
+   "\"Microsoft YaHei\", Inter, system-ui, sans-serif",
+   "14px",
+   "650",
+   "normal",
+   "rgb(48, 75, 92)",
+   "rgb(255, 255, 255)",
+   "3px 11px",
+   "normal"
+  ]
+ ],
+ "controls": [
+  [
+   "button#edit-model",
+   "AI 模型配置",
+   [
+    173.9,
+    53,
+    98.1,
+    34
+   ]
+  ],
+  [
+   "button#edit-vocabulary",
+   "自定义词汇",
+   [
+    280,
+    53,
+    94,
+    34
+   ]
+  ],
+  [
+   "input#batch-search",
+   "搜索批次",
+   [
+    29,
+    159,
+    210,
+    34
+   ]
+  ],
+  [
+   "select#batch-state",
+   "全部状态\n检查中\n已完成\n有识别失败",
+   [
+    247,
+    159,
+    114,
+    34
+   ]
+  ],
+  [
+   "button#batch-trash",
+   "回收站",
+   [
+    29,
+    201,
+    66,
+    34
+   ]
+  ],
+  [
+   "button#new-batch",
+   "新建批次",
+   [
+    103,
+    201,
+    80,
+    34
+   ]
+  ],
+  [
+   "input#search",
+   "文件、SKU、错字",
+   [
+    16,
+    353,
+    358,
+    34
+   ]
+  ]
+ ],
+ "regions": [
+  [
+   "ecs-site-switcher#ecs-switcher",
+   [
+    0,
+    0,
+    390,
+    36
+   ]
+  ],
+  [
+   "header",
+   [
+    0,
+    36,
+    390,
+    366
+   ]
+  ],
+  [
+   "div.toolbar",
+   [
+    0,
+    315,
+    390,
+    86
+   ]
+  ],
+  [
+   "div#empty",
+   [
+    0,
+    402,
+    390,
+    107
+   ]
+  ]
+ ],
+ "links": [],
+ "body": "上架图片检查\nAI 模型配置\n自定义词汇\n批次管理\n0 个批次\n全部状态\n检查中\n已完成\n有识别失败\n回收站\n新建批次\n批次 / 来源\t上传时间\t检查模式\t状态 / 结果\t操作\n没有符合条件的批次\n搜索\n选择一个 ZIP 上传，或从批次列表打开已有报告。",
+ "errors": [],
+ "http": [],
+ "external": []
+}

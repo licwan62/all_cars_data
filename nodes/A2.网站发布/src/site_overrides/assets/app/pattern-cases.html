@@ -1,0 +1,49 @@
+<section class="fg" id="fitArea" aria-label="套车管理">
+<div id="fitManager" hidden>
+  <div class="fit-toolbar">
+    <button id="backMapping">返回关联管理</button>
+    <h3>套车管理</h3>
+    <input id="caseSearch" type="search" placeholder="搜索套车车型、原码或版型" aria-label="搜索套车案例">
+    <button id="catalogToggle" class="mobile-only">目录</button>
+    <button id="toggle">筛选</button>
+    <button id="startPicking">对比与多选</button>
+    <button id="addCases" hidden>批量上传</button>
+    <button id="actions">更多操作</button>
+    <button id="hideCases">收起</button>
+  </div>
+<p id="message" role="alert"></p>
+<div id="mappingDesk" hidden></div>
+<div id="layout">
+  <aside id="catalog">
+    <div class="bar">
+      <select id="group" aria-label="目录分组"><option value="size">按尺码</option><option value="vehicle">按车型</option><option value="pattern">按版型</option></select>
+      <input id="find" type="search" placeholder="搜索目录">
+    </div>
+    <div id="labels"></div>
+  </aside>
+  <section id="body">
+    <div id="stats" class="bar"></div>
+    <div id="content"></div>
+    <div id="pages" role="status"></div>
+  </section>
+</div>
+</div>
+<dialog id="catalogMenu" class="fit-menu" aria-label="选择目录"></dialog>
+<dialog id="tools" class="fit-menu" aria-label="筛选案例">
+  <h2>筛选案例</h2>
+  <div id="query"></div>
+  <div id="filters"></div>
+  <div class="bar"><button id="clear">重置</button><button data-done class="primary" id="showResults">查看结果</button></div>
+</dialog>
+<dialog id="operations" class="fit-menu" aria-label="图库操作">
+  <nav id="tabs" class="menu-list"></nav>
+  <div class="menu-list">
+    <button id="upload">批量上传</button>
+    <button id="mode">管理表</button>
+    <button id="selectMode">选择案例</button>
+    <button id="export">导出 CSV</button>
+  </div>
+</dialog>
+<dialog id="drawer" aria-label="套车详情"><section id="sheet"></section></dialog>
+<dialog id="pop" aria-labelledby="panel-title"><section id="panel"></section></dialog>
+</section>

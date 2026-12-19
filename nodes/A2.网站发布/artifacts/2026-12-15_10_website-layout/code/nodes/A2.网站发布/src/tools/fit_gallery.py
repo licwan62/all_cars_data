@@ -1,0 +1,196 @@
+"""Install F1 without replacing year, image index, pattern or shop data in an A2 baseline."""
+import hashlib
+import re
+import shutil
+from pathlib import Path
+
+OVERRIDES=Path(__file__).parents[1]/"site_overrides"
+
+
+def mobile_results(path):
+    """Keep the active release's viewer and extend its existing page rendering."""
+    text = path.read_text("utf8")
+    if "const continuousResults =" in text:
+        return
+    if 'const selectMode = app.querySelector(".match-select-mode");' in text:
+        text = text.replace('    if (selectMode) {', """    if (selectMode) {
+      const inMenu = matchMedia("(max-width:760px)").matches && !selectingVehicles;
+      const target = app.querySelector(inMenu ? '[data-pane="more"]' : '.match-dock');
+      if (target && selectMode.parentElement !== target) {
+        if (inMenu) target.append(selectMode);
+        else target.prepend(selectMode);
+      }""", 1)
+        text = text.replace("      selectingVehicles = !selectingVehicles;",
+                            "      window.MatchUI.close();\n      selectingVehicles = !selectingVehicles;", 1)
+    changes = (
+        ("const limit = pageSizeFor(total);", """const continuousResults = matchMedia("(max-width:760px)").matches;
+    const pageLength = pageSizeFor(total);"""),
+        ("const maxPage = Math.max(1, Math.ceil(total / limit));",
+         "const maxPage = Math.max(1, Math.ceil(total / pageLength));"),
+        ("const start = (searchState.resultPage - 1) * limit;",
+         """const limit = continuousResults ? searchState.resultPage * pageLength : pageLength;
+    const start = continuousResults ? 0 : (searchState.resultPage - 1) * limit;"""),
+        ('app.querySelector("[data-page-slot]").innerHTML = resultPaginationMarkup(',
+         'app.querySelector("[data-page-slot]").innerHTML = continuousResults ? "" : resultPaginationMarkup('),
+        ("    bindResultPagination(maxPage);", """    if (continuousResults && wrap && limit < total) {
+      const loadNext = () => {
+        if (wrap.scrollTop + wrap.clientHeight < wrap.scrollHeight - 420) return;
+        wrap.removeEventListener("scroll", loadNext);
+        searchState.resultPage += 1;
+        updateSearchResults();
+      };
+      wrap.addEventListener("scroll", loadNext, {passive:true});
+    }
+    bindResultPagination(maxPage);""")
+    )
+    for old, new in changes:
+        if text.count(old) != 1:
+            raise ValueError(f"Unexpected vehicle viewer pagination: {old}")
+        text = text.replace(old, new)
+    path.write_text(text, encoding="utf8", newline="\n")
+
+
+def mobile_session(path):
+    """Reuse the viewer's own snapshot format without replacing a live data viewer."""
+    text = path.read_text("utf8")
+    if "window.CarMobile?.matchReady" in text:
+        return
+    hooks = {
+        "window.MatchUI.bind(app, searchState);":
+            "window.CarMobile?.matchReady(app, rememberDashboardReturn);",
+        "window.MatchUI.update(app, searchState, scope, conditions);":
+            "window.CarMobile?.matchScope(searchState, conditions);",
+        "if (cardMode) bindModelCards(results,visibleGroups);":
+            "window.CarMobile?.matchResults(total, cardMode, results);",
+    }
+    for anchor, hook in hooks.items():
+        if text.count(anchor) != 1:
+            raise ValueError(f"Unexpected vehicle viewer hook: {anchor}")
+        text = text.replace(anchor, anchor + "\n    " + hook)
+    path.write_text(text, encoding="utf8", newline="\n")
+
+
+def integrated_filters(path):
+    """Keep the site's version of the search engine and extend its controls."""
+    source = path.read_text("utf8")
+    if "window.CarFilters?.bind" in source:
+        return
+    changes = (
+        ('return new URLSearchParams(window.location.search).get("q") || "";',
+         'return window.CarFilters?.initial.query ?? (new URLSearchParams(window.location.search).get("q") || "");'),
+        ('return cleanField(viewConfig.match_sources?.[0]?.name);',
+         'return window.CarFilters?.market || cleanField(viewConfig.match_sources?.[0]?.name);'),
+        ('window.CarMobile?.matchReady(app, rememberDashboardReturn);',
+         'window.CarMobile?.matchReady(app, rememberDashboardReturn);\n    window.CarFilters?.bind(app, searchState, updateSearchResults);'),
+        ('window.CarMobile?.matchScope(searchState, conditions);',
+         'window.CarMobile?.matchScope(searchState, conditions);\n    window.CarFilters?.refresh();'),
+    )
+    changes += (
+        ('if (event.target===globalInput || suggestions.contains(event.target)) return;',
+         'if (event.target===globalInput || suggestions.contains(event.target) || event.target.closest?.(".global-search .market-options")) return;'),
+        ('const kind = mixed ? "all" : kinds[0] || (searchState.vehicleKind === "all" ? "nonpick" : "");',
+         'const kind = window.CarFilters?.kind(query) || (mixed ? "all" : kinds[0] || (searchState.vehicleKind === "all" ? "nonpick" : ""));'),
+        ('    return result.records;\n  }\n\n  function ignoredTokenHint', '    return window.CarFilters?.restrict(result.records,searchState) ?? result.records;\n  }\n\n  function ignoredTokenHint'),
+    )
+    for anchor, replacement in changes:
+        if source.count(anchor) != 1:
+            raise ValueError(f"Unexpected viewer search binding: {anchor}")
+        source = source.replace(anchor, replacement)
+    path.write_text(source, encoding="utf8", newline="\n")
+
+
+def compact_rows(app):
+    """Use the deployed year index and A1 source references, including for full-table entry."""
+    path = app / "viewer.js"
+    marker = "indexModelMetrics(full.records, compressed?.records || []);"
+    hook = "window.VehicleCards?.indexCompression(full.records, compressed?.records || []);"
+    code = path.read_text("utf8")
+    if hook not in code:
+        if code.count(marker) != 1:
+            raise ValueError("Missing model compression index")
+        path.write_text(code.replace(marker, marker+"\n        "+hook), "utf8", newline="\n")
+    path = app / "vehicle-images.js"
+    code = path.read_text("utf8")
+    source = (OVERRIDES / "assets/app" / path.name).read_text("utf8")
+    start, end = "  async function decorateYears(", "  function bind(results,"
+    # Only the thumbnail renderer is replaced. The active image index is release-specific.
+    code = code[:code.index(start)]+source[source.index(start):source.index(end)]+code[code.index(end):]
+    path.write_text(code, "utf8", newline="\n")
+
+
+def install_gallery(site):
+    app=site/"assets/app"
+    patterns = site / "custom-analysis.html"
+    if patterns.is_file() and 'id="pattern-board-data"' in patterns.read_text("utf8"):
+        from tools.pattern_workspace import install_patterns
+        install_patterns(site)
+    mobile_results(app / "viewer.js")
+    mobile_session(app / "viewer.js")
+    integrated_filters(app / "viewer.js")
+    compact_rows(app)
+    from tools.fit_catalog import install_catalog
+    install_catalog(site)
+    names=["car-tools.js","car-tools.css","fit-match.js","car-filters.css","car-filters.js","car-mobile.css","car-mobile.js","model-cards.js","model-cards.css","fit-ui.js","fit-ui.css","fit-gallery.js","fit-links.js","fit-gallery.css","site-ui.js","site-island.js"]
+    for name in names:
+        shutil.copyfile(OVERRIDES/"assets/app"/name,app/name)
+    shutil.copyfile(OVERRIDES/"fit-gallery.html",site/"fit-gallery.html")
+    patches={
+        "vehicle-images.js":("select.title=source.dimension_id;",
+            'window.FitLinks?.mount(slot,{store:market==="TM"?"TM":""},source);'),
+        "size-ref.js":("dialog.showModal();",
+            'window.FitLinks?.mount(dialog.querySelector(".ref-dialog-content"),{market:region,size:item.size});'),
+    }
+    for name,(match,addition) in patches.items():
+        file=app/name
+        text=file.read_text("utf8")
+        if addition not in text:
+            if text.count(match)!=1:
+                raise ValueError("Missing detail hook "+name)
+            text=text.replace(match,match+addition)
+        if name=="size-ref.js":
+            text=text.replace('const tokens = state.query.toLowerCase()',
+                              'const tokens = (window.FitMatch?.size(state.query)||state.query).toLowerCase()')
+        file.write_text(text,encoding="utf8",newline="\n")
+    versions={name:hashlib.sha256((app/name).read_bytes()).hexdigest()[:12] for name in [*names,*patches,"site-ui.css","viewer.js","fit-catalog.js"]}
+    tools={"size-ref.html":"ref","product-fitment.html":"batch","eu-generations.html":"eu",
+           "size-chart.html":"charts","size-charts.html":"charts","pickup-sales.html":"sales"}
+    target={"size-match.html","size-ref.html","store-groups.html","custom-analysis.html"}
+    version=re.compile(r'(assets/app/('+"|".join(map(re.escape,versions))+r'))(?:\?v=[\w.-]+)?(?=["\'])')
+    for path in site.glob("*.html"):
+        before=path.read_bytes().decode("utf8")
+        html=before
+        if path.name in target and 'src="assets/app/fit-links.js' not in html:
+            html=html.replace("</head>",'<script src="assets/app/fit-links.js"></script></head>',1)
+        if path.name in target and 'assets/app/fit-ui.css' not in html:
+            html=html.replace("</head>",'<link rel="stylesheet" href="assets/app/fit-ui.css"></head>',1)
+        if path.name in {"size-match.html","fit-gallery.html","custom-analysis.html"} and "assets/app/car-mobile.js" not in html:
+            html=html.replace("</head>", '<link rel="stylesheet" href="assets/app/car-mobile.css">'
+                             '<script src="assets/app/car-mobile.js"></script></head>', 1)
+        if path.name=="size-match.html" and "assets/app/car-filters.js" not in html:
+            html=html.replace("</head>", '<link rel="stylesheet" href="assets/app/car-filters.css">'
+                             '<script src="assets/app/car-filters.js"></script></head>', 1)
+        if path.name in target | {"fit-gallery.html"} and "assets/app/fit-match.js" not in html:
+            html=html.replace("</head>", '<script src="assets/app/fit-catalog.js"></script>'
+                             '<script src="assets/app/fit-match.js"></script></head>', 1)
+        if path.name in tools and "assets/app/car-tools.js" not in html:
+            tool = tools[path.name]
+            if tool=="eu" and "</head>" not in html:
+                html=html.replace("<main>","</head><body><main>",1)
+            if tool=="sales" and "car-theme:start" in html:
+                html=html.replace('<link rel="stylesheet" href="assets/app/site-theme.css"><script src="assets/app/site-theme.js"></script>',"")
+            # Only change the page slice in narrow mode. Preserve the full filtered array for export.
+            if tool=="batch":
+                html=html.replace("filtered.slice(page*limit,page*limit+limit)",
+                                  "filtered.slice(window.CarTools?.continuous()?0:page*limit,page*limit+limit)")
+                html=html.replace('$(".grid").scrollTop=0;', 'if(!window.CarTools?.continuous()||page===0)$(".grid").scrollTop=0;')
+            if tool=="eu":
+                html=html.replace("list.slice(page*40,page*40+40)",
+                                  "list.slice(window.CarTools?.continuous()?0:page*40,page*40+40)")
+            html=html.replace("</head>", '<link rel="stylesheet" href="assets/app/car-mobile.css">'
+                              '<link rel="stylesheet" href="assets/app/car-tools.css">'
+                              f'<script data-tool="{tool}" src="assets/app/car-mobile.js"></script>'
+                              f'<script defer data-tool="{tool}" src="assets/app/car-tools.js"></script></head>', 1)
+        html=version.sub(lambda m:m[1]+"?v="+versions[m[2]],html)
+        if html!=before:
+            path.write_bytes(html.encode("utf8"))
+    return {"gallery":"fit-gallery.html","versions":versions}

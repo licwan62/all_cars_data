@@ -1,0 +1,34 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>车型资产库 · 存储与迁移建议</title>
+<style>body{margin:0;color:#172e40;font:15px/1.8 "Microsoft YaHei",system-ui,sans-serif}main{max-width:1050px;padding:28px 4% 60px;margin:auto}a{color:#0c6d62;text-decoration:none}a:hover{text-decoration:underline}nav{display:flex;gap:17px;flex-wrap:wrap;font-size:14px;border-bottom:1px solid #dbe5e8;padding-bottom:14px}h1{font-size:26px;line-height:1.5}h2{margin-top:28px;font-size:19px}p{margin:10px 0}strong{color:#075d52}table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}td,th{padding:10px;border-block:1px solid #dbe5e8;vertical-align:top}th,pre{background:#f1f6f8}td:first-child{font-weight:600;min-width:88px}pre{border-left:3px solid #2e9281;padding:15px;overflow:auto;font-size:13px}li{margin-bottom:7px}small{color:#576d7e}code{overflow-wrap:anywhere} @media(max-width:550px){td,th{padding:6px}body{font-size:14px}table{font-size:13px}td:first-child{min-width:54px}h1{font-size:21px}}</style></head>
+<body><main><nav><a href="index.html">← 车型核对</a><a download href="links.csv">62 条候选关联</a><a download href="priority.csv">US 潜力前 100</a><a download href="review.sqlite">SQLite 样库</a><a href="sources.json">来源及版本</a></nav>
+<h1>一份独立车身几何，一个主文件</h1>
+<p><strong>建议用单车 .blend 做模拟主文件，按车身类型浏览，用 ECS 管理身份、证据和审核。</strong>保留现有 10 份集合工程作来源，在相邻独立目录生成单车版本。SUV、皮卡、定制等分组可由索引生成，也能在 Blender 中按需链接同一个模型。对一个车系下的不同驾驶室、斗长、轴距、宽体、双后轮及外廓不同的改款，分别建档。</p>
+<small>2026-12-19　·　Blender 5.2.1　·　A0 20261217_11　·　F1 离线快照 20261216_14　·　当前为本地评估</small>
+<h2>实测结果</h2>
+<p>10 份 .blend 共 2.62 GiB，排除 .blend1。扫描得到 124 个候选对象、119 个几何指纹。5 组同指纹对象分布在不同文件中，指纹没有覆盖材质、贴图和全部修改器，不据此删除。另有 3 个极小尺寸对象和 6 个未关联场景的对象。工作台原始结果为 52 个自动候选、63 个待核、9 个 US 未命中。本次新增 10 条建议，合计 62 个对象对应 61 个美规尺寸身份，均未人工确认。</p>
+<p>从 336.5 MiB 的 pickup.blend 单独导出两辆 F-150，压缩后分别为 4.64 和 11.62 MiB。另从 Universal Cover Lab.blend 提取 Explorer，原工程两个同名副本的指纹相同。调用原 resize_vehicle.py 复核长度时缩放系数为 1，输出 6.74 MiB。三份样本都经过保存、重开、按数据库记录重新加载，几何指纹、顶点数、面数与尺寸保持一致。只验证本机几何与索引，未评价材质还原、车衣适配或云端性能。</p>
+<table><tr><th>载体</th><th>用途</th><th>取舍</th></tr>
+<tr><td>分类 .blend</td><td>保留原始工程，比较多车，作为分组入口。</td><td>当前模拟器已能从大文件按对象读取。整文件的修改时间变化仍可能让其他车辆的校验失效，上传与回滚也以整个文件为单位。</td></tr>
+<tr><td>单车 .blend</td><td>每份经过核对的几何单独版本化。布料、代理和烘焙另存到任务。</td><td>单车可独立替换和回退。无变化的模型无需上传。纹理打包或独立按哈希管理，检查是否有绝对路径或缺失资源。</td></tr>
+<tr><td>FBX / GLB</td><td>保留供应方交付原件。FBX 用于需要该格式的交换，简化 GLB 供有权限的交互预览。</td><td>避免把格式来回转换加入日常模拟。转换时重新验坐标、单位、材质与网格。仅需看车时优先使用侧视图和三分之四视图。</td></tr>
+<tr><td>ECS / 私有对象存储</td><td>ECS 保存索引和审核，原件留在工作站与有备份的 NAS。需要跨机取用时再按许可将指定版本放入私有 OSS。</td><td>网页按需读预览，原件下载单独授权。服务器不必常驻 Blender。现有 F1 负责案例和车型关联，模型原件若要托管需单独做上传、权限及版本管理。</td></tr></table>
+<h2>绑定如何经受改名与换版</h2>
+<ol>
+<li><b>先冻结旧身份。</b>当前 catalog.py 用相对路径和 Object 原名计算 m-…。保存原路径、原名、旧 ID、几何指纹和新位置的对应表。单车样本将旧 ID 写在 Object 的 model_asset_id 上。新资产一次分配不随位置变化的 ID。保留车型年、源版本、原拼写和别名，单独生成易读名称。</li>
+<li><b>先改读取，再迁移。</b>现有 catalog_blender.py 只扫 blender/collection/*.blend，simulate.py 按文件和原名加载。正式迁移时，扫描器先读内嵌 ID，旧工程继续按旧规则读取。按 ID 和版本解析文件与对象，检查重复 ID，旧确认和任务保持可追溯。实测换成 SuperCab 6.5ft、SuperCrew 5.5ft 新名后，现有匹配器两台都转为待核。样本请留在本目录。</li>
+<li><b>分开管理模型、车型和案例。</b>建议以 model_asset_id 标识模型，版本另记文件 SHA256、几何指纹、算法版本及来源。通过多对多表绑定 market、DIMENSION-ID、可用年段、关系类型、状态与证据。F1 的 vehicle_id 指单年配置，不能填入尺寸组 ID。仅在审核通过后建立精确关联，近似与同代参考分开。如果 A0 拆分 ID 或几何改变，重新核对受影响的记录。</li>
+<li><b>兼容现有 F1。</b>导出元数据传 model_asset_id、vehicle_object、vehicle_dimensions_mm、geometry_sha256、fingerprint_version 和单位。F1 现有复用逻辑还比对名称、尺寸、是否仅有布料等。先登记旧名和新名的对应关系，再允许严格核验后的别名复用。不要把同名模型的套图结论自动继承给当前网格。本地快照只用来核对。</li>
+</ol>
+<h2>优先补什么</h2>
+<p>以 A0 美国 6905 个 DIMENSION-ID 的市场潜力原值降序筛前 100 个。9 个有单一候选，1 个提取了额外样本，21 个先核现有模型，23 个另核同车系配置，46 个没有命中同车系的候选线索。潜力是库内指标。名称未命中可能来自拼写或分类差异，不能推断全盘一定缺车。</p>
+<p>优先目标为 2014–2024 4Runner、2019–2026 Silverado 1500 Crew 5.8 ft、2017–2022 CR-V。另列 2023–2026 CR-V 和同长的 Silverado Double 6.6 ft。先查本地工程和历史资料，再查外部。<a href="https://sketchfab.com/3d-models/2015-toyota-4runner-ba1216e61c974d0195143edaaab274fd">4Runner</a> 原作者及镜耳待核，<a href="https://sketchfab.com/3d-models/2019-chevrolet-silverado-trail-boss-z71-652324cc8a974d3a9869ce2b0f3beaaa">Silverado</a> 是 Trail Boss 外形，货箱长待测，<a href="https://sketchfab.com/3d-models/2022-honda-cr-v-cf55df17d2154cbbb157c2e1b062ac23">CR-V</a> 标为转载。三条均仅检查 Sketchfab 接口和单角度预览，平台标为可下载和 CC Attribution。原作者、文件内容与实际使用权限仍需核实，未下载或推荐入库。</p>
+<p>自动流程可先保存已获准使用的原文件、来源和署名，隔离导入，排除地台与附件，统一 1 BU = 1 m、车头朝 −Y，调用 resize 并居中落地，生成预览和候选名。应同时保留缩放前尺寸和比例。在校验网格、车轮、含镜宽度、车高、轴距及货箱后再确认。仅凭按目标车长缩放后的数值无法独立验证车型。车衣模拟另生成连续的碰撞代理。</p>
+<h2>样库查询</h2>
+<p><a href="review.sqlite" download>review.sqlite</a> 是独立快照，spec 保存 US 规格，asset 保存 124 个原始对象，link 保存候选，confirmed 视图为空。sample 另列三个可直接定位的新文件，路径相对本目录。用以下查询可以同时看到同长的两种 F-150。</p>
+<pre>SELECT dimension_id, source_file, object_name, sample_file, confirmed
+FROM candidate
+WHERE make = 'Ford' AND model = 'F-150' AND length_mm = 5890
+ORDER BY cab;</pre>
+<p>跨库使用 <a href="links.json">links.json</a> 的 model_asset_id 和 DIMENSION-ID，搭配 <a href="models.json">models.json</a> 读取原名及证据。人工确认前所有行的 confirmed 都为 false。<a href="samples.json">samples.json</a> 记录单车副本和文件哈希。<a href="sources.json">sources.json</a> 保存输入和版本。F1 快照计算时使用较早的 A0 20261211_164，未向 ECS 写入任何结果。</p>
+</main></body></html>

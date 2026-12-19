@@ -39,6 +39,16 @@ def test_ru_full_base_uses_only_ru_dimensions_and_sales():
     assert result["车型销量"].eq(model_totals).all()
 
 
+def test_ru_uses_source_mm_at_length_boundary():
+    row = dict.fromkeys(["MAKE", "MODEL", "版本", "结构", "CAB", "BED", "代际", "YEAR", "分类"], "")
+    row.update({"DIMENSION-ID": "boundary RU", "MAKE":"BMW", "MODEL":"3 серии", "结构":"Sedan",
+                "L-MM":"4520", "W-MM":"1817", "H-MM":"1421",
+                "L-IN":"178.0", "W-IN":"71.5", "H-IN":"55.9"})
+    sales = pd.DataFrame([{"DIMENSION-ID":"boundary RU", "尺寸组销量":307}])
+    result = module.build_ru_full_base(pd.DataFrame([row]), sales)
+    assert result.loc[0, ["L-MM", "W-MM", "H-MM"]].tolist() == [4520, 1817, 1421]
+
+
 def test_ru_matching_uses_per_size_length_margin():
     rules = pd.DataFrame(
         [

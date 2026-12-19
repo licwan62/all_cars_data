@@ -509,6 +509,12 @@ def test_audi_legacy_group_blocks_conflicting_expansion():
     assert high[(high.MODEL == "A5/S5") & (high.YEAR == "2010-2015")].empty
 
 
+def test_super_duty_short_supercab_respects_confirmed_2025_gap():
+    specs = dict(model="F-250/F-350 Super Duty", structure="Pickup", cab="SuperCab",
+                 bed="6.8", category="皮卡", size="PK-XL")
+    table = compress([row(year="2011-2024", **specs), row(year="2026", **specs)])["pickup_high"]
+    assert years_of(table) == ["2011-2024", "2026"]
+
 def test_ck_factory_models_keep_separate_codes_even_with_same_size():
     base = dict(make="Chevrolet", category="皮卡", structure="Pickup", cab="Regular", bed="8", year="1972")
     tables = compress([row(model=m, **base) for m in ("C10","K10")])

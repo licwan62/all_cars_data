@@ -1,0 +1,18 @@
+[Unit]
+Description=ECS homepage change log
+After=network.target
+
+[Service]
+DynamicUser=yes
+StateDirectory=ecs-changes
+WorkingDirectory=/opt/ecs-changes
+ExecStart=/usr/bin/python3.11 -B /opt/ecs-changes/server.py
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

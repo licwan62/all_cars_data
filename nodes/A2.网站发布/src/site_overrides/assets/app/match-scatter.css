@@ -1,0 +1,350 @@
+/* Size match only. The workspace supplies both palettes and the available height. */
+:is(#app,.record-scatter-host) .selection-scatter {
+  --soft:color-mix(in srgb,var(--t-line) 60%,transparent);
+  display:flex; flex-direction:column; height:100%; min-height:405px; padding:0; overflow:hidden;
+  box-sizing:border-box; border:1px solid var(--t-line); border-radius:15px;
+  background:var(--t-panel); color:var(--t-text); font:13px/1.45 system-ui; font-variant-numeric:tabular-nums
+}
+:is(#app,.record-scatter-host) .selection-scatter [hidden] {display:none!important}
+:is(#app,.record-scatter-host) .selection-scatter :is(button,input,select) {box-sizing:border-box;font:inherit;margin:0;box-shadow:none}
+:is(#app,.record-scatter-host) .selection-scatter button {
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;border:0;
+  border-radius:7px;padding:0 7px;background:transparent!important;color:var(--t-muted)!important;
+  width:auto;min-width:0;min-height:28px;line-height:1.4;text-decoration:none
+}
+:is(#app,.record-scatter-host) .selection-scatter button:hover:not(:disabled) {color:var(--ui-accent)!important;background:var(--ui-light)!important}
+:is(#app,.record-scatter-host) .selection-scatter button:disabled {cursor:default;opacity:.55}
+:is(#app,.record-scatter-host) .selection-scatter svg:not(.plot-stage) {display:inline-block;flex:none;width:16px;height:16px;margin:0;vertical-align:middle}
+:is(#app,.record-scatter-host) .selection-scatter .scatter-controls {
+  gap:10px 20px; padding:11px 16px; border-bottom:1px solid var(--t-line);
+  color:var(--t-muted); font-size:13px; margin:0
+}
+:is(#app,.record-scatter-host) .scatter-controls label {margin:0;white-space:nowrap;font-weight:500;gap:8px}
+:is(#app,.record-scatter-host) .scatter-controls select {
+  height:32px;min-width:80px;background:var(--t-panel);color:var(--t-text);padding:0 9px;
+  border:1px solid var(--t-line);border-radius:8px;cursor:pointer;font-size:13px
+}
+:is(#app,.record-scatter-host) .scatter-controls .scatter-key {display:flex;align-items:center;gap:8px;font-size:12px;color:var(--t-muted)}
+:is(#app,.record-scatter-host) .scatter-key:before {content:"";width:22px;height:14px;background:radial-gradient(circle at 3px 10px,var(--ui-accent) 2px,transparent 3px),radial-gradient(circle at 14px 7px,var(--ui-accent) 6px,transparent 7px);opacity:.78}
+:is(#app,.record-scatter-host) .is-timeline .scatter-key:before {display:none}
+:is(#app,.record-scatter-host) .plot-tools {margin-left:auto;display:flex;align-items:center;gap:2px}
+:is(#app,.record-scatter-host) .selection-scatter .plot-tools button {font-weight:550;border:1px solid var(--t-line);height:30px;min-width:30px;font-size:17px;line-height:1}
+:is(#app,.record-scatter-host) .selection-scatter .plot-tools [data-zoom=fit] {font-size:12px;margin-left:6px;padding-inline:9px}
+:is(#app,.record-scatter-host) .plot-tools output {text-align:center;width:55px;color:var(--t-text);font-weight:600;font-size:12px}
+:is(#app,.record-scatter-host) .plot-layout {display:grid;grid-template-columns:minmax(0,1fr) clamp(188px,18vw,254px);flex:1;min-height:0}
+:is(#app,.record-scatter-host) .plot-main {display:flex;flex-direction:column;min-width:0;min-height:0}
+:is(#app,.record-scatter-host) .plot-info, :is(#app,.record-scatter-host) .plot-foot {display:flex;align-items:center;justify-content:space-between;gap:6px;color:var(--t-muted);padding:0 18px;min-height:40px}
+:is(#app,.record-scatter-host) .plot-info .scatter-status {margin:0;color:var(--t-muted);font-size:13px}
+:is(#app,.record-scatter-host) .plot-info b {color:var(--ui-accent);font-size:14px}
+:is(#app,.record-scatter-host) .plot-info .plot-unfocus {white-space:nowrap;font-size:12px;color:var(--ui-accent)!important;background:var(--ui-light)!important}
+:is(#app,.record-scatter-host) .plot-foot {font-size:12px;min-height:36px;border-top:1px solid var(--soft)}
+:is(#app,.record-scatter-host) .plot-count {display:flex;align-items:center;gap:7px}
+:is(#app,.record-scatter-host) .plot-count:before {content:"";width:6px;height:6px;border-radius:50%;background:var(--ui-accent)}
+:is(#app,.record-scatter-host) .selection-scatter [data-scatter-plot] {
+  flex:1;min-height:0;min-width:0;position:relative;display:flex;flex-direction:column;
+  padding:0 30px 11px 64px;user-select:none
+}
+:is(#app,.record-scatter-host) .plot-y,:is(#app,.record-scatter-host) .plot-x {font-size:12px;font-weight:600;color:var(--t-text)}
+:is(#app,.record-scatter-host) .plot-y {padding:0 0 12px}
+:is(#app,.record-scatter-host) .plot-x {padding-top:28px;text-align:center}
+:is(#app,.record-scatter-host) .selection-scatter .plot-stage {
+  min-height:0;flex:1;width:100%;height:0;margin:0;overflow:visible;cursor:grab;touch-action:none;
+  background:linear-gradient(0deg,color-mix(in srgb,var(--t-head) 20%,transparent),transparent);
+  outline:1px solid var(--soft);outline-offset:0
+}
+:is(#app,.record-scatter-host) .selection-scatter .plot-stage:focus-visible {outline:2px solid var(--ui-accent)}
+:is(#app,.record-scatter-host) .plot-stage.is-panning,:is(#app,.record-scatter-host) .plot-stage.is-panning * {cursor:grabbing}
+:is(#app,.record-scatter-host) .plot-grid text {fill:var(--t-muted);font:11.5px system-ui}
+:is(#app,.record-scatter-host) .plot-grid line {stroke:var(--soft);stroke-width:1}
+:is(#app,.record-scatter-host) .plot-stage .plot-data circle {
+  fill:var(--ink);stroke:color-mix(in srgb,var(--ink),var(--t-text) 18%);stroke-width:.8;fill-opacity:.64;
+  vector-effect:non-scaling-stroke;outline:none;cursor:pointer
+}
+:is(#app,.record-scatter-host) .plot-stage circle.missing {fill:var(--t-panel);stroke-dasharray:2 1}
+:is(#app,.record-scatter-host) .plot-stage .annual-curve {fill:none;stroke:var(--ink);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linecap:round;pointer-events:none}
+:is(#app,.record-scatter-host) .is-timeline .plot-data circle {fill-opacity:1;stroke:var(--t-panel);stroke-width:1}
+:is(#app,.record-scatter-host) .is-timeline .plot-data:has(>g:nth-child(12)) g:not(.highlight) {opacity:.48}
+:is(#app,.record-scatter-host) .is-timeline .plot-data:has(>g:nth-child(12)) g:not(.highlight) path {stroke-width:1.25}
+:is(#app,.record-scatter-host) .plot-data g.muted {opacity:.075!important;pointer-events:none}
+:is(#app,.record-scatter-host) .plot-data .highlight circle {fill-opacity:.95;stroke:var(--t-text);stroke-width:1.2}
+:is(#app,.record-scatter-host) .plot-stage .plot-data circle:is(:hover,:focus-visible) {stroke:var(--t-text);stroke-width:2.5;fill-opacity:1}
+:is(#app,.record-scatter-host) .plot-labels {pointer-events:none}
+:is(#app,.record-scatter-host) .plot-labels text {font:600 12px system-ui;fill:var(--t-text)}
+:is(#app,.record-scatter-host) .plot-labels path {fill:none;stroke:color-mix(in srgb,var(--ink),var(--t-text) 25%);stroke-width:1.2}
+:is(#app,.record-scatter-host) .plot-labels rect {fill:var(--t-panel);fill-opacity:.96;stroke:color-mix(in srgb,var(--ink) 55%,var(--t-line));stroke-width:1}
+:is(#app,.record-scatter-host) .selection-scatter .scatter-tip {
+  background:var(--t-panel)!important;color:var(--t-text);border:1px solid var(--t-line);
+  border-radius:9px;box-shadow:0 5px 20px #0002;box-sizing:border-box;font-size:12px
+}
+:is(#app,.record-scatter-host) .plot-empty {position:absolute;top:46%;left:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:8px;background:var(--t-panel);padding:8px;border-radius:12px;max-width:90%}
+:is(#app,.record-scatter-host) .plot-empty button {background:var(--ui-light)!important;color:var(--ui-accent)!important}
+:is(#app,.record-scatter-host) .plot-side {display:flex;flex-direction:column;min-height:0;min-width:0;border-left:1px solid var(--t-line);padding:0 11px}
+:is(#app,.record-scatter-host) .plot-side-head {display:flex;align-items:center;gap:7px;min-height:40px;padding-left:4px}
+:is(#app,.record-scatter-host) .plot-side-head small,:is(#app,.record-scatter-host) .plot-side .legend-hint {color:var(--t-muted);font-size:12px}
+:is(#app,.record-scatter-host) .plot-side-head button {margin-left:auto;font-size:12px;color:var(--ui-accent)!important}
+:is(#app,.record-scatter-host) .plot-find {display:flex;gap:6px;align-items:center;border:1px solid var(--t-line);border-radius:8px;padding:0 9px;color:var(--t-muted);margin:0 0 7px}
+:is(#app,.record-scatter-host) .plot-find:focus-within {border-color:var(--ui-accent)}
+:is(#app,.record-scatter-host) .plot-side .plot-find input {width:100%;min-width:0;height:31px;padding:0;border:none;border-radius:0;outline:0;background:transparent;color:var(--t-text);font-size:12px}
+:is(#app,.record-scatter-host) .plot-side .scatter-legend {
+  display:block;flex:1;min-height:0;overflow:auto;max-height:none;padding:0 3px 0 0;margin:0;
+  scrollbar-width:thin;scrollbar-color:var(--t-line) transparent;overscroll-behavior:contain
+}
+:is(#app,.record-scatter-host) .plot-side [data-legend] {display:flex;align-items:center;gap:2px;padding:1px 2px 1px 6px;border-radius:8px}
+:is(#app,.record-scatter-host) .plot-side [data-legend]:hover {background:var(--t-head)}
+:is(#app,.record-scatter-host) .plot-side [data-legend].active {background:var(--ui-light)}
+:is(#app,.record-scatter-host) .plot-side [data-legend].disabled :is(input,[data-group-focus]) {opacity:.43}
+:is(#app,.record-scatter-host) .plot-side [data-legend].disabled [data-group-focus] span {text-decoration:line-through}
+:is(#app,.record-scatter-host) .plot-side [data-group-focus] {min-width:0;flex:1;justify-content:space-between;gap:5px;min-height:32px;color:var(--t-text)!important;padding:0 5px;letter-spacing:0}
+:is(#app,.record-scatter-host) .plot-side [data-group-focus] span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+:is(#app,.record-scatter-host) .plot-side [data-group-focus] small {font-size:11px;font-weight:500;color:var(--t-muted);margin:0}
+:is(#app,.record-scatter-host) .plot-side [data-group-focus][aria-pressed=true] {font-weight:700;background:transparent!important;color:var(--ui-accent)!important}
+:is(#app,.record-scatter-host) .plot-side button[data-group-toggle] {width:28px;height:28px;padding:0;flex:none;opacity:.72}
+:is(#app,.record-scatter-host) .plot-side input[type=color] {flex:none;appearance:none;cursor:pointer;width:12px;height:12px;padding:0;border:none;border-radius:50%;overflow:hidden;background:none}
+:is(#app,.record-scatter-host) .plot-side input::-webkit-color-swatch-wrapper {padding:0}
+:is(#app,.record-scatter-host) .plot-side input::-webkit-color-swatch {border:none;border-radius:50%}
+:is(#app,.record-scatter-host) .plot-side .legend-hint {line-height:35px;text-align:center;white-space:nowrap;border-top:1px solid var(--soft)}
+@media(prefers-reduced-motion:no-preference) {
+  :is(#app,.record-scatter-host) .plot-data>g {transition:opacity .2s}
+  :is(#app,.record-scatter-host) .plot-labels>g {animation:plot-enter .16s ease-out}
+  :is(#app,.record-scatter-host) .plot-side [data-legend] {transition:background .15s}
+  @keyframes plot-enter {from {opacity:.4}to {opacity:1}}
+}
+@media(max-width:960px) {
+  :is(#app,.record-scatter-host) .selection-scatter .scatter-controls {gap:8px 12px;padding:8px 10px}
+  :is(#app,.record-scatter-host) .scatter-controls .scatter-key {display:none}
+  :is(#app,.record-scatter-host) .plot-info, :is(#app,.record-scatter-host) .plot-foot {padding:4px 10px;box-sizing:border-box}
+}
+@media(max-width:760px) {
+  :is(#app,.record-scatter-host) .selection-scatter {min-height:525px}
+  :is(#app,.record-scatter-host) .plot-layout {grid-template-columns:100%;grid-template-rows:minmax(0,1fr) 152px}
+  :is(#app,.record-scatter-host) .plot-side {border-left:0;border-top:1px solid var(--t-line);display:grid;grid-template-columns:auto minmax(80px,1fr);grid-template-rows:41px 1fr;gap:0 8px;padding:0 6px 4px}
+  :is(#app,.record-scatter-host) .plot-side .scatter-legend {grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(143px,1fr));gap:0 4px;align-content:start}
+  :is(#app,.record-scatter-host) .plot-side .legend-hint,:is(#app,.record-scatter-host) .plot-foot .plot-help {display:none}
+  :is(#app,.record-scatter-host) .plot-side .plot-find {align-self:center;margin:0}
+  :is(#app,.record-scatter-host) .selection-scatter [data-scatter-plot] {padding:0 21px 4px 49px}
+  :is(#app,.record-scatter-host) .plot-info .scatter-status {font-size:12px}
+  :is(#app,.record-scatter-host) .plot-foot {min-height:26px;justify-content:center}
+  :is(#app,.record-scatter-host) .plot-y {padding-bottom:6px}
+  :is(#app,.record-scatter-host) .selection-scatter .scatter-controls {gap:6px;justify-content:space-between;font-size:12px}
+  :is(#app,.record-scatter-host) .scatter-controls label {gap:4px}
+  :is(#app,.record-scatter-host) .scatter-controls select {min-width:0;font-size:12px;padding:0 4px}
+}
+@media(max-width:540px) {
+  :is(#app,.record-scatter-host) .scatter-controls .scatter-key {display:flex;font-size:11px}
+  :is(#app,.record-scatter-host) .scatter-controls .scatter-key:before {display:none}
+  :is(#app,.record-scatter-host) .scatter-controls label:nth-child(3) {margin-right:auto}
+  :is(#app,.record-scatter-host) .selection-scatter .plot-tools button {height:27px;min-width:26px;padding:0 5px}
+  :is(#app,.record-scatter-host) .selection-scatter .plot-tools [data-zoom=fit] {padding:0 5px;margin-left:2px}
+  :is(#app,.record-scatter-host) .selection-scatter .plot-tools output {width:44px;font-size:11px}
+}
+
+/* A handful of legend entries fit in one line and leave the full width for the plot. */
+html[data-car-theme] :is(#app,.record-scatter-host) .selection-scatter .plot-side .scatter-legend button[data-group-toggle][aria-pressed=true] {
+  background:transparent!important;color:var(--t-muted)!important;opacity:.62
+}
+html[data-car-theme] :is(#app,.record-scatter-host) .selection-scatter .plot-side .scatter-legend button[data-group-toggle]:hover {
+  background:var(--ui-light)!important;color:var(--ui-accent)!important;opacity:1
+}
+:is(#app,.record-scatter-host) .plot-side .scatter-legend button[data-group-toggle][aria-pressed=false] {color:var(--ui-accent)!important;opacity:1}
+:is(#app,.record-scatter-host) .selection-scatter .plot-stage .plot-data circle {transition:fill-opacity .13s}
+:is(#app,.record-scatter-host) .selection-scatter.is-timeline .plot-stage .annual-curve {stroke-width:2.4}
+:is(#app,.record-scatter-host) .selection-scatter.is-timeline .plot-data:has(>g:nth-child(12)) g:not(.highlight) path {stroke-width:1.4}
+:is(#app,.record-scatter-host) .selection-scatter.is-timeline .plot-data:has(>g:nth-child(12)) g:not(.highlight) circle {stroke-width:0}
+:is(#app,.record-scatter-host) .selection-scatter.few-groups .plot-layout {display:flex;flex-direction:column}
+:is(#app,.record-scatter-host) .selection-scatter.few-groups .plot-main {flex:1}
+:is(#app,.record-scatter-host) .selection-scatter.few-groups .plot-side {
+  order:-1;display:flex;flex:none;flex-direction:row;align-items:center;gap:10px;padding:3px 16px;
+  border:none;border-bottom:1px solid var(--soft)
+}
+:is(#app,.record-scatter-host) .selection-scatter.few-groups .plot-side :is(.plot-find,.plot-side-head small,[data-show-all]:disabled) {display:none}
+:is(#app,.record-scatter-host) .selection-scatter.few-groups .plot-side-head {min-height:30px;padding:0;font-size:12px;color:var(--t-muted)}
+:is(#app,.record-scatter-host) .selection-scatter.few-groups .legend-hint {border:none}
+:is(#app,.record-scatter-host) .selection-scatter.few-groups .scatter-legend {display:flex;flex-wrap:nowrap;overflow:auto;gap:5px;padding:0}
+:is(#app,.record-scatter-host) .selection-scatter.few-groups [data-legend] {flex:none;max-width:215px}
+:is(#app,.record-scatter-host) .selection-scatter.few-groups [data-group-focus] {min-height:26px}
+:is(#app,.record-scatter-host) .selection-scatter.few-groups [data-group-focus] small {margin-left:5px}
+@media(max-width:760px) {
+  :is(#app,.record-scatter-host) .selection-scatter.few-groups .plot-side {padding:3px 8px;gap:6px}
+  :is(#app,.record-scatter-host) .selection-scatter.few-groups .plot-side-head {gap:2px}
+  :is(#app,.record-scatter-host) .selection-scatter.few-groups {min-height:420px}
+}
+
+/* The year column and the comparison pane share the same selected year. */
+:is(#app,.record-scatter-host) .is-timeline .plot-layout {grid-template-columns:minmax(0,1fr) clamp(300px,28vw,404px)}
+:is(#app,.record-scatter-host) .is-timeline .plot-stage {cursor:crosshair}
+:is(#app,.record-scatter-host) .is-timeline .plot-stage.is-panning {cursor:grabbing}
+:is(#app,.record-scatter-host) .is-timeline .curve-key {font-size:12px;color:var(--t-muted)}
+:is(#app,.record-scatter-host) .is-timeline .plot-side {padding-inline:14px}
+:is(#app,.record-scatter-host) .is-timeline .plot-side-head {min-height:56px;padding:0;gap:6px}
+:is(#app,.record-scatter-host) .is-timeline .plot-side-head .year-title {font-size:18px;font-weight:700;letter-spacing:-.4px;white-space:nowrap}
+:is(#app,.record-scatter-host) .is-timeline .plot-side-head [data-shift] {padding:0;width:26px;background:var(--t-head)!important}
+:is(#app,.record-scatter-host) .is-timeline .plot-side-head small {font-weight:500}
+:is(#app,.record-scatter-host) .is-timeline .plot-side-head [data-show-all] {padding-inline:4px}
+:is(#app,.record-scatter-host) .is-timeline .plot-find {margin-bottom:9px}
+:is(#app,.record-scatter-host) .is-timeline .plot-side .scatter-legend {padding:0 2px 0 0;display:block}
+:is(#app,.record-scatter-host) .is-timeline .plot-side .year-row {
+  display:grid; grid-template-columns:13px minmax(0,1fr) 28px;gap:5px 6px;align-items:center;
+  margin:0 0 7px;padding:10px 9px 9px;border-radius:11px;border:1px solid var(--soft);background:color-mix(in srgb,var(--t-head) 35%,transparent)
+}
+:is(#app,.record-scatter-host) .is-timeline .year-row.active,:is(#app,.record-scatter-host) .is-timeline .year-row:hover {border-color:var(--ink);background:var(--t-head)}
+:is(#app,.record-scatter-host) .is-timeline .year-row :is(button[data-group-focus],button[data-group-toggle]) {min-height:26px}
+:is(#app,.record-scatter-host) .is-timeline .year-row button[data-group-focus] {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:start;gap:1px 7px;padding:0 2px;text-align:left}
+:is(#app,.record-scatter-host) .is-timeline .year-row [data-group-focus] span {font-size:13px;font-weight:650;white-space:normal;overflow-wrap:anywhere}
+:is(#app,.record-scatter-host) .is-timeline .year-row [data-group-focus] small {font-size:12px;white-space:normal;overflow-wrap:anywhere}
+:is(#app,.record-scatter-host) .is-timeline .year-row .no-size {grid-column:2/-1;color:var(--t-muted);font-size:11px;padding-left:2px}
+:is(#app,.record-scatter-host) .is-timeline .year-row button[data-year-detail] {
+  display:grid;grid-column:1/-1;grid-template-columns:repeat(3,1fr);gap:2px;padding:0;
+  background:var(--t-panel)!important;border-radius:7px;overflow:hidden
+}
+:is(#app,.record-scatter-host) .is-timeline .year-row [data-year-detail] span {
+  display:flex;gap:5px;justify-content:center;align-items:baseline;font-size:13px;font-weight:600;color:var(--t-text);padding:6px 1px;border-radius:6px
+}
+:is(#app,.record-scatter-host) .is-timeline .year-row [data-year-detail] span.chosen {background:var(--ui-light);color:var(--ui-accent)}
+:is(#app,.record-scatter-host) .is-timeline [data-year-detail] span small {font-size:11px;font-weight:500;opacity:.8}
+:is(#app,.record-scatter-host) .is-timeline .legend-none {color:var(--t-muted);margin:6px 4px 12px;font-size:12px}
+:is(#app,.record-scatter-host) .year-marks {pointer-events:none}
+:is(#app,.record-scatter-host) .year-marks line {stroke:var(--ui-accent);stroke-dasharray:4 3;opacity:.8}
+:is(#app,.record-scatter-host) .year-marks circle {fill:var(--ink);stroke:var(--t-panel);stroke-width:1.6}
+:is(#app,.record-scatter-host) .year-marks text {font:650 12px system-ui;text-anchor:middle;fill:var(--t-text)}
+:is(#app,.record-scatter-host) .year-marks rect {fill:var(--t-panel)}
+:is(#app,.record-scatter-host) .year-marks .year-tag rect {fill:var(--ui-brand)}
+:is(#app,.record-scatter-host) .year-marks .year-tag text {fill:white}
+:is(#app,.record-scatter-host) .year-locked .year-marks line {stroke-dasharray:none}
+:is(#app,.record-scatter-host) .is-timeline .plot-grid text {pointer-events:auto}
+:is(#app,.record-scatter-host) .is-timeline .plot-info .scatter-status {min-width:0;overflow-wrap:anywhere}
+:is(#app,.record-scatter-host) .is-timeline.dense-lines .plot-data g:not(.highlight) {opacity:.21}
+:is(#app,.record-scatter-host) .is-timeline.dense-lines .plot-data g.muted {opacity:.034!important}
+:is(#app,.record-scatter-host) .is-timeline.dense-lines .plot-data g.highlight .annual-curve {stroke-width:3}
+@media(max-width:980px) {
+  :is(#app,.record-scatter-host) .is-timeline .plot-side {padding-inline:8px}
+  :is(#app,.record-scatter-host) .is-timeline .plot-foot .plot-count {display:none}
+}
+@media(max-width:760px) {
+  :is(#app,.record-scatter-host) .is-timeline .plot-layout {grid-template-columns:100%;grid-template-rows:minmax(0,1fr) clamp(200px,32vh,300px)}
+  :is(#app,.record-scatter-host) .selection-scatter.is-timeline {min-height:625px}
+  :is(#app,.record-scatter-host) .is-timeline .plot-side {display:flex;gap:0;padding:0 9px}
+  :is(#app,.record-scatter-host) .is-timeline .plot-side-head {min-height:39px}
+  :is(#app,.record-scatter-host) .is-timeline .plot-side .plot-find {width:100%;box-sizing:border-box;margin:0 0 4px}
+  :is(#app,.record-scatter-host) .is-timeline .plot-side .plot-find input {height:27px}
+  :is(#app,.record-scatter-host) .is-timeline .plot-side:not(:has([data-legend]:nth-of-type(5))) .plot-find:not(:focus-within):has(input:placeholder-shown) {display:none}
+  :is(#app,.record-scatter-host) .is-timeline .plot-side .year-row {padding:3px 5px;gap:1px 4px;margin-bottom:4px}
+  :is(#app,.record-scatter-host) .is-timeline .year-row [data-year-detail] span {padding:3px}
+  :is(#app,.record-scatter-host) .is-timeline .plot-info {min-height:32px}
+  :is(#app,.record-scatter-host) .is-timeline .plot-foot {display:none}
+  :is(#app,.record-scatter-host) .is-timeline .scatter-controls .curve-key {display:none}
+}
+:is(#app,.record-scatter-host) .is-timeline .plot-side-head .year-title {margin:0;padding:0;min-width:0}
+:is(#app,.record-scatter-host) .is-timeline.dense-lines .plot-data:has(>g:nth-child(12)) g:not(.highlight) {opacity:.23}
+:is(#app,.record-scatter-host) .is-timeline.dense-lines .plot-data:has(>g:nth-child(12)) g.highlight path {stroke-width:3}
+:is(#app,.record-scatter-host) .is-timeline .year-marks line {opacity:.6}
+:is(#app,.record-scatter-host) .is-timeline .plot-grid text {cursor:crosshair}
+:is(#app,.record-scatter-host) .year-locked .year-title {color:var(--ui-accent)}
+:is(#app,.record-scatter-host) .is-timeline .plot-info .scatter-status {line-height:1.4;max-height:4.2em;overflow:auto}
+@media(max-width:420px) {
+  :is(#app,.record-scatter-host) .selection-scatter.is-timeline .scatter-controls {gap:4px 1px;padding-inline:6px}
+  :is(#app,.record-scatter-host) .is-timeline .plot-tools [data-zoom=fit] svg {display:none}
+}
+
+/* Search and check independently of the current highlight. */
+:is(#app,.record-scatter-host) .selection-scatter:not(.is-timeline):not(.few-groups) .plot-layout {grid-template-columns:minmax(0,1fr) clamp(248px,21vw,320px)}
+:is(#app,.record-scatter-host) .selection-scatter [data-model-groups] {color:var(--ui-accent)!important;font-size:12px;margin:0 auto 0 0;padding:0 3px}
+:is(#app,.record-scatter-host) .legend-bulk {display:grid;grid-template-columns:1fr 1fr;gap:5px 7px;padding:0 2px 9px;border-bottom:1px solid var(--soft);margin-bottom:5px}
+:is(#app,.record-scatter-host) .legend-bulk label {display:flex;gap:6px;align-items:center;cursor:pointer;font-size:12px;font-weight:550;white-space:nowrap;margin:0;color:var(--t-text)}
+:is(#app,.record-scatter-host) .selection-scatter .plot-side input[type=checkbox] {accent-color:var(--ui-brand);height:14px;width:14px;flex:none;margin:0;cursor:pointer;padding:0}
+:is(#app,.record-scatter-host) .plot-side .legend-bulk button {font-size:12px;min-height:27px;border:1px solid var(--t-line);color:var(--ui-accent)!important}
+:is(#app,.record-scatter-host) .plot-side .legend-bulk button[data-uncheck] {justify-self:end;border-color:transparent;color:var(--t-muted)!important}
+:is(#app,.record-scatter-host) .plot-side .legend-bulk button:not(:disabled):not([data-uncheck]) {background:var(--ui-light)!important;border-color:transparent}
+:is(#app,.record-scatter-host) .plot-side .legend-bulk button[data-only-checked]:enabled {background:var(--ui-brand)!important;color:#fff!important}
+:is(#app,.record-scatter-host) .plot-side [data-legend]:has([data-check-group]:checked) {background:var(--ui-light)}
+:is(#app,.record-scatter-host) .plot-side [data-legend] [data-check-group] {margin-right:5px!important}
+:is(#app,.record-scatter-host) .plot-side [data-legend].year-row {grid-template-columns:16px 12px minmax(0,1fr) 28px}
+:is(#app,.record-scatter-host) .plot-side .year-row .no-size {grid-column:3/-1}
+:is(#app,.record-scatter-host) .is-timeline .plot-side .legend-bulk {grid-template-columns:1fr auto auto auto;gap:3px}
+:is(#app,.record-scatter-host) .selection-scatter .plot-side .legend-bulk button:disabled {opacity:.5}
+:is(#app,.record-scatter-host) .selection-scatter .plot-info .plot-unfocus {background:var(--ui-light)!important}
+:is(#app,.record-scatter-host) .plot-side-head [data-show-all] {white-space:nowrap}
+@media(max-width:920px) {
+ :is(#app,.record-scatter-host) .selection-scatter .scatter-controls label {gap:4px}
+ :is(#app,.record-scatter-host) .selection-scatter .scatter-controls select {min-width:60px;padding-inline:5px}
+}
+@media(max-width:760px) {
+ :is(#app,.record-scatter-host) .selection-scatter:not(.is-timeline):not(.few-groups) .plot-layout {grid-template-columns:100%;grid-template-rows:minmax(0,1fr) 184px}
+ :is(#app,.record-scatter-host) .selection-scatter:not(.is-timeline):not(.few-groups) .plot-side {grid-template-rows:41px 34px 1fr}
+ :is(#app,.record-scatter-host) .selection-scatter .plot-side .legend-bulk {grid-column:1/-1;grid-template-columns:1fr auto auto auto;gap:3px;padding:0 0 4px;margin:0}
+ :is(#app,.record-scatter-host) .selection-scatter .plot-side-head {gap:3px}
+ :is(#app,.record-scatter-host) .selection-scatter .plot-side-head button {padding:0 3px}
+ :is(#app,.record-scatter-host) .selection-scatter .plot-side .legend-bulk button {padding:0 6px}
+ :is(#app,.record-scatter-host) .selection-scatter .plot-side [data-legend] {padding-left:2px}
+ :is(#app,.record-scatter-host) .selection-scatter .plot-side [data-legend] [data-check-group] {margin-right:2px!important}
+ :is(#app,.record-scatter-host) .is-timeline .plot-layout {grid-template-rows:minmax(0,1fr) clamp(235px,36vh,335px)}
+ :is(#app,.record-scatter-host) .is-timeline .plot-side .legend-bulk {padding-bottom:3px}
+}
+@media(max-width:590px) {
+ :is(#app,.record-scatter-host) .selection-scatter:not(.is-timeline) .scatter-controls {display:grid;grid-template-columns:1fr 1fr;gap:5px 12px}
+ :is(#app,.record-scatter-host) .selection-scatter:not(.is-timeline) .scatter-controls label {justify-content:space-between}
+ :is(#app,.record-scatter-host) .selection-scatter:not(.is-timeline) .scatter-controls select {width:calc(100% - 36px);min-height:30px;height:30px}
+ :is(#app,.record-scatter-host) .selection-scatter:not(.is-timeline) .scatter-controls .bubble-picker select {width:calc(100% - 54px)}
+ :is(#app,.record-scatter-host) .selection-scatter:not(.is-timeline) .plot-tools {grid-column:1/-1}
+}
+html[data-car-theme] :is(#app,.record-scatter-host) .selection-scatter .plot-side button[data-group-focus][aria-pressed=true] {
+  background:transparent!important;color:var(--ui-accent)!important
+}
+:is(#app,.record-scatter-host) .selection-scatter .plot-side button[data-group-focus][aria-pressed=true] small {color:var(--t-text)}
+:is(#app,.record-scatter-host) .selection-scatter .plot-info .plot-unfocus {flex:none}
+:is(#app,.record-scatter-host) .selection-scatter .plot-info .scatter-status {overflow-wrap:anywhere}
+:is(#app,.record-scatter-host) .selection-scatter .plot-side .legend-bulk button:enabled:hover {outline:1px solid var(--ui-accent)}
+:is(#app,.record-scatter-host) .selection-scatter.few-groups .plot-side-head {gap:8px}
+@media(max-width:500px) {
+ :is(#app,.record-scatter-host) .selection-scatter .plot-side .plot-side-head {font-size:12px}
+ :is(#app,.record-scatter-host) .selection-scatter .plot-side .plot-side-head [data-model-groups] {padding:0 2px}
+ :is(#app,.record-scatter-host) .selection-scatter .plot-side .plot-side-head small {font-size:11px}
+ :is(#app,.record-scatter-host) .selection-scatter .plot-side .year-row {grid-template-columns:16px 12px minmax(0,1fr) 25px}
+ :is(#app,.record-scatter-host) .selection-scatter.is-timeline .plot-side .year-row {padding:1px 3px}
+}
+
+
+html[data-site-theme] :is(#app,.record-scatter-host) dialog.record-scatter-drawer {
+  position:fixed;box-sizing:border-box;inset:0 0 0 auto;width:min(1220px,93vw);max-width:none;
+  height:100dvh;max-height:none;padding:16px 20px 20px;margin:0;overflow:auto;
+  border:0;border-radius:18px 0 0 18px;color:var(--t-text);box-shadow:-12px 0 45px #0b19352b
+}
+:is(#app,.record-scatter-host) .record-scatter-drawer[open] {display:flex;flex-direction:column;gap:14px}
+:is(#app,.record-scatter-host) .record-scatter-drawer::backdrop {background:#07172e59}
+:is(#app,.record-scatter-host) .record-scatter-drawer>header {display:flex;align-items:center;justify-content:space-between;gap:12px}
+:is(#app,.record-scatter-host) .record-scatter-drawer>header div {display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+:is(#app,.record-scatter-host) .record-scatter-drawer>header h2 {font-size:20px;margin:0}
+:is(#app,.record-scatter-host) .record-scatter-drawer>header span {font-size:15px;color:var(--t-muted)}
+:is(#app,.record-scatter-host) .record-scatter-drawer>header button {
+  display:grid;place-items:center;background:var(--t-head);color:var(--t-text);border:1px solid var(--t-line);padding:6px;border-radius:50%;cursor:pointer
+}
+:is(#app,.record-sheet,.vehicle-detail-drawer) .record-scatter-host {min-height:450px;flex:1}
+:is(#app,.record-sheet,.vehicle-detail-drawer) .record-scatter-host .plot-info {justify-content:flex-start;gap:12px;flex-wrap:wrap;padding-block:6px}
+:is(#app,.record-sheet,.vehicle-detail-drawer) .record-scatter-host .plot-info [data-locate-point] {
+  background:color-mix(in srgb,#ed4b39 10%,var(--t-panel))!important;color:var(--t-text)!important;font-weight:600
+}
+:is(#app,.record-sheet,.vehicle-detail-drawer) .record-scatter-host .plot-info [data-locate-point]::before {
+  content:"";height:8px;width:8px;background:#e54132;border:2px solid white;border-radius:50%;box-shadow:0 0 0 1.5px #e54132;margin-right:3px
+}
+:is(#app,.record-sheet,.vehicle-detail-drawer) .record-scatter-host .plot-data circle:not(.selected-point) {fill-opacity:.4}
+:is(#app,.record-sheet,.vehicle-detail-drawer) .record-scatter-host .plot-data circle.selected-point {
+  fill:#ee4434;fill-opacity:1;stroke:white;stroke-width:2.5;stroke-dasharray:none;
+  filter:drop-shadow(0 0 1.3px #b51912) drop-shadow(0 0 3px #ef4235)
+}
+:is(#app,.record-sheet,.vehicle-detail-drawer) .record-scatter-host .selected-label rect {fill:#cb3025;fill-opacity:1;stroke:white}
+:is(#app,.record-sheet,.vehicle-detail-drawer) .record-scatter-host .selected-label text {fill:white;font-weight:700}
+:is(#app,.record-sheet,.vehicle-detail-drawer) .record-scatter-host .selected-label path {stroke:#cb3025;stroke-width:2}
+:is(#app,.record-scatter-host) .is-timeline .year-scan {
+  display:flex;align-items:center;gap:10px;padding:0 28px 8px 22px;color:var(--t-muted);font-size:12px
+}
+:is(#app,.record-scatter-host) .year-scan output {color:var(--ui-accent);font-weight:650;white-space:nowrap}
+:is(#app,.record-scatter-host) .year-scan input[type=range] {
+  flex:1;min-width:0;accent-color:var(--ui-accent);padding:0;cursor:ew-resize;border:0;
+  height:28px;background:transparent!important;touch-action:pan-y
+}
+@media(max-width:760px) {
+  .record-scatter-host {height:620px;min-width:0;margin-bottom:12px}
+  :is(#app,.record-sheet,.vehicle-detail-drawer) .record-scatter-host .plot-info {padding:6px 8px;gap:4px;max-height:76px;overflow:auto}
+  :is(#app,.record-sheet,.vehicle-detail-drawer) .record-scatter-host .plot-info .scatter-status {font-size:11px}
+  :is(#app,.record-sheet,.vehicle-detail-drawer) .record-scatter-host .plot-foot {display:none}
+  :is(#app,.record-sheet,.vehicle-detail-drawer) .record-scatter-host .selection-scatter .scatter-controls {gap:4px 8px;padding:7px}
+}

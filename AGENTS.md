@@ -12,6 +12,8 @@
 
 ## 运行、验证与发布
 
+用户要求的 ECS 网站改动默认在验收通过后发布到对应站点，核对线上入口再交付。用户指定仅本地、预览或暂缓时以该次要求为准。
+
 以下命令在仓库根目录运行。查阅和核对可直接读现有交付。
 
 | 目的 | 入口与范围 |
@@ -23,9 +25,11 @@
 | 仅更新离线展示 | `python scripts/build_node_html.py` 生成自包含 HTML，单独记录展示版本。展示刷新不会产生新业务证据。 |
 | 对外使用 | NAS 的 CSV 交换仅导出 `public_outputs` 点名的表格至 `\\NAS8824B4\Public\PQData\pub_all_cars_data`，附 README。A2 网站使用 `scripts/website.py` 单独发布到阿里云 ECS；普通节点运行仅本地交付。 |
 
+RU 尺寸库分批核查时，中间批次按已核证据重算 01、结构复核和 A0。从当前 A0 按原压缩行口径复算各尺码销量前 50 及交集。完成这一轮核查、更新尺码图时，再运行一次 A1（`size-compression`）生成正式压缩行。
+
 ## 批次与来源
 
-- 用 `lib/artifact_batch.py` 的 `RunBatch` 创建 `artifacts/YYYY-MM-DD_NN_说明/`，记录 `run.json`，校验成功后原子安装交付。失败保留上次稳定结果。新交付逻辑名称带 `-YYYYMMDD_NN`，当前接口名称稳定。大中间表置于 `extra/` 并压缩。
+- 用 `lib/artifact_batch.py` 的 `RunBatch` 创建 `artifacts/YYYY-MM-DD_NN_说明/`，记录 `run.json`，校验成功后原子安装交付。失败保留上次稳定结果。新交付逻辑名称带 `-YYYYMMDD_NN`，当前接口名称稳定。批次号至少两位，当日超过 99 时继续使用 100、101 等编号，按数字顺序处理。大中间表置于 `extra/` 并压缩。
 - 已发布输入记来源节点、版本、实际 `artifact_file` 和 SHA256。已提交规则记 SHA 和 Git 版本；未提交规则、外部或无法引用的输入才做快照。相同字节可复用，实际输入依据逐次记录。未变化的发布和展示不新增版本。schema 2 的 `content_reference` 允许逻辑版本名与真实存储名不同。文本规则变化使用换行归一 SHA，原始字节和二进制用原始 SHA；schema 1 兼容原口径。
 - 来源优先使用成功运行的实际输入（`basis: run`）。`publish-time`、`format_migration`、`checks.unverified_deliverables`、身份缺口及待核项应如实说明。自动节点缺少登记的身份承接时拒发该节点；业务明确接受缺口才使用 `--accept-identity-gaps` 并保留检查记录。
 - 已有 `artifacts/`、原始单据、报告、归档及迁移记录保留原位。专门归档任务先用 `scripts/archive_old_artifacts.py --dry-run` 核查引用、未提交批次和恢复位置。历史批次不可回写。NAS 公共目录和 NAS 归档均不作节点输入。

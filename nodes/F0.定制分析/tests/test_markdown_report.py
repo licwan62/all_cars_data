@@ -40,13 +40,15 @@ def test_mini_cooper_document_splits_early_and_modern_groups_and_matches_review_
     config = json.loads((PROJECT / 'data' / 'mini_cooper_custom_analysis.json').read_text(encoding='utf-8'))
     root = PROJECT.parents[1]
     rows = active_rows(root / 'nodes' / 'A0.尺码计算' / 'output' / 'US' / '全量' / '全量表.csv',
-                       config['make'], config['model'], config['structure'])
+                       config['make'], config['model'], config['structure'],
+                       models=config['models'], year_range=config['year_range'])
     codes = dimension_codes(root / 'nodes' / '02.代码映射' / 'output' / '尺寸编码映射.csv')
     reviews = [{'品牌': 'Mini', '车型': 'Cooper', '结构': 'Hatchback', '差评数量': '1',
                 '主要差评原因': '太大(1)；绑带太少(1)', '严重度评级': '低'}]
     document = render_report(config, rows, codes, reviews, [], reference_tasks)
     assert len(rows) == 10
-    assert {row['MODEL'] for row in rows} == {'Cooper'}
+    assert {row['MODEL'] for row in rows} == {'Cooper', 'Cooper 2dr'}
+    assert sum(row['版本'].startswith('4dr') for row in rows) == 2
     assert '10 条尺寸记录形成 2 个尺寸候选 SKU' in document
     assert '| SKU-01 | 32000213 | 3 |' in document
     assert '| SKU-02 | 32001426 | 7 |' in document

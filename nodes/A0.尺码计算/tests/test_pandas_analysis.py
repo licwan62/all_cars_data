@@ -499,8 +499,9 @@ class FullPipelineRegressionTests(unittest.TestCase):
         # 750945573 -> 750974086: sales proxies for the EURU DIMS2 supplement model-years (data-only).
         # 2,404,369 Ranger sales are calendar-year family totals held for review
         # after retiring the unsupported SuperCab 7 ft configuration.
+        # F-250/F-350 1999–2001 车系缓存保留，三个年份在独立成员分配核实前暂缓计入尺寸组。
         # The retired C/K group total cannot be attributed to individual factory configurations.
-        self.assertEqual(summary["sales_total"], 748569717 - 18620000)
+        self.assertEqual(summary["sales_total"], 748569717 - (869001 + 876716 + 911597) - 18620000)
 
         dimension_id = "Chevrolet Bel Air Coupe 1960"
         row = self.result.set_index("DIMENSION-ID").loc[dimension_id]

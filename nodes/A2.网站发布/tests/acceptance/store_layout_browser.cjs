@@ -89,7 +89,8 @@ async function verify(base, output) {
     assert.ok((await combined.innerText()).includes("／"));
     await combined.hover();
     assert.ok(await page.locator(".size-reference-floating.is-open .shape-sketch").count() >= 2);
-    assert.equal(await page.locator("td.measure-value").first().evaluate(el => getComputedStyle(el).textAlign), "center");
+    const measurementAlignment = await page.locator("html").getAttribute("data-ecs-ui") === "car" ? "right" : "center";
+    assert.equal(await page.locator("td.measure-value").first().evaluate(el => getComputedStyle(el).textAlign), measurementAlignment);
     await page.locator(".global-search-input").fill("BMW");
     await ready();
     const bmw600 = rows.filter({has:page.locator('[data-model-cell]').filter({hasText:/^600$/})}).first();
@@ -296,7 +297,13 @@ async function verify(base, output) {
     await page.frameLocator("iframe").first().locator("main").waitFor();
     await shot("US全量尺码图");
     await page.locator("[data-chart-store]").selectOption("TM");
-    assert.equal(await page.locator("iframe").count(), charts.filter(c => c.name.startsWith("TM/")).reduce((n,c) => n+c.files.length, 0));
+    assert.equal(await page.locator("iframe").count(), 5);
+    const tm = page.frameLocator("iframe").first();
+    const adx = tm.locator("tr").filter({has:tm.getByText("ADX", {exact:true})});
+    await adx.waitFor();
+    assert.deepEqual(await adx.locator("td").allInnerTexts(), ["ADX","2025-2026","","S2"]);
+    const integra = tm.locator("tr").filter({has:tm.getByText("Integra", {exact:true})});
+    assert.ok((await integra.allInnerTexts()).some(row => row.includes("Coupe")));
     await page.locator("[data-chart-market]").selectOption("RU");
     assert.equal(await page.locator("[data-chart-store]").inputValue(), "RU");
     for (const dir of charts.filter(c => !c.name.startsWith("TM/"))) {

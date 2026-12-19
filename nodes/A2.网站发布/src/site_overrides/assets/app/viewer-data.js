@@ -527,14 +527,15 @@
     const shapes = fieldAtoms(fields.SHAPE).map((shape) => shapeLabels[shape]?.label || "").filter(Boolean);
     const texts = [...Object.values(fields), record.tableVersion, ...extra, ...shapes].filter(Boolean);
     const words = uniqueInOrder(texts.flatMap((text) => [...fieldWords(text), ...compactWords(text)]));
-    const compacts = uniqueInOrder(texts.map((text) => normalizeSearchText(text).replace(/\s+/g, "")).filter(Boolean));
+    const models = modelKeys(fields.MODEL);
+    const compacts = uniqueInOrder([...texts.map(compactName), ...models].filter(Boolean));
     const make = normalizeSearchText(fields.MAKE).replace(/\s+/g, "");
     const numericWords = uniqueInOrder([...NUMERIC_FIELDS.map((key) => fields[key]), ...extra].flatMap(compactWords).flatMap((word) => (
       make && word.length > make.length && word.startsWith(make) ? [word, word.slice(make.length)] : [word]
     )));
     const years = Array.isArray(record.years) && record.years.length ? record.years.map(Number) : expandYears(record.year || values.YEAR);
     record.searchIndex = {
-      words, compacts, numericWords, years,
+      words, compacts, numericWords: [...numericWords, ...models], years,
       code: normalizeSearchText(fields.CODE).replace(/\s+/g, ""),
       ruleId: normalizeSearchText(values["规则ID"]),
       text: normalizeSearchText(texts.join(" "))
@@ -563,6 +564,40 @@
   const searchMake = (record) => record.make || record.values?.MAKE || "";
   const searchModel = (record) => record.model || record.values?.MODEL || "";
 
+  // 保留完整 MODEL，斜杠两侧的成员也具有相同的精确匹配资格。
+  const modelNames = model => uniqueInOrder([model, ...String(model).split("/").map(s => s.trim())].filter(Boolean));
+  const modelKeyCache = new Map();
+  function modelKeys(model) {
+    if (!modelKeyCache.has(model)) modelKeyCache.set(model, modelNames(model).map(compactName).filter(Boolean));
+    return modelKeyCache.get(model);
+  }
+
+  // 只拼接目录中已有的车型名，优先最长名称，保留年份和品牌条件。
+  function joinModelTokens(tokens, records, makes) {
+    if (tokens.length < 2) return tokens;
+    const brand = tokens.find(t => makes.has(t));
+    const names = new Set();
+    for (const record of records) {
+      if (brand && !makes.get(brand).has(searchMake(record))) continue;
+      for (const key of modelKeys(searchModel(record))) names.add(key);
+    }
+    const result = [];
+    for (let i = 0; i < tokens.length;) {
+      let end = i + 1, key = tokens[i];
+      if (key !== brand && !/^(19|20)\d{2}(-\d{4})?$/.test(key)) {
+        let candidate = key;
+        for (let j = end; j < tokens.length; j++) {
+          if (tokens[j] === brand || /^(19|20)\d{2}(-\d{4})?$/.test(tokens[j])) break;
+          candidate += tokens[j];
+          if (names.has(candidate)) { key = candidate; end = j + 1; }
+        }
+      }
+      result.push(key);
+      i = end;
+    }
+    return result;
+  }
+
   function makeNameIndex(names, aliases) {
     const byName = new Map();
     const byMake = new Map(Object.entries(aliases).map(([make, names]) => [compactName(make), names]));
@@ -586,13 +621,14 @@
   }
 
   function matchesModelGroup(record, group) {
-    return sameText(searchMake(record), group.make) && group.members.some(model => sameText(searchModel(record), model));
+    return sameText(searchMake(record), group.make) && group.members.some(model => modelKeys(searchModel(record)).includes(compactName(model)));
   }
 
   function filterBySearchTokens(records, tokens, matches, makeAliases = {}, modelGroups = []) {
     let current = records;
     const ignored = [];
     const makeNames = makeNameIndex(records.map(searchMake), makeAliases);
+    tokens = joinModelTokens(tokens, records, makeNames);
     tokens.forEach((token) => {
       const makes = makeNames.get(token);
       const groups = requestedModelGroups(token, modelGroups);
@@ -607,13 +643,9 @@
     // Prefer a fully named MODEL over a longer derivative whose extra name was
     // not requested (F-150 must not silently include F-150 Raptor). Conversely,
     // an explicit longer name takes priority over its base MODEL.
-    const named = current.map((record) => ({ record, words: compactWords(searchModel(record)) }));
-    // An exact MODEL that is also the requested MAKE (e.g. Austin Mini) must keep both sets of hits.
-    const exact = named.filter(({ words }) => words.some(word => !makeNames.has(word)) && words.every(word => tokens.includes(word)));
-    if (exact.length) {
-      const specificity = Math.max(...exact.map(({ words }) => words.length));
-      current = exact.filter(({ words }) => words.length === specificity).map(({ record }) => record);
-    }
+    const requested = new Set(tokens.filter(token => !makeNames.has(token)));
+    const exact = current.filter(record => modelKeys(searchModel(record)).some(key => requested.has(key)));
+    if (exact.length) current = exact;
     return { records: current, ignored };
   }
 
@@ -622,19 +654,19 @@
   // 查询同时含 MAKE 时只看该 MAKE 的车型。没有车型词时，只提到一个 MAKE 且它全部车型同属一个类别（Ram）也算。
   function queryVehicleKind(tokens, codes, makeAliases = {}, modelGroups = []) {
     const entries = Object.values(codes || {}).filter((entry) => entry && entry.make && Array.isArray(entry.kinds));
+    const makeNames = makeNameIndex(entries.map(entry => entry.make), makeAliases);
+    tokens = joinModelTokens(tokens, entries, makeNames);
     const groups = tokens.flatMap(token => requestedModelGroups(token, modelGroups));
     if (groups.length) {
       const kinds = uniqueInOrder(entries.filter(entry => groups.some(group => matchesModelGroup(entry, group))).flatMap(entry => entry.kinds));
       return kinds.length === 1 ? kinds[0] : "";
     }
     const words = tokens.filter((token) => token.length >= 2 && !/^(?:19|20)\d{2}(?:-\d{4})?$/.test(token));
-    const makeNames = makeNameIndex(entries.map(entry => entry.make), makeAliases);
     const makes = new Set(entries.map((entry) => entry.make).filter((make) => (
       words.some(word => makeNames.get(word)?.has(make)) || fieldWords(make).some((word) => word.length >= 3 && words.includes(word))
     )));
     const inMake = entries.filter((entry) => !makes.size || makes.has(entry.make));
-    const modelKeys = (model) => uniqueInOrder([compactName(model), compactWords(model)[0], ...String(model).split("/").map(compactName)].filter(Boolean));
-    let candidates = inMake.filter(entry => modelKeys(entry.model).some(key => words.includes(key) && !makeNames.get(key)?.has(entry.make)));
+    let candidates = inMake.filter(entry => [...modelKeys(entry.model), compactWords(entry.model)[0]].some(key => words.includes(key) && !makeNames.get(key)?.has(entry.make)));
     if (!candidates.length && makes.size) {
       const brandWords = words.filter(word => makeNames.has(word));
       candidates = entries.filter(entry => makes.has(entry.make) || brandWords.some(word => modelMatchesName(entry.model, word)));
@@ -643,24 +675,51 @@
     return kinds.length === 1 ? kinds[0] : "";
   }
 
+  const fieldLabels = {
+    MAKE:"品牌", MODEL:"车型", YEAR:"年款", TYPE:"车身", SHAPE:"车形名称", SIZE:"尺码",
+    CODE:"代号", CAB:"驾驶室", BED:"货箱", "BED-TYPE":"货箱类型", SOURCE:"市场",
+    "L-MM":"车长", "W-MM":"车宽", "H-MM":"车高", "DIMENSION-ID":"尺寸ID", TRIM:"配置", TABLEVERSION:"展示版本"
+  };
+  const aliases = new Map(Object.entries(fieldLabels).map(([k,v])=>[v,k]));
+  aliases.set("年份","YEAR");
+  aliases.set("适配尺码","SIZE");
+  const fieldKey = name => (aliases.get(name) || aliases.get(name.toUpperCase()) || name).toLowerCase();
+  const fieldName = key => key==="type" || key==="size" ? key : key.toUpperCase();
+  const fieldPattern = /(?:^|(?<=[\s,，]))([^\s,，="]+)\s*=\s*("(?:\\.|[^"\\])*"|[^\s,，"]+)/gu;
   function parseGlobalSearch(query) {
-    const fields = {type: [], size: []};
-    const text = query.replace(/(?:^|(?<=[\s,，]))(type|size)\s*=\s*(?:"([^"]*)"|([^\s,，"]+))/gi,
-      (_, key, quoted, bare) => {
-        fields[key.toLowerCase()].push((quoted ?? bare).trim());
-        return " ";
-      });
+    const fields = Object.create(null);
+    const text = query.replace(fieldPattern, (_, name, raw) => {
+      const value = raw.startsWith('"') ? raw.slice(1,-1).replace(/\\(["\\])/g,"$1") : raw;
+      if (value.trim()) (fields[fieldKey(name)] ??= []).push(value.trim());
+      return " ";
+    });
     return {branches: text.split(/[,，]/).map(searchQueryTokens).filter(tokens => tokens.length), fields};
   }
 
-  function semanticValues(record, key) {
+  function fieldValues(record, key, source) {
     const v = record.values || {};
-    return fieldAtoms(key === "type" ? v.TYPE || record.type || v["结构"] : v.SIZE || record.size);
+    if (key==="tableversion") return [source?.tableVersion ?? record.tableVersion].filter(Boolean);
+    const name = fieldName(key).toUpperCase();
+    const value = source?.[name] ?? v[name] ?? ({
+      MAKE:record.make, MODEL:record.model, YEAR:record.year, SIZE:record.size,
+      TYPE:record.type || v["结构"], CAB:record.cab, BED:record.bed
+    })[name];
+    if (value==null || value==="") return [];
+    if (key==="year") return String(value).split(/[,;，、/]/).flatMap(part=>expandYearRangeAtoms(part.trim()));
+    if (key==="model") return modelNames(String(value));
+    if (["type","size","shape","cab","bed"].includes(key)) return fieldAtoms(value);
+    return [String(value).trim()];
+  }
+
+  function fieldsMatch(record, entries, source) {
+    return entries.every(([key, choices]) => fieldValues(record,key,source).some(value =>
+      choices.some(choice => key==="model" ? compactName(value)===compactName(choice) : sameText(choice,value))));
   }
 
   function runGlobalSearch(records, query, matches, makeAliases, modelGroups) {
     const {branches, fields} = parseGlobalSearch(query);
-    if (!branches.length && !fields.type.length && !fields.size.length) return {records, ignored: []};
+    const entries=Object.entries(fields);
+    if (!branches.length && !entries.length) return {records, ignored: []};
     const ignored = new Set();
     const hits = new Set();
     for (const tokens of branches) {
@@ -669,44 +728,137 @@
       if (result.ignored.length < tokens.length) result.records.forEach(record => hits.add(record));
     }
     const selected = records.filter(record => (!branches.length || hits.has(record)) &&
-      Object.entries(fields).every(([key, choices]) => !choices.length ||
-        semanticValues(record, key).some(value => choices.some(choice => sameText(choice, value)))));
+      (!entries.length || (!fields.year || !record.sources?.length) && fieldsMatch(record,entries)
+        || record.sources?.some(s=>fieldsMatch(record,entries,s))));
     return {records: selected, ignored: [...ignored]};
+  }
+
+  // Compare each branch independently so "A3 2018, Q5 2022" cannot borrow the other model's year.
+  function matchingSources(record, query, matches, makeAliases={}, modelGroups=[]) {
+    const result=new Map();
+    if (!record.sources?.length || !query.trim()) return {hits:result,expand:false};
+    let expand=false;
+    const {branches,fields}=parseGlobalSearch(query), entries=Object.entries(fields);
+    for (const tokens of branches.length ? branches : [[]]) {
+      const names=joinModelTokens(tokens,[record],makeNameIndex([searchMake(record)],makeAliases));
+      const modelTokens=names.filter(t=>modelKeys(searchModel(record)).includes(t) ||
+        (t.length>=2 && fieldWords(searchModel(record)).includes(t) && !fieldWords(searchMake(record)).includes(t)));
+      const ranges=tokens.filter(t=>/^(?:18|19|20)\d{2}(?:-\d{4})?$/.test(t) && !modelTokens.includes(t))
+        .concat(fields.year||[]).flatMap(t=>expandYearRangeAtoms(t).map(Number));
+      if (!modelTokens.length && !ranges.length && !fields.model && !fields.code &&
+          !names.some(t=>requestedModelGroups(t,modelGroups).some(g=>matchesModelGroup(record,g)) ||
+            (t.length===8 && t===record.values?.CODE))) continue;
+      if (tokens.length) {
+        const branch=filterBySearchTokens([record],tokens,matches,makeAliases,modelGroups);
+        if (!branch.records.length || branch.ignored.length) continue;
+      }
+      expand=true;
+      for (const source of record.sources) {
+        if (!fieldsMatch(record,entries,source)) continue;
+        const model=source.MODEL || searchModel(record);
+        if (modelTokens.length && model!==searchModel(record) &&
+            !modelTokens.some(t=>modelKeys(model).includes(t)||fieldWords(model).includes(t)||t===compactName(searchModel(record)))) continue;
+        const years=fieldValues(record,"year",source).map(Number);
+        const overlap=years.filter(y=>ranges.includes(y));
+        if (ranges.length && !overlap.length) continue;
+        result.set(source,[...new Set([...(result.get(source)||[]),...overlap])]);
+      }
+    }
+    return {hits:result,expand};
+  }
+
+  function matchedYearLabel(years,fallback) {
+    const spans=[];
+    for (const year of [...years].sort((a,b)=>a-b)) {
+      const last=spans.at(-1);
+      if (last && last[1]+1===year) last[1]=year;
+      else spans.push([year,year]);
+    }
+    return spans.map(([a,b])=>a===b?String(a):a+"-"+b).join(" / ") || fallback;
   }
 
   function searchSuggestions(query, records, search) {
     if (!query.trim()) return [];
-    const draft = /(?:^|[\s,，])(type|size)\s*=\s*(?:"([^"]*)|([^\s,，"]*))$/i.exec(query);
-    const base = draft ? query.slice(0, draft.index).trimEnd() : query.trimEnd();
-    const {records: hits} = search(records, base);
-    const {fields} = parseGlobalSearch(base);
-    const options = [];
-    const last = /(?:^|[,，])\s*([^,，=]+)$/.exec(query);
+    const draft=/(?:^|[\s,，])([^\s,，="]+)\s*=\s*(?:"([^"]*)|([^\s,，"]*))$/u.exec(query);
+    const tail=/(?:^|[\s,，])([^\s,，="]+)$/u.exec(query);
+    const prefix=(draft ? draft[2]||draft[3]||"" : tail?.[1]||"").toLowerCase();
+    const base=query.slice(0,draft?.index ?? tail?.index ?? query.length).trimEnd();
+    const options=[];
+    const last=/(?:^|[,，])\s*([^,，=]+)$/.exec(query);
     if (!draft && last?.[1].trim()) {
-      const prefix = normalizeSearchText(last[1]);
-      const models = new Map();
-      for (const record of hits) {
-        const name = searchModel(record), label = (searchMake(record) + " " + name).trim();
-        if ((normalizeSearchText(name).startsWith(prefix) || normalizeSearchText(label).startsWith(prefix)) &&
-            ![name, label].some(text => sameText(text, prefix))) models.set(label, label);
-      }
-      const start = query.lastIndexOf(last[1]);
-      for (const label of [...models.keys()].sort().slice(0, 5)) options.push({label, query: query.slice(0, start) + label});
-    }
-    for (const key of draft ? [draft[1].toLowerCase()] : ["type", "size"]) {
-      const counts = new Map();
-      for (const row of hits) {
-        for (const value of new Set(semanticValues(row, key))) {
-          if (fields[key].some(choice => sameText(choice, value))) continue;
-          if (draft && !value.toLowerCase().startsWith((draft[2] || draft[3] || "").toLowerCase())) continue;
-          counts.set(value, (counts.get(value) || 0) + 1);
+      const text=compactName(last[1]), models=new Set();
+      for (const record of search(records,query).records) {
+        for (const name of modelNames(searchModel(record))) {
+          const label=(searchMake(record)+" "+name).trim();
+          const keys=[compactName(name),compactName(label)];
+          if (keys.some(key=>key.startsWith(text))&&!keys.includes(text)) models.add(label);
         }
       }
-      for (const [value, count] of [...counts].sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0])).slice(0, 8)) {
-        const label = key + '="' + value + '"';
-        options.push({label, count, query: [base, label].filter(Boolean).join(" ")});
+      for (const label of [...models].sort().slice(0,5))
+        options.push({label,query:query.slice(0,query.lastIndexOf(last[1]))+label});
+    }
+    const keys=new Set();
+    if (draft) { keys.clear(); keys.add(fieldKey(draft[1])); }
+    else for (const r of records) {
+      if (r.tableVersion) keys.add("tableversion");
+      for (const key of Object.keys(r.values||{})) keys.add(key.toLowerCase());
+      for (const s of r.sources||[]) for (const key of Object.keys(s)) keys.add(key.toLowerCase());
+    }
+    const named=!draft && prefix ? [...keys].filter(k=>k.startsWith(prefix) ||
+      (fieldLabels[k.toUpperCase()]||"").startsWith(prefix) || fieldKey(prefix)===k) : [];
+    const hits=base ? search(records,base).records : records;
+    const {fields}=parseGlobalSearch(base);
+    const offer=(key,value)=>{
+      const label=fieldName(key)+"="+JSON.stringify(value);
+      return {label,query:[base,label].filter(Boolean).join(" ")};
+    };
+    function addFields(context) {
+      for (const key of new Set(["year","model","make","type","size","shape","版本","cab","bed","code",...keys])) {
+        if (!keys.has(key)) continue;
+        const field=fieldName(key);
+        const title=fieldLabels[key.toUpperCase()];
+        options.push({label:(title?title+" · ":"")+field+"=",query:[context,field+"="].filter(Boolean).join(" "),field:true});
       }
     }
+    if (!draft && !prefix) {
+      addFields(base);
+      return options;
+    }
+    if (!draft && last?.[1] && !named.length) {
+      const text=compactName(last[1]);
+      const exact=hits.some(r=>modelKeys(searchModel(r)).some(key=>key===text || compactName(searchMake(r))+key===text));
+      if (exact) {
+        addFields(query);
+        return options;
+      }
+    }
+    const values=[];
+    for (const key of named.length ? named : keys) {
+      const counts=new Map();
+      const filter=(!draft && named.length) ? "" : prefix;
+      const limit=draft ? 24 : named.length ? 6 : 2;
+      if (!draft && !named.length && key==="year" && !/^\d{1,4}$/.test(prefix)) continue;
+      const name=key.toUpperCase();
+      const possible=value=>value!=null && String(value).toLowerCase().startsWith(filter);
+      for (const row of hits) {
+        const pool=new Set();
+        for (const source of [row,...(row.sources||[])]) {
+          if (key==="year" && source===row && row.sources?.length) continue;
+          const value=key==="tableversion"?source.tableVersion:(source===row?row.values:source)?.[name];
+          if (source!==row && !value) continue;
+          if (filter && !["year","model","type","size","shape"].includes(key) && !possible(value)) continue;
+          for (const atom of fieldValues(row,key,source===row?null:source)) pool.add(atom);
+        }
+        for (const value of pool) {
+          if (!value || !value.toLowerCase().startsWith(filter) || fields[key]?.includes(value)) continue;
+          counts.set(value,(counts.get(value)||0)+1);
+        }
+      }
+      const sorted=[...counts].sort((a,b)=>Number(b[0].toLowerCase()===filter)-Number(a[0].toLowerCase()===filter) ||
+        b[1]-a[1] || b[0].localeCompare(a[0],undefined,{numeric:true}));
+      for (const [value,count] of sorted.slice(0,limit)) values.push({...offer(key,value),count,exact:value.toLowerCase()===prefix});
+    }
+    options.push(...values.sort((a,b)=>Number(b.exact)-Number(a.exact)).slice(0,24));
     return options;
   }
 
@@ -765,6 +917,8 @@
     recordMatchesSearchToken,
     filterBySearchTokens,
     parseGlobalSearch,
+    matchingSources,
+    matchedYearLabel,
     runGlobalSearch,
     matchesModelGroup,
     searchSuggestions,

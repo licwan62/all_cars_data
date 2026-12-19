@@ -53,7 +53,7 @@
     viewport.before(controls);
     let original = false;
     function resize() {
-      sheet.style.setProperty("--sheet-scale", original ? 1 : Math.min(1, viewport.clientWidth / width));
+      sheet.style.setProperty("--sheet-scale", original ? 1 : Math.min(1, viewport.clientWidth / Math.max(width, sheet.scrollWidth)));
     }
     for (const [label, native] of [["适宽", false], ["原尺寸", true]]) {
       const button = document.createElement("button");

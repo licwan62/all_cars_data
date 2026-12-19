@@ -243,7 +243,11 @@ def load_merge_rules(data_dir: Path = DATA_DIR, region: str = "US") -> MergeRule
     gap = config.get("最大空档年数")
     if gap is not None and (not isinstance(gap, int) or gap < 0):
         raise CompressionError(f"{MERGE_RULES} 最大空档年数须为非负整数或留空：{gap!r}")
-    return MergeRules(max_gap_years=gap,
+    exclusions = tuple(
+        (r["MAKE"], r["MODEL"], r["CAB"], str(r["BED"]), int(r["YEAR"]))
+        for r in config.get("已核实未供售配置", []) if r["市场"] == region
+    )
+    return MergeRules(max_gap_years=gap, pickup_exclusions=exclusions,
                       continuous_pickups=frozenset(
                           (r["MAKE"], model) for r in config.get("皮卡仅合并连续年份", [])
                           if r["市场"] == region for model in r["型号"]

@@ -2,31 +2,31 @@
   "schema_version": 2,
   "node": "sales-estimation",
   "path": "nodes/02.销量评估",
-  "version": "20261117_02",
-  "artifact": "nodes/02.销量评估/artifacts/2026-11-17_02_sales-estimation-release",
-  "published_at": "2026-11-17T14:07:40+08:00",
+  "version": "20261217_05",
+  "artifact": "nodes/02.销量评估/artifacts/2026-12-17_05_sales-estimation-release",
+  "published_at": "2026-12-17T13:15:41+08:00",
   "deliverables": [
     {
       "file": "原子销量.json",
-      "versioned_file": "原子销量-20261112_01.json",
-      "artifact_file": "nodes/02.销量评估/artifacts/2026-11-12_01_json-interface-migration/output/原子销量-20261112_01.json",
-      "content_reference": false,
-      "sha256": "1c833df2cbe0f75b29132f7d85dd06cdff747de62954e9cccbb9f582861588f1",
-      "bytes": 1073011,
-      "rows": 17175,
+      "versioned_file": "原子销量-20261217_04.json",
+      "artifact_file": "nodes/02.销量评估/artifacts/2026-12-17_04_json-node/output/原子销量-20261217_04.json",
+      "content_reference": true,
+      "sha256": "34bf19e0468df5e92d555aabcd4ecda3f34dd16ef5d0e784a43c566d66a33e4a",
+      "bytes": 1098429,
+      "rows": 17527,
       "legacy_file": "原子销量.csv",
-      "legacy_sha256": "7fe3f64c3fa356c8a9c130b5416eaba08aecf7b15b68640b4f739be2f7c68fef"
+      "legacy_sha256": "2063ae51609e5150fe4673df962f028324ce59f2cb98b3f77ceab0fae9bf6939"
     },
     {
       "file": "原子销量待核.json",
-      "versioned_file": "原子销量待核-20261112_01.json",
-      "artifact_file": "nodes/02.销量评估/artifacts/2026-11-12_01_json-interface-migration/output/原子销量待核-20261112_01.json",
-      "content_reference": false,
-      "sha256": "b061ab449c28c0767f249c0ea9b3e9a9dcc6e6cb0fe9bd3851043dce9e24a804",
-      "bytes": 258133,
-      "rows": 1967,
+      "versioned_file": "原子销量待核-20261217_04.json",
+      "artifact_file": "nodes/02.销量评估/artifacts/2026-12-17_04_json-node/output/原子销量待核-20261217_04.json",
+      "content_reference": true,
+      "sha256": "d1b1bf2a4368efdb0d92bd06785e1ba022abc68d2e59ce7b68e695d0b82f8612",
+      "bytes": 352041,
+      "rows": 2563,
       "legacy_file": "原子销量待核.csv",
-      "legacy_sha256": "eacafc4685f094f9587d34c1667956b575ed55690484a000f37f5f9086e3805a"
+      "legacy_sha256": "efec78c25caf5a54870ae5d0dc27b57e4c07121ee3cf80a0a1f80d3a2c1773f0"
     },
     {
       "file": "RU代理销量.json",
@@ -41,14 +41,14 @@
     },
     {
       "file": "市场潜力.json",
-      "versioned_file": "市场潜力-20261112_01.json",
-      "artifact_file": "nodes/02.销量评估/artifacts/2026-11-12_01_json-interface-migration/output/市场潜力-20261112_01.json",
-      "content_reference": false,
-      "sha256": "2660222dd5ac08780fb3a83c8527aa67cac0c66f633e2b330981336ae9ff1ddc",
-      "bytes": 385457,
-      "rows": 6352,
+      "versioned_file": "市场潜力-20261217_04.json",
+      "artifact_file": "nodes/02.销量评估/artifacts/2026-12-17_04_json-node/output/市场潜力-20261217_04.json",
+      "content_reference": true,
+      "sha256": "d20bc739dd6460b33aedcb8f095cec4d6f6d9b567e609f331bcb1000c9f4897a",
+      "bytes": 428027,
+      "rows": 6905,
       "legacy_file": "市场潜力.csv",
-      "legacy_sha256": "7bfe329777fc692b3a6c342e51d8df56a8131dd4d1c5c772242cc2e3cb16bcf8"
+      "legacy_sha256": "1c0fe9778df2dc2d0566df049e2a2ddd3b17621f33be86b5d5c5729baa8dc731"
     },
     {
       "file": "积加销量.json",
@@ -65,26 +65,26 @@
   "upstream": [
     {
       "node": "dimension-library",
-      "version": "20261117_09",
+      "version": "20261217_05",
       "basis": "run",
       "files": [
         {
           "file": "尺寸库.json",
-          "versioned_file": "尺寸库-20261117_08.json",
-          "artifact_file": "nodes/01.整理尺寸库/artifacts/2026-11-17_08_json-node/output/尺寸库-20261117_08.json",
-          "sha256": "c3c5bf323410bdee3930703e5a42bd5daac4d0327936905e6f1d12ccc9002cc5"
+          "versioned_file": "尺寸库-20261217_04.json",
+          "artifact_file": "nodes/01.整理尺寸库/artifacts/2026-12-17_04_json-node/output/尺寸库-20261217_04.json",
+          "sha256": "2f84e4cdd2b2c3be8dc60ff9a03588250e7f5dbd9a31309b9eb698a4e023486c"
         },
         {
           "file": "尺寸库_RU.json",
-          "versioned_file": "尺寸库_RU-20261112_01.json",
-          "artifact_file": "nodes/01.整理尺寸库/artifacts/2026-11-12_01_json-interface-migration/output/尺寸库_RU-20261112_01.json",
-          "sha256": "45c9d420f9e6c403ad67bcd8340e84f293536832bb4ee87926060e7f903f25c8"
+          "versioned_file": "尺寸库_RU-20261211_174.json",
+          "artifact_file": "nodes/01.整理尺寸库/artifacts/2026-12-11_174_json-node/output/尺寸库_RU-20261211_174.json",
+          "sha256": "2fcc9621bd05f42c1689d4b8c7a58236a455357fe7c49d3ab2044a9848db2c19"
         },
         {
           "file": "尺寸库_US.json",
-          "versioned_file": "尺寸库_US-20261117_08.json",
-          "artifact_file": "nodes/01.整理尺寸库/artifacts/2026-11-17_08_json-node/output/尺寸库_US-20261117_08.json",
-          "sha256": "68d7c9c7ddcce373479a0a08c1403258ae97f2fc25d7fa65ea4529d3507883c7"
+          "versioned_file": "尺寸库_US-20261217_04.json",
+          "artifact_file": "nodes/01.整理尺寸库/artifacts/2026-12-17_04_json-node/output/尺寸库_US-20261217_04.json",
+          "sha256": "0144db87c264166522548a64439e7e2a913ac45097c7a7ea02bd40b842ad614d"
         },
         {
           "file": "来源映射_RU.json",
@@ -197,11 +197,11 @@
     },
     {
       "file": "data/销量依据/allocation_weights.csv",
-      "sha256": "1957fd9fd78bec041585186bf76e58edf9933bf8d661edd2979fcad7b0227784"
+      "sha256": "35642211ef465e1001ae239acea7e82c2f1a2dfcc681427b10cdd3d927808755"
     },
     {
       "file": "data/销量依据/model_year_sales_holdouts.csv",
-      "sha256": "2de13f4bdc0b5eac5f7232935bb3b0ad335697e94501b05361ae5017f70c66b9"
+      "sha256": "160a94734856e9bdee1f58dce3557dc4af0303e0c3e5925e491960a2ebfc08b7"
     },
     {
       "file": "data/销量依据/sales_model_year_cache.csv",

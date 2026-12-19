@@ -389,5 +389,154 @@
     return state.map(value => (value >>> 0).toString(16).padStart(8, "0")).join("");
   }
 
-  return {parse, parseYears, makeFor, normalizeVehicle, resolve, zone, evaluate, knowsSize, summarize, hash, sha256, key, clean};
+  function smartVehicle(text,names,source) {
+    const raw=text.normalize("NFKC").toLowerCase();
+    const norm=s=>String(s||"").toLowerCase().replace(/[\s._-]+/g,"");
+    const words=raw.match(/[a-z0-9]+|[\u3400-\u9fff]/g)||[];
+    const tokens=new Set();
+    words.forEach((_,i)=>{for(let j=i+1;j<=Math.min(i+7,words.length);j++) tokens.add(words.slice(i,j).join(""));});
+    const years=[...new Set(raw.match(/(?<!\d)(?:19|20)\d{2}(?!\d)/g)||[])];
+    if(years.length!==1 || /\d{4}\s*[-~至–]\s*\d/.test(raw)) throw Error("请提供单个车型年份，例如 2023。");
+    const brands=new Set(source.make_groups.map(g=>g.make));
+    const makes=[...new Set([...brands,...Object.keys(names.makes)])].filter(m=>[m,...(names.makes[m]||[])].some(a=>tokens.has(norm(a))));
+    const hits=new Map();
+    for(const v of [...names.models,...names.vehicles]){
+      if(!brands.has(v.make)||(makes.length&&!makes.includes(v.make)))continue;
+      for(const a of [v.model,...(v.aliases||[])]){
+        const token=norm(a);
+        if(!tokens.has(token)||(!makes.length&&(token.length<2||/^\d+$/.test(token)))||years.includes(token))continue;
+        hits.set(v.make+"|"+v.model,{...v,token});
+      }
+    }
+    const all=[...hits.values()];
+    const best=all.filter(v=>!all.some(w=>w.token!==v.token&&w.token.includes(v.token)));
+    if(best.length!==1)throw Error(best.length?"请明确品牌和单款车型："+best.slice(0,5).map(v=>v.make+" "+v.model).join("、"):"未找到车型，请检查品牌、完整车型名和市场。");
+    const {make,model}=best[0],year=Number(years[0]);
+    const cab=/super\s*crew|crew\s*cab|双排/.test(raw)?/supercrew|crewcab|^crew$/:/regular\s*cab|单排/.test(raw)?/regular|single/:/super\s*cab|extended\s*cab/.test(raw)?/supercab|extended/:/double\s*cab/.test(raw)?/double/:null;
+    const bed=raw.match(/(?:^|[^\d])([4-9](?:\.\d+)?)\s*(?:ft\b|feet|foot|英尺|['′]|尺|货箱)/)?.[1];
+    const body=/三厢|sedan/.test(raw)?/sedan/:/两厢|hatchback/.test(raw)?/hatch/:/旅行版|wagon/.test(raw)?/wagon/:/敞篷|convertible/.test(raw)?/convertible/:null;
+    const trim=raw.match(/lightning|tremor|raptor|猛禽|闪电/)?.[0];
+    const version=({猛禽:"raptor",闪电:"lightning"})[trim]||trim;
+    return {make,model,year,filter(r){
+      return (norm(r.model)===norm(model)||r.model.toLowerCase().startsWith(model.toLowerCase()+" ")) &&
+        r.years.includes(year)&&(!cab||cab.test(norm(r.cab)))&&(!bed||Number(r.bed)===Number(bed))&&
+        (!body||body.test(norm(r.construct)))&&(!version||norm(r.model+" "+r.values["版本"]).includes(version));
+    }};
+  }
+  // Only these fields from the full published record are queryable.
+  const labels={make:"品牌",model:"车型",version:"版本",body:"车身",cab:"驾驶室",size:"尺码",bed:"货箱(ft)",year:"年份",length:"车长(mm)",width:"车宽(mm)",height:"车高(mm)",sales:"销量合计",potential:"市场潜力",margin:"长度余量(mm)"};
+  const numeric={bed:"BED",year:"YEAR",length:"L-MM",width:"W-MM",height:"H-MM",sales:"销量合计",potential:"市场潜力",margin:"长度余量"};
+  function validateQuery(plan){
+    const invalid=()=>{throw Error("无法安全解析查询，请明确字段、条件和排序。");};
+    if(!plan||!Array.isArray(plan.filters)||plan.filters.length>16||
+      typeof plan.order!=="string"||(plan.order!==""&&!Object.hasOwn(numeric,plan.order))||!["asc","desc"].includes(plan.direction)||
+      !Number.isInteger(plan.limit)||plan.limit<0||plan.limit>5000||
+      (plan.group!==undefined&&!["","body","size","make","model","cab"].includes(plan.group))||
+      (!plan.filters.length&&!plan.order&&!plan.group)||Object.keys(plan).some(k=>!["filters","order","direction","limit","group"].includes(k)))invalid();
+    // JSON model responses can quote numeric thresholds, especially years.
+    plan={...plan,filters:plan.filters.map(rule=>{
+      if(!Array.isArray(rule)||rule.length!==3)return rule;
+      const [key,op,v]=rule;
+      if(typeof key!=="string")invalid();
+      if(Object.hasOwn(numeric,key)&&typeof v==="string"&&/^-?\d+(?:\.\d+)?$/.test(v))return [key,op,Number(v)];
+      return rule;
+    })};
+    for(const rule of plan.filters){
+      if(!Array.isArray(rule)||rule.length!==3)invalid();
+      const [key,op,v]=rule;
+      if(!Object.hasOwn(labels,key))invalid();
+      if(Object.hasOwn(numeric,key)){
+        if(!["=","!=",">",">=","<","<="].includes(op)||!Number.isFinite(v))invalid();
+      }else if(!["=","!=","~"].includes(op)||typeof v!=="string"||!v.trim()||v.length>100)invalid();
+    }
+    return plan;
+  }
+  const compact=s=>String(s??"").normalize("NFKC").toLowerCase().replace(/[\s._-]+/g,"");
+  const compare=(x,op,y)=>op==="="?x===y:op==="!="?x!==y:op==="~"?x.includes(y):op===">"?x>y:op===">="?x>=y:op==="<"?x<y:x<=y;
+  function metric(r,k,dir){
+    if(k==="year")return r.years.length?(dir==="asc"?Math.min(...r.years):Math.max(...r.years)):null;
+    const v=r.values[numeric[k]];
+    return String(v??"").trim()&&Number.isFinite(Number(v))?Number(v):null;
+  }
+  function runPlan(rows,plan){
+    plan=validateQuery(plan);
+    const {order,direction,limit}=plan;
+    const years=plan.filters.filter(([k])=>k==="year");
+    const rest=plan.filters.filter(([k])=>k!=="year");
+    const hits=rows.filter(r=>{
+      if(years.length&&!r.years.some(y=>years.every(([,op,n])=>compare(y,op,n))))return false;
+      return rest.every(([k,op,v])=>{
+        if(Object.hasOwn(numeric,k)){
+          const x=metric(r,k);
+          return x!==null&&compare(x,op,v);
+        }
+        const x=k==="body"?r.construct:k==="version"?r.values["版本"]:r[k];
+        return compare(compact(x),op,compact(v));
+      });
+    });
+    const sorted=order?hits.filter(r=>metric(r,order,direction)!==null):hits;
+    if(order)sorted.sort((a,b)=>{
+      const diff=metric(a,order,direction)-metric(b,order,direction);
+      if(diff)return direction==="asc"?diff:-diff;
+      const x=a.values["DIMENSION-ID"],y=b.values["DIMENSION-ID"];
+      return x<y?-1:x>y?1:0;
+    });
+    const result=limit?sorted.slice(0,limit):sorted;
+    const counts=new Map();
+    if(plan.group)for(const r of result){
+      const key=(plan.group==="body"?r.construct:plan.group==="model"?r.make+" "+r.model:r[plan.group])||"未标注";
+      counts.set(key,(counts.get(key)||0)+1);
+    }
+    return {rows:result,count:hits.length,missing:hits.length-sorted.length,groups:[...counts].sort((a,b)=>b[1]-a[1])};
+  }
+  function planLabels(plan){
+    return [...plan.filters.map(([k,op,v])=>labels[k]+(op==="~"?"包含":op)+v),
+      ...(plan.order?[labels[plan.order]+(plan.direction==="desc"?" ↓":" ↑")]:[]),...(plan.limit?["前 "+plan.limit+" 条"]:[]),...(plan.group?["按"+labels[plan.group]+"计数"]:[])];
+  }
+  function localPlan(text,names){
+    let q=text.trim().normalize("NFKC").toLowerCase().replace(/[，,。？?]/g," ");
+    const filters=[],plan={filters,order:"",direction:"desc",limit:0};
+    const digits="零一二三四五六七八九";
+    function number(s){
+      if(/^\d+$/.test(s))return Number(s);
+      if(s==="一百")return 100;
+      if(/^[一二三四五六七八九]?十[一二三四五六七八九]?$/.test(s)){
+        const [a,b]=s.split("十");return (a?digits.indexOf(a):1)*10+(b?digits.indexOf(b):0);
+      }
+      return s==="两"?2:digits.indexOf(s);
+    }
+    const fields={"车宽":"width","宽度":"width","宽":"width","车长":"length","长度":"length","长":"length","车高":"height","高度":"height","高":"height","销量":"sales","市场潜力":"potential","长度余量":"margin","年份":"year","货箱":"bed"};
+    const rank=(key,dir)=>{if(plan.order)throw Error("请只指定一个排序字段。");plan.order=key;plan.direction=dir;return " ";};
+    q=q.replace(/(销量|市场潜力|长度余量|车宽|车长|车高|年份|货箱)(?:排名|排序)?(?:从高到低|从大到小|降序|最高|最大|最多|最长|最宽|(?=\s*前))/g,(_,k)=>rank(fields[k],"desc"))
+      .replace(/(销量|市场潜力|长度余量|车宽|车长|车高|年份|货箱)(?:排名|排序)?(?:从低到高|从小到大|升序|最低|最少|最小|最短|最窄)/g,(_,k)=>rank(fields[k],"asc"))
+      .replace(/最([宽窄高矮长短新旧])/g,(_,k)=>rank(({宽:"width",窄:"width",高:"height",矮:"height",长:"length",短:"length",新:"year",旧:"year"})[k],"窄矮短旧".includes(k)?"asc":"desc"));
+    q=q.replace(/(?:前|top\s*|取|的)?\s*(\d+|[一二两三四五六七八九十百]+)\s*(?:个|条|款|名)|(?:前|top\s*)(\d+|[一二三四五六七八九十百]+)/g,(_,a,b)=>{
+      plan.limit=number(a||b);if(plan.limit<1)throw Error("请用数字指定条数。");return " ";
+    });
+    q=q.replace(/((?:19|20)\d\d)\s*年?\s*[-至~–]\s*((?:19|20)\d\d)年?/g,(_,a,b)=>{filters.push(["year",">=",+a],["year","<=",+b]);return " ";})
+      .replace(/((?:19|20)\d\d)年(以后|之后|及以后|以上|之前|以前|及以前|以下|后|前)?/g,(_,y,t)=>{
+        filters.push(["year",!t?"=":t.includes("及")||/[上下]/.test(t)?(/[后上]/.test(t)?">=":"<="):t.includes("后")?">":"<",+y]);return " ";
+      });
+    q=q.replace(/(长度余量|市场潜力|车长|车宽|车高|宽度|长度|高度|销量|货箱|宽|长|高)\s*(不超过|不少于|不低于|至少|超过|大于|小于|低于|高于|>=|<=|>|<|=|等于)?\s*(\d+(?:\.\d+)?)\s*(毫米|厘米|米|mm|cm|m|英尺|ft|万)?(以上|以下)?/g,(_,k,op,n,u,suffix)=>{
+      const sign=({"不超过":"<=","不少于":">=","至少":">=","不低于":">=","超过":">","大于":">","高于":">","小于":"<","低于":"<","等于":"="})[op]||op||(suffix==="以上"?">=":suffix==="以下"?"<=":"=");
+      filters.push([fields[k],sign,Math.round(+n*({米:1000,m:1000,厘米:10,cm:10,万:10000}[u]||1)*10000)/10000]);return " ";
+    });
+    q=q.replace(/(?<![a-z0-9])((?:pk[- ]?[a-z0-9]+(?:-\d+)?)|(?:\d*xx?l|\d+l|yl))\b/g,(_,s)=>{filters.push(["size","=",s.toUpperCase().replace(/^PK[ -]?/,"PK-")]);return " ";});
+    const excluded=/除了|排除|不要/.test(q);
+    const brands=Object.entries(names.makes).flatMap(([make,aliases])=>[make,...aliases].map(a=>[a.toLowerCase(),make])).sort((a,b)=>b[0].length-a[0].length);
+    for(const [alias,make] of brands){
+      if(!alias||!q.includes(alias))continue;
+      const i=q.indexOf(alias);
+      if(/^[a-z0-9]/.test(alias)&&(/[a-z0-9]/.test(q[i-1]||"")||/[a-z0-9]/.test(q[i+alias.length]||"")))continue;
+      filters.push(["make",excluded?"!=":"=",make]);q=q.replace(alias," ");
+    }
+    for(const [re,v] of [[/两厢车?|掀背车?|hatchback/,"Hatchback"],[/三厢车?|sedan/,"Sedan"],[/旅行车|wagon/,"Wagon"],[/皮卡车?|pickup/,"Pickup"],[/suv/,"SUV"],[/敞篷车?|convertible/,"Convertible"],[/轿跑车?|coupe/,"Coupe"]]){
+      if(re.test(q)){filters.push(["body","=",v]);q=q.replace(re," ");}
+    }
+    if(excluded&&!filters.some(f=>f[0]==="make"))return null;
+    q=q.replace(/只保留|上一轮|结果中|其中|帮我|查找|查询|找出|筛选|显示|看看|列出|所有|全部|品牌|尺码|记录|车型|车辆|以外|除了|排除|不要|排名|按|里|中|的|和|及|再|请|\s/g,"");
+    if(q||!filters.length&&!plan.order||filters.filter(f=>f[0]==="make"&&f[1]==="=").length>1)return null;
+    return validateQuery(plan);
+  }
+  return {smartVehicle, validateQuery, runPlan, planLabels, localPlan, parse, parseYears, makeFor, normalizeVehicle, resolve, zone, evaluate, knowsSize, summarize, hash, sha256, key, clean};
 });

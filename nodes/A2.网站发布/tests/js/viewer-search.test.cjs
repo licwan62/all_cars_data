@@ -36,6 +36,30 @@ test("explicit MODEL names separate base cars from 2dr and Raptor derivatives", 
   assert.deepEqual(select("Jeep Wrangler 2dr"), ["Wrangler 2dr"]);
 });
 
+test("global search treats slash members and standalone names equally and preserves filters", () => {
+  const records = [row("Audi", "S3", "2027"), row("Audi", "A3/S3", "2015-2016"),
+    row("Audi", "A3/S3/RS3", "2017-2026"), row("Audi", "Q8/SQ8/RS Q8", "2020-2026"),
+    row("Audi", "S3 Sportback", "2027"), row("Other", "S3", "2020")];
+  const find = (rows, query) => D.runGlobalSearch(rows, query, D.recordMatchesSearchToken);
+  for (const q of ["Audi S3", "audi S 3"]) assert.deepEqual(find(records, q), {records: records.slice(0, 3), ignored: []});
+  for (const q of ["RS 3", "Audi RS3", "Audi RS-3", "Audi S3 2020", "Audi A3/S3/RS3"]) {
+    assert.deepEqual(find(records, q), {records: [records[2]], ignored: []});
+  }
+  for (const q of ["Audi RS Q8", "RSQ8", "Audi RS Q 8"]) assert.deepEqual(find(records, q), {records:[records[3]], ignored:[]});
+  assert.deepEqual(find(records, "Audi S3 Sportback").records, [records[4]]);
+  assert.ok(D.searchSuggestions("Audi RS", records, find).some(o => o.label === "Audi RS3"));
+});
+
+test("numeric and multiword members are searchable across makes and vehicle kinds", () => {
+  const rows = [row("Ram", "2500/3500", "2021"), row("Ram", "3500", "2022"),
+    row("Ram", "35000", "2023"), row("BYD", "Atto 3 / Atto 3 Evo", "2025")];
+  const find = q => D.runGlobalSearch(rows, q, D.recordMatchesSearchToken);
+  assert.deepEqual(find("Ram 3500").records, rows.slice(0, 2));
+  assert.deepEqual(find("BYD Atto3Evo").records, [rows[3]]);
+  const codes = [{make:"Example", model:"AB/RS3", kinds:["pick"]}, {make:"Example", model:"RS6", kinds:["nonpick"]}];
+  assert.equal(D.queryVehicleKind(["example","rs","3"], codes), "pick");
+});
+
 test("bmw 7 only returns the 7 Series (no years, sizes, sales, codes or X7/i7 leaking in)", () => {
   assert.deepEqual(search(BMW, "bmw 7"), ["7 Series"]);
   assert.deepEqual(search(BMW, "BMW 7 series"), ["7 Series"]);
@@ -185,4 +209,36 @@ test("spanYears matches the builder's parse_years", () => {
   assert.deepEqual(D.spanYears("1987"), [1987]);
   assert.deepEqual(D.spanYears("2010/2012"), [2010, 2011, 2012]);
   assert.deepEqual(D.spanYears(""), []);
+});
+
+test("source years stay within their model branch and real intervals", () => {
+  const record=row("Audi","A3/S3/RS3","2017-2026");
+  const a={YEAR:"2017-2020",MODEL:"A3/S3/RS3","L-MM":"4478"},b={YEAR:"2022-2026",MODEL:"A3/S3/RS3","L-MM":"4542"};
+  record.sources=[a,b];
+  const match=q=>D.matchingSources(record,q,D.recordMatchesSearchToken);
+  assert.equal(match("Audi").expand,false);
+  assert.deepEqual([...match("Audi S3").hits.keys()],[a,b]);
+  assert.deepEqual([...match("Audi RS 3 2020, Audi Q5 2022").hits],[[a,[2020]]]);
+  assert.deepEqual([...match("S3 2019-2022").hits],[[a,[2019,2020]],[b,[2022]]]);
+  assert.equal(match("Audi S3 2021").hits.size,0);
+  assert.equal(match("Audi S3 2021").expand,true);
+  assert.deepEqual([...match('车型="S3" 年款="2020"').hits],[[a,[2020]]]);
+});
+
+test("field completions round trip and keep source criteria together",()=>{
+  const rec=row("Audi","A3/S3","2015-2019",{CODE:"00065019", "规则ID":"R01", "销量合计":0});
+  rec.sources=[{YEAR:"2015-2016","L-MM":"4444","代际":"A 1",tableVersion:"前期"},
+    {YEAR:"2018-2019","L-MM":"4555","代际":"B 2"}];
+  const records=[rec];
+  const search=(r,q)=>D.runGlobalSearch(r,q,D.recordMatchesSearchToken);
+  const suggest=q=>D.searchSuggestions(q,records,search);
+  for(const k of ["品牌","车型","年款","车身","SIZE","代号","规则ID","销量合计","车长","代际","展示版本"]){
+    const options=suggest("Audi S3 "+k+"=");
+    assert.ok(options.length,k);
+    for(const o of options)assert.deepEqual(search(records,o.query).records,records,o.query);
+  }
+  assert.ok(suggest("Audi S3 ").some(o=>o.query==="Audi S3 YEAR="));
+  assert.ok(suggest("Audi S3 车长=444").some(o=>o.query==='Audi S3 L-MM="4444"'));
+  assert.equal(search(records,"S3 年款=2018 车长=4444").records.length,0);
+  assert.equal(suggest("Audi S3 YEAR=2017").length,0);
 });
